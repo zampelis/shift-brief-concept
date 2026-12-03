@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift brief, design library</title>
+<style>
+__STYLE__
+/* Each state side by side: the page's own :hover and :focus-visible rules again, as the classes .st-hover and .st-focus.
+   Written by build.py from the style source above, so they cannot drift from the page. */
+__STATES__
+/* The library's own layout. What sits inside the examples uses only the page's styles above. */
+.lib-intro{max-width:66ch}
+.lib-sec{margin:2.75rem 0 0;scroll-margin-top:1rem}
+.lib-sec>h2{font-size:1.5rem;margin:0 0 .3rem}
+.lib-sec>.lede{margin:0 0 .4rem}
+.lib-card{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:10px;padding:1.25rem 1.4rem 1.4rem;margin:1rem 0 0;overflow-x:auto}
+.lib-card>h3{font-size:1.125rem;margin:0 0 .25rem}
+.lib-card>.meta{max-width:72ch;font-size:.875rem}
+.lib-states{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem .9rem;margin:1.1rem 0 0}
+.lib-states.wide{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.lib-state{display:flex;flex-direction:column;gap:.45rem;align-items:flex-start;min-width:0}
+.lib-state>small{font-size:.75rem;color:var(--text-secondary);font-weight:600}
+.lib-state .na{font-size:.8125rem;color:var(--text-secondary);margin:0;max-width:24ch}
+.lib-dark{background:var(--navy);border-radius:10px;padding:.5rem;width:100%}
+.lib-dark .nav button{width:100%}
+.lib-try{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.5rem;border-top:1px solid var(--border-subtle);margin-top:1.25rem;padding-top:1.1rem}
+.lib-try h4{font-size:.8125rem;margin:0 0 .5rem;color:var(--text-secondary);font-weight:600}
+.lib-pick{margin:0 0 .9rem}
+.lib-pick .seg button{font-size:.8125rem;padding:.32rem .6rem}
+.lib-say{font-size:.8125rem;color:var(--text-secondary);min-height:1.25rem;margin:.7rem 0 0}
+.lib-spec{margin:0}
+.lib-spec dt{font-weight:600;font-size:.8125rem;margin:.75rem 0 0}
+.lib-spec dt:first-child{margin-top:0}
+.lib-spec dd{margin:.2rem 0 0;font-size:.875rem;color:var(--text-secondary)}
+.lib-spec ul{margin:.2rem 0 0;padding-left:1.1rem}
+kbd{font:inherit;font-size:.75rem;font-weight:600;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:4px;padding:0 .3rem;background:#fff;color:var(--navy);white-space:nowrap}
+.lib-t{width:100%;border-collapse:collapse;font-size:.8125rem;margin-top:.6rem}
+.lib-t th,.lib-t td{text-align:left;vertical-align:top;padding:.5rem .8rem .5rem 0;border-top:1px solid var(--border-subtle)}
+.lib-t thead th{border-top:0;color:var(--text-secondary);font-weight:500;padding-top:0}
+.lib-t td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lib-t code,.lib-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem}
+.lib-sw{display:inline-block;width:34px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(11,26,72,.18);vertical-align:middle}
+.lib-checks{list-style:none;margin:0;padding:0}
+.lib-checks li{display:flex;justify-content:space-between;gap:.75rem}
+.lib-checks b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lib-checks .lo{color:var(--status-over-limit)}
+.lib-bars{display:grid;gap:.35rem;margin:.7rem 0 0;max-width:36rem}
+.lib-bar{display:grid;grid-template-columns:5rem 1fr 4.5rem;gap:.6rem;align-items:center;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.lib-bar i{display:block;height:10px;background:var(--selection-surface);box-shadow:inset 0 0 0 1px var(--border-strong);border-radius:2px}
+.lib-rad{display:flex;flex-wrap:wrap;gap:1.1rem;margin:.7rem 0 0}
+.lib-rad figure{margin:0;font-size:.75rem;color:var(--text-secondary);text-align:center}
+.lib-rad div{width:72px;height:46px;background:var(--hover-surface);border:1px solid var(--border-strong);margin:0 0 .3rem}
+.lib-type>div{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem;align-items:baseline;padding:.65rem 0;border-top:1px solid var(--border-subtle)}
+.lib-type>div>:first-child{margin:0}
+.lib-type small{font-size:.75rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.lib-lines{display:grid;gap:.75rem;margin:.7rem 0 0}
+.lib-line{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1rem;align-items:center;font-size:.875rem}
+.lib-line>div:first-child{height:30px;display:flex;align-items:center}
+.lib-grey{filter:grayscale(1)}
+.lib-marks{display:flex;flex-wrap:wrap;gap:.55rem 1.4rem;margin:.5rem 0 0}
+.lib-marks+h4{margin-top:1rem}
+.lib-stage{position:relative;height:160px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-raised);margin-top:.8rem}
+.lib-stage p{position:absolute;left:1rem;top:.8rem;margin:0;font-size:.8125rem;color:var(--text-secondary);max-width:30ch}
+.lib-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem 1.25rem;margin-top:1rem}
+.lib-cols .rec{margin:0;padding:0;border:0}
+.lib-col{border:1px solid var(--border-subtle);border-radius:10px;max-width:360px}
+.lib-w{padding:0!important}
+.lib-face{max-width:100%}
+.lib-model{display:block;width:100%;padding:.7rem .8rem;border:1px dashed var(--border-strong);border-radius:8px;color:var(--text-secondary);font-size:.8125rem;background:var(--surface-raised);text-align:left;margin-top:.8rem}
+.lib-rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start;margin-top:1rem}
+.lib-note{font-size:.8125rem;color:var(--text-secondary);margin:.5rem 0 0;max-width:60ch}
+@media (max-width:900px){.lib-try,.lib-rule{grid-template-columns:minmax(0,1fr)}.lib-type>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="brand">Shift brief</div>
+  <nav class="nav" aria-label="Design library">
+    <p class="ngl" id="lg-lib">Design library</p>
+    <div class="ngrp" role="group" aria-labelledby="lg-lib">
+    <button data-s="rules" aria-current="page">Two rules</button>
+    <button data-s="foundations">Foundations</button>
+    <button data-s="roles">Roles</button>
+    <button data-s="components">Components</button>
+    </div>
+  </nav>
+  <div class="side-foot"><p class="disc">Independent concept with sample data.</p></div>
+</aside>
+<main id="lib" tabindex="-1">
+<h1>Design library</h1>
+<p class="lede lib-intro">The small design system behind the Shift brief concept, on one page. Every example here is drawn with the page's own styles: build.py writes this file from the same style source as the page, so the two cannot drift apart. The page does not link here.</p>
+
+<section class="lib-sec" id="rules" aria-labelledby="h-rules">
+<h2 id="h-rules">Two rules</h2>
+<p class="lede">Everything else follows from these.</p>
+<div class="lib-card">
+  <h3>Violet says what is selected or what to press. The status says what happened there.</h3>
+  <p class="meta">Solid violet is only for the main action of a decision area. Pale violet with a violet edge marks what is selected, and a violet outline marks the chosen thing in a view. The status keeps its own shape and colour, also inside a selected row, so the two never compete.</p>
+  <div class="lib-rule" inert>
+    <div class="wscol lib-w"><ul class="flags">
+      <li><button class="flagb on" aria-pressed="true"><span><span class="tt">Pallet seen in an empty location</span><span class="sub"><span class="plate">B-14-06-C</span><span>pallet 00417</span></span></span><span class="mark m-bad"><i aria-hidden="true"></i>A pallet where the WMS lists none</span></button></li>
+      <li><button class="flagb" aria-pressed="false"><span><span class="tt">Label could not be read</span><span class="sub"><span class="plate">A-01-10-D</span></span></span><span class="mark m-person"><i aria-hidden="true"></i>Needs a person: label not read</span></button></li>
+    </ul></div>
+    <div><div class="acts" style="margin:0"><button class="btn go">Approve and assign</button><button class="btn">Dismiss</button></div>
+      <p class="lib-note">The first row is selected: pale violet, with a violet edge at its start. Its status still shows, an amber triangle and its words. The main action is the only solid violet on the screen.</p></div>
+  </div>
+</div>
+<div class="lib-card">
+  <h3>A status is always a shape and a word.</h3>
+  <p class="meta">Colour helps, but it never carries a status alone: each status has its own shape and its word. Below, the same marks in colour and in greyscale. In greyscale every one still reads.</p>
+  <div class="lib-rule">
+    <div><h4 class="meta" style="margin:0">In colour</h4><div class="lib-marks" id="ruleMarks"></div></div>
+    <div><h4 class="meta" style="margin:0">In greyscale</h4><div class="lib-marks lib-grey" id="ruleMarksGrey" aria-hidden="true"></div></div>
+  </div>
+</div>
+</section>
+
+<section class="lib-sec" id="foundations" aria-labelledby="h-found">
+<h2 id="h-found">Foundations</h2>
+<p class="lede">The colours with what each one does, its value and its contrast; the type, the spacing, the corners and the lines in use.</p>
+<div class="lib-card">
+  <h3>Colour</h3>
+  <p class="meta">Contrast is worked out from the page's own values. Text needs 4.5 to 1, shapes, markers and outlines 3 to 1. Fills such as the pale surfaces carry text, so what counts there is the text on them, under Roles.</p>
+  <table class="lib-t" id="palette"><thead><tr><th scope="col">Colour</th><th scope="col">Variable</th><th scope="col">Value</th><th scope="col">Used for</th><th scope="col">On white</th><th scope="col">On the page</th><th scope="col">On navy</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="lib-card">
+  <h3>Type</h3>
+  <p class="meta">One family, Inter, set from the page's own font. The sizes and weights below are read from the examples as they are drawn.</p>
+  <div class="lib-type" id="type">
+    <div><h1>Morning brief</h1><small data-of="h1">Page title</small></div>
+    <div><h2>Weak or no signal</h2><small data-of="h2">Section heading</small></div>
+    <div><h3>Pallet 00417</h3><small data-of="h3">Record heading</small></div>
+    <div><p class="lede">Last night's results, rack by rack.</p><small data-of="p">The line under a title</small></div>
+    <div><p>The robot saw pallet 00417 here at 05:42. The WMS lists this location as empty.</p><small data-of="p">Body text</small></div>
+    <div><p class="meta">Each bay shows what the robot recorded as it passed.</p><small data-of="p">Notes and hints</small></div>
+    <div><p><span class="mark m-bad"><i aria-hidden="true"></i>A pallet where the WMS lists none</span></p><small data-of=".mark">Status words</small></div>
+    <div><p><span class="plate">B-14-06-C</span></p><small data-of=".plate">Location plate, tabular figures</small></div>
+    <div><table class="cmp" style="max-width:24rem;margin:0"><tbody><tr><td class="v">Pallet 00417</td><td class="w">seen 05:42 today</td></tr></tbody></table><small data-of=".cmp .w">Recorded value and its time</small></div>
+  </div>
+</div>
+<div class="lib-card">
+  <h3>Spacing and corners</h3>
+  <p class="meta">The page has no fixed spacing scale. These are the twelve steps its styles use most, and the corners they use most, each with how many rules use it.</p>
+  <h4 class="meta" style="margin:.8rem 0 0">Spacing</h4>
+  <div class="lib-bars" id="space"></div>
+  <h4 class="meta" style="margin:1.1rem 0 0">Corners</h4>
+  <div class="lib-rad" id="radius"></div>
+</div>
+<div class="lib-card">
+  <h3>Lines</h3>
+  <p class="meta">Few line widths, each with one job.</p>
+  <div class="lib-lines">
+    <div class="lib-line"><div><div style="width:100%;border-top:1px solid var(--border-subtle)"></div></div><div><b>1 px, border subtle.</b> Hairlines between rows and round panels, and the one divider of the evidence comparison.</div></div>
+    <div class="lib-line"><div><button class="btn sm" tabindex="-1">Close</button></div><div><b>1 px, border strong.</b> The edges of buttons, fields and switches.</div></div>
+    <div class="lib-line"><div><button class="btn sm st-focus" tabindex="-1">Close</button></div><div><b>2 px focus ring, with a 2 px gap.</b> Keyboard focus only. Inside the control where a parent would clip it.</div></div>
+    <div class="lib-line"><div><div class="seg" style="pointer-events:none"><button aria-pressed="true" tabindex="-1">3D</button><button aria-pressed="false" tabindex="-1">Plan</button></div></div><div><b>2 px line under the chosen side of a switch.</b></div></div>
+    <div class="lib-line"><div><div style="width:100%;height:26px;background:var(--selection-surface);box-shadow:inset 3px 0 0 var(--selection-outline)"></div></div><div><b>3 px edge at the start of a selected row or chip.</b> The same width marks where you are in the menu.</div></div>
+    <div class="lib-line"><div><span class="plate" style="outline:3px solid var(--selection-outline);outline-offset:2px">B-14-06-C</span></div><div><b>3 px outline round the chosen thing in a view:</b> a location in a face, an aisle on the plan. In the model the pin is drawn 2.6 px, dashed where a nearer rack hides it, and the floor's edge is a 0.75 px hairline.</div></div>
+  </div>
+</div>
+</section>
+
+<section class="lib-sec" id="roles" aria-labelledby="h-roles">
+<h2 id="h-roles">Roles</h2>
+<p class="lede">Names for what each colour does. They are aliases of the variables above, so nothing in the page was renamed. <span class="lib-code">tokens.json</span> carries the same names and values in the design tokens format, for a design tool.</p>
+<div class="lib-card">
+  <table class="lib-t" id="roletable"><thead><tr><th scope="col">Role</th><th scope="col">Value</th><th scope="col">What it means</th><th scope="col">Contrast, and the least it needs</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section class="lib-sec" id="components" aria-labelledby="h-comp">
+<h2 id="h-comp">Components</h2>
+<p class="lede">Each one working, with its states side by side, a live example to try with the mouse or the keyboard, its inputs and its keys. Where a state is not used in the page, it says so.</p>
+
+<!-- Navigation item -->
+<div class="lib-card" id="c-nav">
+  <h3>Navigation item</h3>
+  <p class="meta">A page in the menu. The current page has a lighter navy surface, white text at 600 and a light violet marker at its start.</p>
+  <div class="lib-states" inert aria-hidden="true">
+    <div class="lib-state"><small>Default</small><div class="lib-dark"><div class="nav"><button>Locations</button></div></div></div>
+    <div class="lib-state"><small>Hover</small><div class="lib-dark"><div class="nav"><button class="st-hover">Locations</button></div></div></div>
+    <div class="lib-state"><small>Focus</small><div class="lib-dark"><div class="nav"><button class="st-focus">Locations</button></div></div></div>
+    <div class="lib-state"><small>Selected: where you are</small><div class="lib-dark"><div class="nav"><button aria-current="page">Locations</button></div></div></div>
+    <div class="lib-state"><small>Selected, with focus</small><div class="lib-dark"><div class="nav"><button aria-current="page" class="st-focus">Locations</button></div></div></div>
+    <div class="lib-state"><small>Disabled</small><p class="na">Not used: every page can always be reached.</p></div>
+  </div>
+  <div class="lib-try">
+    <div><h4>Try it</h4>
+      <div class="lib-pick" data-for="navItem" data-sel="aria-current:page" data-off="disabled"></div>
+      <div class="lib-dark" style="max-width:15rem"><nav class="nav" aria-label="Example menu" id="navLive"><button>Morning brief</button><button aria-current="page" id="navItem">Locations</button><button>Racks</button></nav></div>
+      <p class="lib-say" aria-live="polite"></p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>The page's name; whether it is the current page.</dd>
+      <dt>Keyboard</dt><dd><kbd>Tab</kbd> moves between items. <kbd>Enter</kbd> or <kbd>Space</kbd> opens the page, which becomes the current item and keeps focus.</dd></dl>
+  </div>
+</div>
+
+<!-- Button -->
+<div class="lib-card" id="c-btn">
+  <h3>Button</h3>
+  <p class="meta">The main action is solid violet, one to a decision area. Every other button is white with a border. A button in a group of choices, such as whose handheld to show, can be selected.</p>
+  <div class="lib-states" inert aria-hidden="true">
+    <div class="lib-state"><small>Default</small><button class="btn go">Approve and assign</button><button class="btn">Dismiss</button></div>
+    <div class="lib-state"><small>Hover</small><button class="btn go st-hover">Approve and assign</button><button class="btn st-hover">Dismiss</button></div>
+    <div class="lib-state"><small>Focus</small><button class="btn go st-focus">Approve and assign</button><button class="btn st-focus">Dismiss</button></div>
+    <div class="lib-state"><small>Selected: a choice in a group</small><div class="who" style="margin:0"><button class="btn sm" aria-pressed="true">Priya, B-14</button></div></div>
+    <div class="lib-state"><small>Selected, with focus</small><div class="who" style="margin:0"><button class="btn sm st-focus" aria-pressed="true">Priya, B-14</button></div></div>
+    <div class="lib-state"><small>Disabled</small><button class="btn go" disabled>I have done this</button><button class="btn" disabled>I could not do this</button></div>
+  </div>
+  <div class="lib-try">
+    <div><h4>Try it</h4>
+      <div class="lib-pick" data-for="btnLive" data-sel="aria-pressed:true"></div>
+      <div class="acts" style="margin:0 0 .8rem"><button class="btn go" id="btnGo">Approve and assign</button><button class="btn" id="btnNo">Dismiss</button></div>
+      <div class="who" role="group" aria-label="Whose handheld" style="margin:0"><button class="btn sm" id="btnLive" aria-pressed="true">Priya, B-14</button><button class="btn sm" aria-pressed="false">Tom, C-07</button></div>
+      <p class="lib-say" aria-live="polite"></p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>The label, which says what happens; main or not; small or regular; for a choice in a group, whether it is selected; disabled, with the reason said beside it.</dd>
+      <dt>Keyboard</dt><dd><kbd>Tab</kbd> reaches it. <kbd>Enter</kbd> or <kbd>Space</kbd> presses it. In a group of choices, pressing one selects it. A disabled button is skipped by <kbd>Tab</kbd>.</dd></dl>
+  </div>
+</div>
+
+<!-- Selectable row -->
+<div class="lib-card" id="c-row">
+  <h3>Selectable row</h3>
+  <p class="meta">A row in a list, such as what was found on the floor. Selected, it is pale violet with a 3 px violet edge at its start, and its status still shows.</p>
+  <div class="lib-states wide" inert aria-hidden="true">
+    <div class="lib-state"><small>Default</small><div class="wscol lib-w" style="width:100%"><ul class="flags"><li><button class="flagb" aria-pressed="false"><span><span class="tt">Leak from above, L1</span><span class="sub"><span class="plate">C-07</span><span>bay 04</span></span></span><span class="mark m-red"><i aria-hidden="true"></i>Still there, 3 nights running</span></button></li></ul></div></div>
+    <div class="lib-state"><small>Hover</small><div class="wscol lib-w" style="width:100%"><ul class="flags"><li><button class="flagb st-hover" aria-pressed="false"><span><span class="tt">Leak from above, L1</span><span class="sub"><span class="plate">C-07</span><span>bay 04</span></span></span><span class="mark m-red"><i aria-hidden="true"></i>Still there, 3 nights running</span></button></li></ul></div></div>
+    <div class="lib-state"><small>Focus</small><div class="wscol lib-w" style="width:100%"><ul class="flags"><li><button class="flagb st-focus" aria-pressed="false"><span><span class="tt">Leak from above, L1</span><span class="sub"><span class="plate">C-07</span><span>bay 04</span></span></span><span class="mark m-red"><i aria-hidden="true"></i>Still there, 3 nights running</span></button></li></ul></div></div>
+    <div class="lib-state"><small>Selected, with its status</small><div class="wscol lib-w" style="width:100%"><ul class="flags"><li><button class="flagb on" aria-pressed="true"><span><span class="tt">Leak from above, L1</span><span class="sub"><span class="plate">C-07</span><span>bay 04</span></span></span><span class="mark m-red"><i aria-hidden="true"></i>Still there, 3 nights running</span></button></li></ul></div></div>
+    <div class="lib-state"><small>Selected, with focus</small><div class="wscol lib-w" style="width:100%"><ul class="flags"><li><button class="flagb on st-focus" aria-pressed="true"><span><span class="tt">Leak from above, L1</span><span class="sub"><span class="plate">C-07</span><span>bay 04</span></span></span><span class="mark m-red"><i aria-hidden="true"></i>Still there, 3 nights running</span></button></li></ul></div></div>
+    <div class="lib-state"><small>Disabled</small><p class="na">Not used: a row that cannot be acted on says why in words instead.</p></div>
+  </div>
+  <div class="lib-try">
+    <div><h4>Try it</h4>
+      <div class="lib-pick" data-for="rowLive" data-sel="class:on" data-off="disabled"></div>
+      <div class="wscol lib-w"><ul class="flags" id="rowList">
+        <li><button class="flagb" id="rowLive" aria-pressed="false"><span><span class="tt">Leak from above, L1</span><span class="sub"><span class="plate">C-07</span><span>bay 04</span></span></span><span class="mark m-red"><i aria-hidden="true"></i>Still there, 3 nights running</span></button></li>
+        <li><button class="flagb" aria-pressed="false"><span><span class="tt">Wet patch, W2</span><span class="sub"><span class="plate">C-01</span><span>bay 07</span></span></span><span class="mark m-unk"><i aria-hidden="true"></i>Not checked last night</span></button></li>
+        <li><button class="flagb" aria-pressed="false"><span><span class="tt">Wet patch, W1</span><span class="sub"><span class="plate">E-12</span><span>bay 03</span></span></span><span class="mark m-ok"><i aria-hidden="true"></i>Gone</span></button></li>
+      </ul></div>
+      <p class="lib-say" aria-live="polite"></p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>What it is, where (a location plate and the bays), how it was found, and its status as a shape and a word; whether it is selected.</dd>
+      <dt>Keyboard</dt><dd><kbd>Tab</kbd> moves between rows. <kbd>Enter</kbd> or <kbd>Space</kbd> selects one; in the page its record opens and the model marks it.</dd></dl>
+  </div>
+</div>
+
+<!-- Switch -->
+<div class="lib-card" id="c-switch">
+  <h3>Switch</h3>
+  <p class="meta">Two or three ways to see the same thing, such as 3D and Plan, or Results, Scan shape and Photo. The chosen side is pale, with violet text and a violet line under it. It is no longer a solid fill.</p>
+  <div class="lib-states" inert aria-hidden="true">
+    <div class="lib-state"><small>Default</small><div class="seg"><button aria-pressed="true">3D</button><button aria-pressed="false">Plan</button></div></div>
+    <div class="lib-state"><small>Hover, on Plan</small><div class="seg"><button aria-pressed="true">3D</button><button aria-pressed="false" class="st-hover">Plan</button></div></div>
+    <div class="lib-state"><small>Focus, on Plan</small><div class="seg"><button aria-pressed="true">3D</button><button aria-pressed="false" class="st-focus">Plan</button></div></div>
+    <div class="lib-state"><small>Selected: Plan chosen</small><div class="seg"><button aria-pressed="false">3D</button><button aria-pressed="true">Plan</button></div></div>
+    <div class="lib-state"><small>Selected, with focus</small><div class="seg"><button aria-pressed="false">3D</button><button aria-pressed="true" class="st-focus">Plan</button></div></div>
+    <div class="lib-state"><small>Disabled, on Plan</small><div class="seg"><button aria-pressed="true">3D</button><button aria-pressed="false" disabled>Plan</button></div></div>
+  </div>
+  <div class="lib-try">
+    <div><h4>Try it</h4>
+      <div class="lib-pick" data-for="swLive" data-sel="aria-pressed:true"></div>
+      <div class="seg" role="group" aria-label="How the site is drawn" id="swGroup"><button aria-pressed="true">3D</button><button aria-pressed="false" id="swLive">Plan</button></div>
+      <div class="ttabs" role="group" aria-label="Kind" style="margin-top:.9rem" id="pillGroup"><button aria-pressed="true">All kinds</button><button aria-pressed="false">Blocked exits</button><button aria-pressed="false">Leaning loads</button></div>
+      <p class="lib-say" aria-live="polite"></p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>The sides, each a short word; which one is chosen; a side that cannot be chosen now, disabled. Pills are the same switch for a longer list of choices.</dd>
+      <dt>Keyboard</dt><dd><kbd>Tab</kbd> reaches each side. <kbd>Enter</kbd> or <kbd>Space</kbd> chooses it. Focus stays on the side you chose.</dd></dl>
+  </div>
+</div>
+
+<!-- Location plate -->
+<div class="lib-card" id="c-plate">
+  <h3>Location plate</h3>
+  <p class="meta">A location's code, set like the label on the rack: navy on white, in a fine frame, with tabular figures. Where it opens the location, it is a button.</p>
+  <div class="lib-states" inert aria-hidden="true">
+    <div class="lib-state"><small>Default</small><button class="lopen"><span class="plate">B-14-06-C</span></button></div>
+    <div class="lib-state"><small>Hover</small><button class="lopen st-hover"><span class="plate">B-14-06-C</span></button></div>
+    <div class="lib-state"><small>Focus</small><button class="lopen st-focus"><span class="plate">B-14-06-C</span></button></div>
+    <div class="lib-state"><small>Selected</small><p class="na">The plate itself does not change: the row, the cell or the pin around it shows the selection. In the model the pinned location carries the same plate, with a violet frame.</p></div>
+    <div class="lib-state"><small>Selected, with focus</small><p class="na">As above, with the blue ring on the plate.</p></div>
+    <div class="lib-state"><small>Disabled</small><p class="na">Not used: a plate is always there, whether or not it opens anything.</p></div>
+  </div>
+  <div class="lib-try">
+    <div><h4>Try it</h4>
+      <div class="lib-pick" data-for="plateLive" data-off="selected selfocus disabled"></div>
+      <button class="lopen" id="plateLive" aria-label="B-14-06-C. A pallet where the WMS lists none. Open its record"><span class="plate">B-14-06-C</span></button>
+      <p class="lib-say" aria-live="polite"></p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>The code: aisle, bay and level, such as B-14-06-C, or an aisle alone, such as B-14. Whether it opens the location.</dd>
+      <dt>Keyboard</dt><dd><kbd>Tab</kbd> reaches it where it opens something. <kbd>Enter</kbd> opens the location's record. Its name for screen readers says the code, the result and what it opens.</dd></dl>
+  </div>
+</div>
+
+<!-- Status mark -->
+<div class="lib-card" id="c-status">
+  <h3>Status mark</h3>
+  <p class="meta">Every status the page shows, as a shape and a word. A status mark is text, not a control: it has no hover, focus, selected or disabled state of its own, and inside a selected row it keeps its shape and its colour.</p>
+  <h4 class="meta" style="margin:1rem 0 0">Locations and racks</h4>
+  <div class="lib-marks"><span class="mark m-match"><i aria-hidden="true"></i>Matches</span><span class="mark m-person"><i aria-hidden="true"></i>Needs a person: label not read</span><span class="mark m-bad"><i aria-hidden="true"></i>A pallet where the WMS lists none</span><span class="mark m-bad"><i aria-hidden="true"></i>The listed pallet is not there</span><span class="mark m-bad"><i aria-hidden="true"></i>A different pallet from the one listed</span><span class="mark m-blk"><i aria-hidden="true"></i>Could not scan</span><span class="mark m-unk"><i aria-hidden="true"></i>Not scanned yet</span><span class="mark m-rule"><i aria-hidden="true"></i>Left out by rule</span></div>
+  <h4 class="meta">Findings and tasks</h4>
+  <div class="lib-marks"><span class="mark m-new"><i aria-hidden="true"></i>Still not booked in</span><span class="mark m-ok"><i aria-hidden="true"></i>Matches now</span><span class="mark m-ok"><i aria-hidden="true"></i>Verified by scan</span><span class="mark m-wait"><i aria-hidden="true"></i>Left off the task</span><span class="mark m-wait"><i aria-hidden="true"></i>Reported done, not verified yet</span><span class="mark m-rec"><i aria-hidden="true"></i>Waiting for R2 since 05:10</span><span class="mark m-bad"><i aria-hidden="true"></i>Needs you again</span><span class="mark m-unk"><i aria-hidden="true"></i>Not known</span></div>
+  <h4 class="meta">Signal and floor</h4>
+  <div class="lib-marks"><span class="mark m-red"><i aria-hidden="true"></i>No signal</span><span class="mark m-weak"><i aria-hidden="true"></i>Weak</span><span class="mark m-red"><i aria-hidden="true"></i>Still there, 3 nights running</span><span class="mark m-unk"><i aria-hidden="true"></i>Not checked last night</span><span class="mark m-ok"><i aria-hidden="true"></i>Gone</span></div>
+  <h4 class="meta">Rack movement</h4>
+  <div class="lib-marks"><span class="mark stmk st-over"><i aria-hidden="true"></i>Moved past the limit</span><span class="mark stmk st-over"><i aria-hidden="true"></i>Past the limit, no change</span><span class="mark stmk st-moved"><i aria-hidden="true"></i>Moved</span><span class="mark stmk st-load"><i aria-hidden="true"></i>Load changed</span><span class="mark stmk st-unk"><i aria-hidden="true"></i>Not known</span><span class="mark stmk st-ok"><i aria-hidden="true"></i>Steady</span></div>
+  <div class="lib-try">
+    <div><h4>In a row, default and selected</h4>
+      <div class="wscol lib-w" inert><ul class="flags"><li><button class="flagb" aria-pressed="false"><span><span class="tt">B-14-06-C</span></span><span class="mark m-bad"><i aria-hidden="true"></i>A pallet where the WMS lists none</span></button></li><li><button class="flagb on" aria-pressed="true"><span><span class="tt">B-14-06-C</span></span><span class="mark m-bad"><i aria-hidden="true"></i>A pallet where the WMS lists none</span></button></li></ul></div></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>The status, which sets the shape and the colour; its word or short sentence, which may carry a time or a count.</dd>
+      <dt>Keyboard</dt><dd>None of its own. Screen readers read the word; the shape is hidden from them because the word already says it.</dd></dl>
+  </div>
+</div>
+
+<!-- Evidence comparison -->
+<div class="lib-card" id="c-cmp">
+  <h3>Evidence comparison</h3>
+  <p class="meta">The two readings of a location, side by side: where each came from, what it recorded and when. One fine divider, no boxes. The values carry the weight and are never coloured: the status mark above carries the judgement, and the sentence below says what is known and what is not.</p>
+  <div class="lib-cols" id="cmpCases"></div>
+  <div class="lib-try">
+    <div><h4>States</h4><p class="lib-note" style="margin:0">Not a control: no hover, focus, selected or disabled state. It reads the same in the Findings record, the Locations record, the record on a rack and the pinned column, with sample data and live.</p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>Two rows, the robot and the WMS. For each: the source, the recorded value, and when, said as what it is: seen, last seen, passed, read, or not scanned. A second line when a reading arrived later than it was seen.</dd>
+      <dt>Keyboard</dt><dd>None needed. Screen readers read it as a table, with Source, Recorded and When as column headers and the source as each row's header.</dd></dl>
+  </div>
+</div>
+
+<!-- Location column -->
+<div class="lib-card" id="c-col">
+  <h3>Location column</h3>
+  <p class="meta">Beside the model on Racks: choosing a location pins it, and the column shows its neighbours first, then its record. Choosing a neighbour moves the pin. Close, or <kbd>Esc</kbd>, brings back the site summary and returns focus to the model.</p>
+  <div class="lib-states" inert aria-hidden="true">
+    <div class="lib-state"><small>A neighbour</small><div class="face site lib-face" style="grid-template-columns:repeat(1,48px)"><button class="cell flag" aria-pressed="false"><span class="vol" style="height:85%"></span></button></div></div>
+    <div class="lib-state"><small>Hover</small><div class="face site lib-face" style="grid-template-columns:repeat(1,48px)"><button class="cell flag st-hover" aria-pressed="false"><span class="vol" style="height:85%"></span></button></div></div>
+    <div class="lib-state"><small>Focus</small><div class="face site lib-face" style="grid-template-columns:repeat(1,48px)"><button class="cell flag st-focus" aria-pressed="false"><span class="vol" style="height:85%"></span></button></div></div>
+    <div class="lib-state"><small>Selected: the pinned location</small><div class="face site lib-face" style="grid-template-columns:repeat(1,48px)"><button class="cell flag" aria-pressed="true"><span class="vol" style="height:85%"></span></button></div></div>
+    <div class="lib-state"><small>Selected, with focus</small><div class="face site lib-face" style="grid-template-columns:repeat(1,48px)"><button class="cell flag st-focus" aria-pressed="true"><span class="vol" style="height:85%"></span></button></div></div>
+    <div class="lib-state"><small>Disabled</small><p class="na">Not used: every neighbour can be pinned, the levels the model hides included.</p></div>
+  </div>
+  <div class="lib-try">
+    <div><h4>Try it</h4>
+      <div class="lib-pick" data-for="colCell" data-sel="aria-pressed:true" data-off="disabled"></div>
+      <div class="panel lib-col"><div class="wscol" id="colLive">
+        <div id="colPinned">
+        <div class="pinh"><h2 id="colH" tabindex="-1">B-14-06-C and its neighbours</h2><button class="btn sm" id="colClose" aria-label="Close B-14-06-C and bring the site summary back">Close</button></div>
+        <div class="fwrap pinface" id="colFace">__FACE__</div>
+        <p class="hint" style="margin:.35rem 0 .8rem">Bays 03 to 09. Choose a neighbour to pin it instead, the levels the model hides included.</p>
+        <div class="pinrec"><div class="rec"><h2><span id="colPallet">Pallet 00417</span><span class="plate" id="colPlate">B-14-06-C</span></h2>
+          <p class="out"><span class="mark m-bad" id="colMark"><i aria-hidden="true"></i>A pallet where the WMS lists none</span></p>
+          <div id="colCmp"></div>
+          <p class="sent" id="colSent">The robot saw pallet 00417 here at 05:42. The WMS lists this location as empty.</p>
+          <div class="acts"><button class="btn sm">See B-14 in Locations</button><button class="btn sm">Open the aisle from the front</button></div></div></div>
+        </div>
+        <div id="colSummary" hidden><h2 class="colh" tabindex="-1" id="colSumH">The whole site</h2><p class="meta">The site summary is back. In the page, the model has focus again.</p><button class="btn sm" id="colAgain">Pin B-14-06-C again</button></div>
+      </div></div>
+      <button class="lib-model" id="colModel">The model sits here in the page. This library draws no model: it shows the column beside it.</button>
+      <p class="lib-say" aria-live="polite"></p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>The pinned location; its neighbours, three bays either side, every level; its record, built from the same reading as everywhere else.</dd>
+      <dt>Keyboard</dt><dd><kbd>Tab</kbd> moves from the heading to Close, to the pinned location among its neighbours, then into the record. The arrow keys move between neighbours. <kbd>Enter</kbd> pins the one with focus. <kbd>Esc</kbd> closes the column and returns focus to the model.</dd></dl>
+  </div>
+</div>
+
+<!-- View toolbar and key -->
+<div class="lib-card" id="c-bar">
+  <h3>View toolbar and key</h3>
+  <p class="meta">One row above the model: the switch, the page's own controls, the zone, one button that frames what is chosen, and View controls, closed until asked for. The key sits at the right of the row. Zoom sits on the model itself.</p>
+  <div class="lib-states" inert aria-hidden="true">
+    <div class="lib-state"><small>Default</small><button class="btn sm">Whole site</button></div>
+    <div class="lib-state"><small>Hover</small><button class="btn sm st-hover">Whole site</button></div>
+    <div class="lib-state"><small>Focus</small><button class="btn sm st-focus">Zoom to selection</button></div>
+    <div class="lib-state"><small>Selected: View controls open</small><details class="vctl" open style="min-height:2rem"><summary class="btn sm">View controls</summary></details></div>
+    <div class="lib-state"><small>Selected, with focus</small><details class="vctl" open><summary class="btn sm st-focus">View controls</summary></details></div>
+    <div class="lib-state"><small>Disabled</small><p class="na">Not used: with no zones, the zone control is left out rather than disabled.</p></div>
+  </div>
+  <div class="lib-try" style="grid-template-columns:minmax(0,1fr)">
+    <div><h4>Try it</h4>
+      <div class="lib-pick" data-for="barFit" data-off="selected selfocus disabled"></div>
+      <div class="wsbar" id="barLive"><div class="seg v3seg" role="group" aria-label="How the site is drawn"><button data-m="3d" aria-pressed="true">3D</button><button data-m="plan" aria-pressed="false">Plan</button></div><label class="wsf"><span>Zone</span><select id="barZone"><option value="">Whole site</option><option value="A">Zone A</option><option value="B">Zone B</option><option value="C">Zone C</option></select></label><button class="btn sm" id="barFit">Whole site</button><details class="vctl" id="barVC"><summary class="btn sm">View controls</summary>
+        <div class="vctlp panel" role="group" aria-label="View controls"><div class="vctlb"><button class="btn sm">Turn left</button><button class="btn sm">Turn right</button><button class="btn sm" title="Look down more steeply">Tilt up</button><button class="btn sm" title="Look across more">Tilt down</button><button class="btn sm">From above</button><button class="btn sm">Reset view</button></div>
+        <p class="meta" style="margin:.55rem 0 0">Drag the view to turn and tilt it. Shift and drag, or two fingers, move it. The wheel or a pinch zooms once the view has focus: click it, or move to it with Tab. With the view focused, the arrow keys turn and tilt, plus and minus zoom, and Home resets it.</p></div></details>
+        <div class="wskey"><div class="key"><span><svg class="v3i" viewBox="0 0 18 15" aria-hidden="true"><path d="M2 5 9 1.5 16 5 9 8.5Z" fill="#d6ab6b"></path><path d="M2 5 9 8.5 9 14.5 2 11Z" fill="#9b600c"></path><path d="M9 8.5 16 5 16 11 9 14.5Z" fill="#B86E00"></path><path d="M2 5 9 1.5 16 5 9 8.5 2 5 2 11 9 14.5 16 11 16 5M9 8.5 9 14.5" fill="none" stroke="#7A4A00" stroke-width="0.8"></path><path d="M10.6 12.4 14.4 10.5 12.9 7.6Z" fill="#fff"></path></svg>Does not match the WMS: 172</span><span><svg class="v3i" viewBox="0 0 18 15" aria-hidden="true"><path d="M2 5 9 1.5 16 5 9 8.5Z" fill="#faefd9"></path><path d="M2 5 9 8.5 9 14.5 2 11Z" fill="#cfc1aa"></path><path d="M9 8.5 16 5 16 11 9 14.5Z" fill="#F7E3BE"></path><path d="M2 5 9 1.5 16 5 9 8.5 2 5 2 11 9 14.5 16 11 16 5M9 8.5 9 14.5" fill="none" stroke="#B86E00" stroke-width="1.3"></path></svg>Needs a person: label not read: 604</span><span><svg class="v3i" viewBox="0 0 18 15" aria-hidden="true"><defs><pattern id="libh3" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.4" height="3.4" fill="#fff"></rect><rect width="1.2" height="3.4" fill="#6B7385"></rect></pattern></defs><path d="M2 5 9 1.5 16 5 9 8.5Z" fill="url(#libh3)"></path><path d="M2 5 9 8.5 9 14.5 2 11Z" fill="url(#libh3)"></path><path d="M9 8.5 16 5 16 11 9 14.5Z" fill="url(#libh3)"></path><path d="M2 5 9 1.5 16 5 9 8.5 2 5 2 11 9 14.5 16 11 16 5M9 8.5 9 14.5" fill="none" stroke="#6B7385" stroke-width="1.3"></path></svg>Could not scan: 50</span><span><svg class="v3i" viewBox="0 0 18 15" aria-hidden="true"><path d="M2 5 9 1.5 16 5 9 8.5Z" fill="#e5e8ee"></path><path d="M2 5 9 8.5 9 14.5 2 11Z" fill="#b1b8c7"></path><path d="M9 8.5 16 5 16 11 9 14.5Z" fill="#D3D8E1"></path><path d="M2 5 9 1.5 16 5 9 8.5 2 5 2 11 9 14.5 16 11 16 5M9 8.5 9 14.5" fill="none" stroke="rgba(11,26,72,.55)" stroke-width="0.8"></path></svg>Matches: 15,044</span></div></div></div>
+      <div class="lib-stage"><p>The model sits here, as large as the window allows. Zoom out, zoom in and reset sit on it, bottom right, each named for screen readers.</p>
+        <div class="v3zoom" role="group" aria-label="Zoom the view"><button type="button" data-c="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"></path></svg></button><button type="button" data-c="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9"></path></svg></button><button type="button" data-c="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 6.2A5 5 0 1 1 3 9.6"></path><path d="M2.8 2.8v3.6h3.6"></path></svg></button></div></div>
+      <p class="lib-say" aria-live="polite"></p></div>
+    <dl class="lib-spec"><dt>Inputs</dt><dd>The page's own controls, such as Period on Signal or From and To on Rack movement; the zones, if there are any; what is chosen, which sets the fit button's words (Zoom to selection, Zoom to zone, or Whole site); the key, each state with its shape, its word and its count.</dd>
+      <dt>Keyboard</dt><dd><kbd>Tab</kbd> moves along the row. Arrow keys change the zone in its list. <kbd>Enter</kbd> opens View controls and <kbd>Esc</kbd> closes them. On the model, with focus: arrow keys turn and tilt, <kbd>+</kbd> and <kbd>-</kbd> zoom, <kbd>Home</kbd> resets.</dd></dl>
+  </div>
+</div>
+</section>
+<p class="disc" style="margin:3rem 0 0;color:var(--text-secondary);font-size:.8125rem">Independent concept with sample data.</p>
+</main>
+<script>
+const ROLES=__ROLES__, PALETTE=__PALETTE__, SCALE=__SCALE__;
+// The page's own builders, copied in by build.py
+__CMP__
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const say=(el,t)=>{const p=el.closest(".lib-try").querySelector(".lib-say");if(p)p.textContent=t};
+
+// The menu of this library: each item scrolls to its section and becomes the current one
+$$(".side .nav button").forEach(b=>b.addEventListener("click",()=>{$$(".side .nav button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
+ const s=document.getElementById(b.dataset.s);s.scrollIntoView({block:"start"});const h=s.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}));
+
+// The current item follows the section in view
+const SECS=["rules","foundations","roles","components"].map(id=>document.getElementById(id));
+const spy=()=>{let cur=SECS[0];for(const x of SECS)if(x.getBoundingClientRect().top<=140)cur=x;
+ $$(".side .nav button").forEach(b=>{if(b.dataset.s===cur.id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
+addEventListener("scroll",()=>requestAnimationFrame(spy),{passive:true});
+
+// Foundations, from the values build.py read from the page's styles
+const fx=n=>n.toFixed(2);
+$("#palette tbody").innerHTML=PALETTE.map(c=>`<tr><td><span class="lib-sw" style="background:var(--${c.name})"></span></td><td><code>--${c.name}</code></td><td><code>${c.value}</code></td><td>${c.use}</td><td class="n">${fx(c.onWhite)}</td><td class="n">${fx(c.onPage)}</td><td class="n">${fx(c.onNavy)}</td></tr>`).join("");
+$("#roletable tbody").innerHTML=ROLES.map(r=>`<tr><td><code>--${r.name}</code>${r.alias?`<br><small class="meta">alias of <code>--${r.alias}</code></small>`:""}</td><td class="n"><span class="lib-sw" style="background:${r.value.length>7?`linear-gradient(var(--${r.name}),var(--${r.name})),var(--navy)`:`var(--${r.name})`}"></span> <code>${r.value}</code>${r.value.length>7?`<br><small class="meta">shown over the navy</small>`:""}</td><td>${r.meaning}</td>
+ <td><ul class="lib-checks">${r.checks.map(c=>`<li><span>${c.label}</span><b class="${c.least&&c.ratio<c.least?"lo":""}">${fx(c.ratio)}${c.least?` / ${c.least}`:", decoration"}</b></li>`).join("")}</ul></td></tr>`).join("");
+const maxN=Math.max(...SCALE.space.map(x=>x.n));
+$("#space").innerHTML=SCALE.space.map(x=>`<div class="lib-bar"><span><code>${x.v}</code></span><i style="width:${Math.max(4,x.n/maxN*100)}%"></i><span>${x.n} rules</span></div>`).join("");
+$("#radius").innerHTML=SCALE.radius.map(x=>`<figure><div style="border-radius:${x.v}"></div><figcaption><code>${x.v}</code>, ${x.n} rules</figcaption></figure>`).join("");
+$$("#type>div").forEach(d=>{const el=d.firstElementChild,of=d.querySelector("small").dataset.of,t=of==="p"||/^h\d$/.test(of)?el:el.querySelector(of)||el,cs=getComputedStyle(t);
+ d.querySelector("small").textContent+=`: ${parseFloat(cs.fontSize)} px, weight ${cs.fontWeight}, line ${Math.round(parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2)} px${cs.fontVariantNumeric.includes("tabular")?", tabular figures":""}`});
+// The status marks of the rule, in colour and in greyscale
+const ruleMarks=`<span class="mark m-bad"><i aria-hidden="true"></i>Does not match the WMS</span><span class="mark m-person"><i aria-hidden="true"></i>Label not read</span><span class="mark m-ok"><i aria-hidden="true"></i>Matches now</span><span class="mark m-unk"><i aria-hidden="true"></i>Not known</span><span class="mark m-red"><i aria-hidden="true"></i>No signal</span><span class="mark m-weak"><i aria-hidden="true"></i>Weak</span>`;
+$("#ruleMarks").innerHTML=ruleMarks;$("#ruleMarksGrey").innerHTML=ruleMarks;
+
+// The evidence comparison, in every case, built by the page's own evCmp
+const CASES=[["A conflict","m-bad","A pallet where the WMS lists none",[{src:"Robot",val:"Pallet 00417",when:"seen 05:42 today"},{src:"WMS",val:"Empty",when:"read 07:01 today"}],"The robot saw pallet 00417 here at 05:42. The WMS lists this location as empty."],
+ ["A reading that arrived later","m-match","Matches",[{src:"Robot",val:"Pallet 25057",when:"seen 04:37 today",also:"arrived 04:38"},{src:"WMS",val:"Pallet 25057",when:"read 07:01 today"}],"The robot read pallet 25057 here at 04:37, the pallet the WMS lists."],
+ ["A label that could not be read","m-person","Needs a person: label not read",[{src:"Robot",val:"A pallet, label not read",when:"seen 04:37 today"},{src:"WMS",val:"Empty",when:"read 07:01 today"}],"The robot found a pallet here at 04:37 but could not read its label. The WMS lists this location as empty. A person needs to read the label."],
+ ["A blocked view","m-blk","Could not scan",[{src:"Robot",val:"Could not see",when:"passed 04:55 today"},{src:"WMS",val:"Pallet 22995",when:"read 07:01 today"}],"The robot could not see into this location at 04:55: a roll cage stands in front of the pick face. What is here now is not known."],
+ ["An old scan","m-match","Matches",[{src:"Robot",val:"Pallet 36660",when:"last seen 06:11 yesterday"},{src:"WMS",val:"Pallet 36660",when:"read 07:01 today"}],"Not scanned last night: closed for floor cleaning, so the robot did not go in. The most recent reading is from 06:11 yesterday."],
+ ["No reading at all","m-rule","Left out by rule",[{src:"Robot",val:"No reading",when:"not scanned"},{src:"WMS",val:"Pallet 24510",when:"read 07:01 today"}],"Left out by a rule: damaged-goods hold, kept off the robot's route. The robot does not scan it, so what is here is not known."]];
+$("#cmpCases").innerHTML=CASES.map(([t,m,w,rows,s])=>`<div class="rec"><h4 class="meta" style="margin:0 0 .3rem">${t}</h4><p class="out" style="margin:0"><span class="mark ${m}"><i aria-hidden="true"></i>${w}</span></p>${evCmp(rows)}<p class="sent">${s}</p></div>`).join("");
+
+// The pinned location of the column example carries the id its state switch looks for
+{const c=[...document.querySelectorAll("#colFace .cell")].find(c=>c.getAttribute("aria-pressed")==="true");if(c)c.id="colCell"}
+// State pickers: each state of a live example, reachable with the keyboard
+const STATES=[["default","Default"],["hover","Hover"],["focus","Focus"],["selected","Selected"],["selfocus","Selected, with focus"],["disabled","Disabled"]];
+function setState(t,sel,k){t.classList.remove("st-hover","st-focus");t.disabled=false;const[a,v]=(sel||"").split(":");
+ const on=k==="selected"||k==="selfocus";if(a==="class")t.classList.toggle(v,on);else if(a)on?t.setAttribute(a,v):(a==="aria-pressed"?t.setAttribute(a,"false"):t.removeAttribute(a));
+ if(a==="class")t.setAttribute("aria-pressed",on?"true":"false");
+ if(k==="hover")t.classList.add("st-hover");if(k==="focus"||k==="selfocus")t.classList.add("st-focus");if(k==="disabled")t.disabled=true}
+$$(".lib-pick").forEach(p=>{const off=(p.dataset.off||"").split(" ");
+ p.innerHTML=`<div class="seg" role="group" aria-label="Show a state of the example">${STATES.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==="default"}"${off.includes(k)?` disabled title="Not a state of this component in the page"`:""}>${l}</button>`).join("")}</div>`;
+ p.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b||b.disabled)return;$$("button",p).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  const t=document.getElementById(p.dataset.for);if(!t)return;setState(t,p.dataset.sel,b.dataset.k);t.dataset.state=b.dataset.k;say(p,`Showing: ${b.textContent.toLowerCase()}.`)})});
+
+// Live examples
+$("#navLive").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;$$("#navLive button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");say(b,`${b.textContent} is the current page.`)});
+$("#btnGo").addEventListener("click",e=>say(e.target,"Pressed: in the page this sends the task to the handheld."));
+$("#btnNo").addEventListener("click",e=>say(e.target,"Pressed: in the page this asks for a reason first."));
+$$(".who[role=group] .btn").forEach(b=>b.addEventListener("click",()=>{$$(".btn",b.parentNode).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));say(b,`${b.textContent} selected.`)}));
+$("#rowList").addEventListener("click",e=>{const b=e.target.closest(".flagb");if(!b)return;$$("#rowList .flagb").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});say(b,`${b.querySelector(".tt").textContent} selected. Its status still shows.`)});
+[["#swGroup","button"],["#pillGroup","button"]].forEach(([g])=>$(g).addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;$$("button",$(g)).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));b.focus();say(b,`${b.textContent} chosen.`)}));
+$("#plateLive").addEventListener("click",e=>say(e.currentTarget,"In the page, this opens the record of B-14-06-C."));
+
+// The location column: the pin moves among the neighbours; Close and Esc bring the summary back
+const colFace=$("#colFace");
+const pinTo=(cell,focus)=>{$$(".cell",colFace).forEach(x=>{const on=x===cell;x.setAttribute("aria-pressed",on?"true":"false");x.tabIndex=on?0:-1;x.classList.remove("st-hover","st-focus");if(on)x.id="colCell";else if(x.id==="colCell")x.removeAttribute("id")});const cd=cell.dataset.code;
+ $("#colH").textContent=`${cd} and its neighbours`;$("#colPlate").textContent=cd;$("#colClose").setAttribute("aria-label",`Close ${cd} and bring the site summary back`);
+ const flag=cell.classList.contains("flag");$("#colPallet").textContent=flag?"A pallet the WMS does not list":"As the WMS lists";
+ $("#colMark").className="mark "+(flag?"m-bad":"m-match");$("#colMark").lastChild.textContent=flag?"A pallet where the WMS lists none":"Matches";
+ $("#colCmp").innerHTML=evCmp([{src:"Robot",val:flag?"A pallet":"As listed",when:"seen 05:42 today"},{src:"WMS",val:flag?"Empty":"As listed",when:"read 07:01 today"}]);
+ $("#colSent").textContent=cd==="B-14-06-C"?"The robot saw pallet 00417 here at 05:42. The WMS lists this location as empty.":`Sample record for ${cd}: in the page, the record of the location you pin.`;
+ if(focus)cell.focus();say(cell,`${cd} pinned.`)};
+$("#colCmp").innerHTML=evCmp([{src:"Robot",val:"Pallet 00417",when:"seen 05:42 today"},{src:"WMS",val:"Empty",when:"read 07:01 today"}]);
+$$(".cell",colFace).forEach(c=>{c.tabIndex=c.getAttribute("aria-pressed")==="true"?0:-1});
+colFace.addEventListener("click",e=>{const c=e.target.closest(".cell");if(c)pinTo(c,true)});
+colFace.addEventListener("keydown",e=>{const c=e.target.closest(".cell");if(!c||!/^Arrow/.test(e.key))return;e.preventDefault();
+ const m=c.dataset.code.match(/^(.*)-(\d\d)-([A-Z])$/),lv="ABCDE";let b=+m[2],l=lv.indexOf(m[3]);if(e.key==="ArrowRight")b++;else if(e.key==="ArrowLeft")b--;else if(e.key==="ArrowUp")l++;else l--;
+ const n=colFace.querySelector(`.cell[data-code="${m[1]}-${String(b).padStart(2,"0")}-${lv[l]}"]`);if(n){$$(".cell",colFace).forEach(x=>x.tabIndex=-1);n.tabIndex=0;n.focus()}});
+const colClose=()=>{$("#colPinned").hidden=true;$("#colSummary").hidden=false;$("#colModel").focus();say($("#colModel"),"Closed. The site summary is back, and focus is on the model.")};
+$("#colClose").addEventListener("click",colClose);
+$("#colLive").addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#colPinned").hidden){e.preventDefault();colClose()}});
+$("#colAgain").addEventListener("click",()=>{$("#colSummary").hidden=true;$("#colPinned").hidden=false;$("#colH").focus();say($("#colH"),"Pinned again.")});
+
+// The toolbar: the fit button's words follow the zone, View controls close with Esc
+const fit=()=>{const z=$("#barZone").value;$("#barFit").textContent=z?"Zoom to zone":"Whole site"};
+$("#barZone").addEventListener("change",()=>{fit();say($("#barZone"),$("#barZone").value?`Showing zone ${$("#barZone").value}.`:"Showing the whole site.")});
+$("#barFit").addEventListener("click",e=>say(e.target,`${e.target.textContent}: in the page, the model frames it, with room around it.`));
+$("#barVC").addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#barVC").open){e.preventDefault();$("#barVC").open=false;$("#barVC summary").focus()}});
+$$("#barVC .vctlb button, .lib-stage .v3zoom button, #barLive .v3seg button").forEach(b=>b.addEventListener("click",()=>{if(b.closest(".v3seg")){$$("#barLive .v3seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))}
+ say(b,`${b.getAttribute("aria-label")||b.textContent}: in the page, the model does this.`)}));
+</script>
+</body>
+</html>

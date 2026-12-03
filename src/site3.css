@@ -1,0 +1,82 @@
+/* ===== Proposals: Signal, Floor, Rack movement ===== */
+/* One red, for one job: past the limit, and its equivalents (no signal, a mark still on the floor). White on it is 6.6:1. */
+:root{--red:#B42318;--red-soft:#FDECEA}
+.m-red{color:var(--red)} .m-red i{background:var(--red);border-radius:2px;position:relative}
+.m-red i::after{content:"";position:absolute;left:2px;right:2px;top:4.5px;height:2px;background:#fff}
+.m-weak{color:var(--amber-ink)} .m-weak i{background:linear-gradient(to top,var(--amber) 0 50%,#fff 50%);box-shadow:inset 0 0 0 1px var(--amber);border-radius:2px}
+.pmap{display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;margin:.5rem 0 .7rem}
+.pz{min-width:0;max-width:100%}
+.pzl{font-size:.75rem;font-weight:600;color:var(--muted);margin:0 0 .2rem}
+.pr{display:flex;align-items:center;gap:.35rem;margin:1px 0}
+.pra{font-size:9px;line-height:1;width:2.3rem;flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.prc{display:grid;grid-template-columns:repeat(var(--n),minmax(3px,9px));gap:1px;min-width:0;flex:1}
+.prc i{display:block;height:9px;border-radius:1px;cursor:pointer;position:relative;font-style:normal}
+.pmap.big{display:block}
+.pmap.big .pr{margin:4px 0}
+.pmap.big .pra{font-size:.8125rem;width:3.4rem;font-weight:600;color:var(--navy)}
+.pmap.big .prc{grid-template-columns:repeat(var(--n),minmax(0,2.6rem));gap:3px}
+.pmap.big .prc i{height:2.6rem;border-radius:5px;display:grid;place-items:center;font-size:.6875rem;font-weight:600;color:var(--navy)}
+.pmap.big .prc i>span{position:relative;z-index:1}
+.prc i.on{outline:2px solid var(--selection-outline);outline-offset:1px;z-index:2}
+/* Signal: four states, each a fill and a shape. Good is a pale square, weak is half full, no signal is red with a bar, not known is hatched */
+.sg-good{background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok-line)}
+.sg-weak{background:linear-gradient(to top,var(--amber) 0 50%,var(--amber-soft) 50%);box-shadow:inset 0 0 0 1px var(--amber)}
+.sg-none{background:var(--red)}
+.sg-none::after{content:"";position:absolute;left:18%;right:18%;top:44%;height:12%;background:#fff;border-radius:1px}
+.pmap.big .sg-none{color:#fff!important}
+.pmap.big .sg-none::after{top:auto;bottom:18%;height:3px}
+.sg-unk{background:repeating-linear-gradient(135deg,#8A93A6 0 2px,#fff 2px 4px);box-shadow:inset 0 0 0 1px #B5BBC8}
+.key .kc{position:relative}
+.sgs{margin:0 0 .8rem}
+.sgs.on{background:var(--selection-surface);box-shadow:inset 3px 0 0 var(--selection-outline)}
+.sgs h3{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.siglink{margin:.5rem 0 0}
+.assume{margin-top:1.5rem}
+@media (max-width:760px){.pra{width:1.9rem}.pmap.big .prc{gap:2px}.pmap.big .prc i{height:2rem}}
+/* Floor: the shape says what it is, the fill says its state. Filled red: on the floor now. Hollow green: gone. Dashed: not checked */
+.fl-floor{background:#F1F2F5;box-shadow:inset 0 0 0 1px #E4E6EC}
+.fl-mark{display:grid!important;place-items:center;overflow:visible}
+.fli{width:100%;height:100%;display:block;overflow:visible}
+.pmap.big .fli{width:1.5rem;height:1.5rem}
+.fli.fm-on>*{fill:var(--red)}
+.fli.fm-gone>*{fill:#fff;stroke:var(--ok);stroke-width:1.5}
+.fli.fm-unk>*{fill:#fff;stroke:#5B6479;stroke-width:1.2;stroke-dasharray:1.4 1.1}
+.key .fli{width:12px;height:12px;display:inline-block;vertical-align:-2px;margin-right:.35rem}
+.flagb .tt .fli{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:.2rem}
+.flagb.on{background:var(--selection-surface);box-shadow:inset 3px 0 0 var(--selection-outline)}
+.prc i.fl-mark{z-index:1}
+.prc i.fl-mark .fli{transform:scale(1.75)}
+.pmap.big .prc i.fl-mark .fli{transform:none}
+.fmlist .flagb{grid-template-columns:minmax(0,1fr) 8.5rem 15rem}
+.fmlist .flagb .mark{white-space:normal;align-items:flex-start}
+.fmlist .flagb .mark i{margin-top:.2rem}
+@media (max-width:760px){.fmlist .flagb{grid-template-columns:minmax(0,1fr)}}
+/* Rack movement: red past the limit, amber moved, grey dashed load changed, hatched not known, green steady. Each state has its own mark shape too */
+.stmk i{width:12px;height:12px}
+.stmk.st-over{color:var(--red)} .stmk.st-over i{background:var(--red);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.stmk.st-moved{color:var(--amber-ink)} .stmk.st-moved i{border:3px solid var(--amber);border-radius:50%}
+.stmk.st-load{color:var(--muted)} .stmk.st-load i{border:1.5px dashed #6B7385;border-radius:2px;background:#E9EBF0}
+.stmk.st-unk{color:var(--muted)} .stmk.st-unk i{border:1px solid var(--unk);background:repeating-linear-gradient(45deg,var(--unk) 0 2px,#fff 2px 4px)}
+.stmk.st-ok{color:var(--ok)} .stmk.st-ok i{background:var(--ok);border-radius:50%}
+.stkey{gap:.5rem 1.2rem;margin:0 0 1rem}
+.at.st-over{background:var(--red);color:#fff;border-color:var(--red)}
+.at.st-moved{background:var(--amber-soft);box-shadow:inset 0 0 0 2px var(--amber)}
+.at.st-load{background:#EEF0F4;box-shadow:inset 0 0 0 1px #8A93A6}
+.at.st-unk{background:repeating-linear-gradient(135deg,#C9CED8 0 2px,#fff 2px 5px);box-shadow:inset 0 0 0 1px #8A93A6}
+.at.st-ok{background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok-line)}
+.at.st-over small,.at.st-over span{color:#fff}
+.stwrap{display:grid;gap:.6rem;margin:.6rem 0}
+.stface{width:100%;height:auto;display:block}
+.sttx{font-size:10px;fill:var(--muted);font-family:var(--font)}
+.stm{cursor:pointer}
+.stm.st-ok{fill:#A9D3B8}
+.stm.st-moved{fill:var(--amber);stroke:var(--amber-ink);stroke-width:1;stroke-dasharray:3 2}
+.stm.st-over{fill:var(--red);stroke:var(--red);stroke-width:2}
+.stm.st-load{fill:#E3E6EC;stroke:#6B7385;stroke-width:1;stroke-dasharray:2 1.5}
+.stm.st-unk{fill:url(#sthatch);stroke:#6B7385;stroke-width:.8}
+.stm.sel{stroke:var(--selection-outline);stroke-width:3;stroke-dasharray:none}
+.twophoto{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem;margin:.2rem 0 0}
+.strip.red{background:var(--red-soft);border-color:#F3B8B1} .strip.red b{color:var(--red)}
+.chart .refl{stroke:var(--red);stroke-width:1.2;stroke-dasharray:5 4}
+@media (max-width:760px){.twophoto{grid-template-columns:1fr}}
+.strec .chart{max-width:40rem}

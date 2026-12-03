@@ -1,0 +1,186 @@
+/* Tablet mode. The class tab sits on <html> on a touch-first screen 700 px or wider, or with ?tablet in the address
+   (?desktop turns it off). A narrow window with a mouse stays in desktop mode. Every rule in this block starts with
+   .tab, so the desktop page and the phone layout are not touched. Two shapes: on its side, 1000 px or wider, and
+   upright, 700 to 999 px. The menu, full or rail, is in menu.css for both modes. */
+
+/* ---- scale: bigger type and bigger targets, from one place ---- */
+.tab{font-size:18px}
+.tab body{grid-template-columns:268px minmax(0,1fr);font-size:1rem;line-height:1.5}
+
+/* ---- the menu: larger labels, 44 px rows. The list of pages scrolls between the name and the foot (menu.css) ---- */
+.tab .side{padding:1.25rem .8rem 1rem;gap:.75rem}
+.tab .brand{font-size:1.3rem;font-weight:700;letter-spacing:-.012em;padding:.1rem .7rem .2rem}
+.tab .ngl{font-size:.78rem;font-weight:500;color:#A9B1D0;margin:.85rem .7rem .2rem}
+.tab .nav button{display:flex;align-items:center;gap:.7rem;min-height:44px;padding:.3rem .7rem;font-size:.97rem;border-radius:10px;color:#DADEEE}
+.tab .nav .ni{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.tab .nav button[aria-current="page"],.tab .nav button[aria-current="true"]{background:rgba(255,255,255,.12);color:#fff}
+.tab .nav button[aria-current="page"]::before,.tab .nav button[aria-current="true"]::before{width:4px;top:8px;bottom:8px}
+.tab .user{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:.7rem;align-items:center;font-size:.95rem;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.14)}
+.tab .user::before{content:"";grid-row:1 / span 2;width:40px;height:40px;border-radius:50%;background:#3A4576 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23E6E9F6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='20' cy='16' r='5.5'/%3E%3Cpath d='M9.5 31c1.6-5 5.6-7.5 10.5-7.5S28.9 26 30.5 31'/%3E%3C/svg%3E") center/40px no-repeat}
+.tab .user small{font-size:.8rem}
+.tab .side label,.tab .side .sw{font-size:.8rem}
+.tab .side .sw{min-height:44px;display:flex;align-items:center}
+.tab .disc{font-size:.72rem}
+
+/* ---- the page ---- */
+.tab main{padding:1.6rem 1.75rem 2.5rem;max-width:none}
+.tab h1{font-size:2.15rem;font-weight:700;letter-spacing:-.024em;line-height:1.12}
+.tab h2{font-weight:650}
+.tab .lede{font-size:1rem}
+.tab .panel{border-radius:14px;border-color:#E3E6EE;box-shadow:0 1px 2px rgba(11,26,72,.04)}
+
+/* ---- status as a chip: the same shape and word, on a quiet tint ---- */
+.tab .mark{font-size:.83rem;padding:.3rem .62rem .3rem .52rem;border-radius:8px;gap:.42rem;background:#F0F1F5}
+.tab .mark i{width:12px;height:12px}
+.tab .m-new,.tab .m-rec,.tab .m-bad,.tab .m-person,.tab .m-weak,.tab .stmk.st-moved{background:var(--amber-soft)}
+.tab .m-ok,.tab .stmk.st-ok{background:var(--ok-soft)}
+.tab .m-red,.tab .stmk.st-over{background:var(--red-soft)}
+/* where a status runs over more than one line, it stays plain */
+.tab .mark.wrap,.tab .brk li .mark,.tab .fig .mark,.tab .wscol .flagb .mark,.tab .fmlist .flagb .mark{background:none;padding:0;border-radius:0}
+
+/* ---- buttons and fields: 44 px and rounder; selects get their own chevron ---- */
+.tab .seg button{min-height:44px;padding:.4rem .9rem}
+.tab .ttabs button{min-height:44px;padding:.45rem 1rem}
+.tab .v3zoom button{width:46px;height:44px}
+.tab .v3zoom svg{width:18px;height:18px}
+.tab .v3chips{gap:6px}
+.tab .v3chip{min-height:44px;padding:.3rem .6rem;font-size:.8rem;border-radius:8px}
+.tab .btn{min-height:44px;padding:.55rem 1.1rem;border-radius:10px;font-size:.95rem}
+.tab .btn.sm{min-height:44px;padding:.4rem .85rem;font-size:.86rem}
+.tab .btn.go{box-shadow:0 1px 2px rgba(67,33,204,.28)}
+.tab .link{display:inline-flex;align-items:center;min-height:44px;padding:0}
+.tab select{min-height:44px;border-radius:10px;padding:.4rem 2rem .4rem .7rem;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230B1A48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right .6rem center/16px no-repeat}
+.tab .side select{font-size:.9rem;background-color:var(--navy-2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")}
+.tab input[type=text],.tab input[type=search],.tab input[type=number],.tab input[type=date],.tab input[type=time],.tab input:not([type]),.tab textarea{min-height:44px;border-radius:10px}
+
+/* ---- Morning brief ---- */
+.tab .tally{margin:1.1rem 0 1rem}
+.tab .tally div{padding:.8rem 1rem}
+.tab .tally b{font-size:1.6rem;font-weight:700}
+.tab .fhead,.tab .find{grid-template-columns:1.6rem minmax(0,1fr) auto;gap:.3rem 1rem;padding:.95rem 1.15rem}
+.tab .fhead span:nth-child(3){display:none}
+.tab .fhead{font-size:.78rem;font-weight:600}
+.tab .find{min-height:64px}
+.tab .find .tt{font-size:1.1rem;line-height:1.3;margin-bottom:.35rem}
+.tab .find .im{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:.1rem .5rem;align-items:baseline}
+.tab .find .im b{display:inline;font-size:.92rem}
+.tab .find .im span{display:inline;font-size:.82rem;margin:0}
+.tab .find .st{grid-column:3;grid-row:1 / span 2;align-self:center}
+.tab .find .rk{grid-row:1 / span 2;align-self:start;padding-top:.15rem}
+
+/* ---- a finding ---- */
+.tab .cause{padding:.85rem 1.05rem}
+.tab .cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem}
+/* A finding's rack: every cell at least 44 px wide. Where a rack has more bays than fit, its face scrolls sideways. */
+.tab #app[data-v="finding"] .face{--cmin:44px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:2px}
+@media (min-width:1000px) and (max-width:1099px){
+  .tab .cols{grid-template-columns:minmax(0,1fr)}
+  .tab .cols>.task{order:-1}
+}
+.tab .rack{padding:1rem 1.1rem 1.1rem}
+.tab .face{gap:4px}
+.tab .cell{border-radius:4px;aspect-ratio:auto;min-height:44px}
+.tab .cell.flag::after,.tab .cell.stalef::after{border-radius:4px}
+/* the Site faces are drawn wide on the desk; here a bay is 44 px high and as wide as its column, which the script
+   keeps at 44 px or more */
+.tab .face.site .cell{aspect-ratio:auto}
+.tab .task{padding:1.05rem 1.1rem 1.1rem}
+.tab .task .acts .btn{flex:1 1 auto}
+/* "Between the scan and the WMS read" keeps the look it has on the desk: every size in it is pinned to its desktop
+   value in pixels, so that the larger root size moves nothing in it, and it stays a line, also under 761 px */
+.tab .tl{padding:16px 22.4px 15.2px}
+.tab .axis{display:block;margin:8px 4px 0;line-height:1.55}
+.tab .evlist{display:none}
+.tab .axis .ev b{font-size:16px}
+.tab .axis .ev span,.tab .axis .mid{font-size:13px}
+.tab .axis .ev.ok span{font-size:14px}
+.tab .axis .band span,.tab .axis .hr{font-size:12px}
+.tab .axis .band span{top:-20.8px;left:8px}
+.tab .axis .ev.r{padding-right:8.8px}
+.tab .axis .ev.l{padding-left:8.8px}
+
+/* ---- Tasks ---- */
+.tab .tracks li{grid-template-columns:minmax(0,1fr) 19rem;gap:1rem;padding:1rem 1.15rem}
+
+/* ---- switches on the page: the whole label is the target, 44 px high ---- */
+.tab .sw.light{display:flex;align-items:center;gap:.55rem;min-height:44px}
+
+/* ---- tick boxes: a 22 px box in a 44 px target, drawn, since a native box does not grow its target ---- */
+.tab .lr input[type=checkbox],.tab .deft input[type=checkbox],.tab .plist input[type=checkbox],.tab input[type=checkbox][data-tp]{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0;border:0;border-radius:10px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' rx='5' fill='%23fff' stroke='%236B7385' stroke-width='2'/%3E%3C/svg%3E") center/22px no-repeat;flex:none}
+.tab .lr input[type=checkbox]:checked,.tab .deft input[type=checkbox]:checked,.tab .plist input[type=checkbox]:checked,.tab input[type=checkbox][data-tp]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='6' fill='%235631EA'/%3E%3Cpath d='M6 11.4l3.4 3.4 6.9-7.3' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+/* ---- Locations: the record opens over the list, so the list keeps the whole width, and each row is two lines,
+   the location and then its result in words. The list's script gives tablet mode the phone's row heights. ---- */
+.tab .lsplit{grid-template-columns:minmax(0,1fr)}
+.tab .lrec:not(.rkrec){position:fixed;top:0;bottom:0;right:0;left:auto;z-index:60;width:min(30rem,calc(100vw - 268px));max-height:none;border-radius:14px 0 0 14px;box-shadow:-12px 0 40px rgba(11,26,72,.25)}
+.tab .lrec.closed{display:none}
+.tab .sheetbg{display:block;position:fixed;inset:0;background:rgba(11,26,72,.35);z-index:55}
+.tab .vl-h{display:none}
+.tab .lr{grid-template-columns:44px auto minmax(0,1fr) auto;grid-template-rows:44px 28px;height:74px;column-gap:.6rem;row-gap:0;align-content:center;padding:0 .9rem 0 .35rem}
+.tab .lr>:first-child{grid-column:1;grid-row:1;display:flex}
+.tab .lr .loc{grid-column:2;grid-row:1}
+.tab .lr .c-occ{grid-column:3;grid-row:1;color:var(--muted);font-size:.86rem}
+.tab .lr .c-wms,.tab .lr .c-saw{display:none}
+.tab .lr .c-res{grid-column:2 / -1;grid-row:2;line-height:28px}
+.tab .lr .op{grid-column:4;grid-row:1}
+.tab .lr .mark{padding:.12rem .5rem .12rem .42rem;line-height:1.35;vertical-align:middle}
+.tab .lr .sm2{display:inline;color:var(--muted);font-size:.82rem;margin-left:.5rem}
+.tab .lopen{min-height:44px}
+.tab .lr .tick{width:44px;height:44px;margin:0}
+/* a swatch in a key is not a cell to press: it keeps its small size */
+.tab .kc.cell{min-height:0}
+.tab .lg{height:44px}
+.tab .lg.old{height:88px}
+
+/* an aisle code in a table stays on one line: upright, Rack movement's aisles broke into "B-" and "12" */
+.tab .ctable .link[data-aisle]{white-space:nowrap}
+
+/* a chip that sits in a grid keeps its own width, so that its tint is only as wide as its word */
+.tab .sres li .mark,.tab .flagb .mark{justify-self:start}
+
+/* Create tasks from a selection: one card per location, with the column names above the fields they name. The
+   names are only drawn (each field keeps its own label for screen readers, so they are not read twice). */
+.tab .deft thead{display:none}
+.tab .deft tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 5.2rem auto;align-items:end;gap:.7rem 1rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.tab .deft td{border:0;padding:0}
+.tab .deft td:first-child{grid-column:1 / 3;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;align-self:center}
+.tab .deft td:first-child br{display:none}
+.tab .deft td:nth-child(6){grid-column:3;grid-row:1;align-self:center;justify-self:end}
+.tab .deft td:nth-child(7){grid-column:4;grid-row:1;align-self:center}
+.tab .deft td.c-what{grid-column:1;grid-row:2}
+.tab .deft td.c-to{grid-column:2;grid-row:2}
+.tab .deft td.c-who{grid-column:1;grid-row:3}
+.tab .deft td.c-when{grid-column:2;grid-row:3}
+.tab .deft td.c-what::before,.tab .deft td.c-to::before,.tab .deft td.c-who::before,.tab .deft td.c-when::before{display:block;font-size:.78rem;color:var(--muted);margin:0 0 .3rem}
+.tab .deft td.c-what::before{content:"What to do" / ""}
+.tab .deft td.c-to::before{content:"Move it to" / ""}
+.tab .deft td.c-who::before{content:"Who does it" / ""}
+.tab .deft td.c-when::before{content:"By when" / ""}
+.tab .deft select,.tab .deft input[type=text]{width:100%}
+
+/* ---- the pages with the model: the column sits under the model ---- */
+.tab .wsgrid{grid-template-columns:minmax(0,1fr)}
+.tab .ws.m3 .wscol{max-height:none}
+
+/* ---- upright, 700 to 999 px: the menu is the rail (menu.css); the page ---- */
+@media (max-width:999px){
+  .tab main{padding:1.3rem 1.25rem 2.2rem}
+  .tab h1{font-size:1.9rem}
+  /* a finding: the rack and the task stack, with the task first, so that Approve and assign is near the top */
+  .tab .cols{grid-template-columns:minmax(0,1fr)}
+  .tab .cols>.task{order:-1}
+  .tab .tracks li{grid-template-columns:minmax(0,1fr)}
+  /* Locations: upright, the record is the sheet from the bottom that it is under 1000 px on the desk */
+  .tab .lrec:not(.rkrec){top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;border-radius:14px 14px 0 0;box-shadow:0 -12px 40px rgba(11,26,72,.25)}
+  /* the night on one line: where the rail leaves too little room for the label of the WMS read beside its mark, the
+     axis ends a little earlier. Every mark keeps its place as a share of the axis, and every label its size. */
+  .tab .axis{margin-right:max(4px,calc(4px + (169.7px - 26.1%) / .739))}
+  .tab .find{grid-template-columns:1.4rem minmax(0,1fr) auto}
+  .tab .find .im{grid-column:2}
+  .tab .find .st{grid-column:3}
+}
+
+/* ---- the finding as a child of the brief: indented with its joining line, a smaller icon (the rail: menu.css) ---- */
+.tab .nav button.nchild{padding-left:2rem}
+.tab .nav button.nchild::after{left:1.1rem}
+.tab .nav button.nchild .ni{width:18px;height:18px}

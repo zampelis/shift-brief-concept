@@ -1,0 +1,294 @@
+/* The site in 3D: one view, used on Signal, Racks, Floor and Rack movement */
+.v3seg{margin:0 0 .7rem}
+.v3panel .meta{max-width:52rem}
+.v3tools{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0 0}
+.v3tools .btn.sm{padding:.32rem .62rem;font-size:.8125rem;font-weight:600}
+
+.v3host{margin:.6rem 0 .6rem}
+.v3stage{position:relative;height:clamp(320px,60vh,560px);border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.v3stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v3over{cursor:grab;outline:none}
+.v3over:active{cursor:grabbing}
+.v3over:focus-visible{box-shadow:inset 0 0 0 3px var(--focus-ring)}
+.v3card{width:15.5rem}
+.v3card .mark{margin:.1rem 0 .15rem}
+.link.v3show{font-size:.8125rem;font-weight:600;margin-left:.35rem}
+.link.v3show[aria-pressed="true"]{color:var(--violet-2);text-decoration:underline}
+.plates .link.v3show{margin-left:.3rem}
+.key .v3i{width:18px;height:15px;vertical-align:-3px;margin-right:.35rem;display:inline-block}
+.v3chips{list-style:none;margin:.25rem 0 .7rem;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.v3chip{border:1px solid var(--line-2);background:#fff;border-radius:6px;padding:.18rem .4rem;font-size:.75rem;font-weight:600;color:var(--navy);cursor:pointer;font-variant-numeric:tabular-nums}
+.v3chip small{font-weight:600;color:var(--amber-ink);margin-left:.25rem}
+.v3chip.on{background:var(--selection-surface);border-color:var(--border-strong);box-shadow:inset 3px 0 0 var(--selection-outline);color:var(--selection-text)}
+.v3chips-h{font-size:.875rem;margin:1rem 0 .1rem}
+.v3chips-z{font-size:.75rem;color:var(--muted);margin:.4rem 0 0;font-weight:600}
+@media (max-width:760px){.v3stage{height:340px}.v3tools .btn.sm{padding:.3rem .5rem}}
+.ctable tr.on3 td{background:var(--selection-surface)}
+.ctable tr.on3 td:first-child{box-shadow:inset 3px 0 0 var(--selection-outline)}
+
+/* ---------- The workspace on the four pages with the model: toolbar row, model, column ---------- */
+main.wide{max-width:1760px}
+.ws{margin:.85rem 0 0}
+.wsbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .6rem;margin:0 0 .7rem}
+.wsbar .v3seg{margin:0}
+.wsbar .btn.sm{padding:.36rem .7rem;font-size:.8125rem;font-weight:600}
+.wsf{display:inline-flex;align-items:center;gap:.4rem;font-size:.8125rem;color:var(--muted);font-weight:600;margin:0}
+.wsf select{font-size:.875rem;font-weight:500;padding:.34rem 1.9rem .34rem .55rem;border:1px solid var(--line-2);border-radius:8px;background-color:#fff;color:var(--navy);max-width:16rem}
+.wskey{margin-left:auto;min-width:0}
+.wskey .key{margin:0;justify-content:flex-end;row-gap:.25rem}
+.wsgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start}
+.wsmain{min-width:0}
+.wsmain>.panel{margin:0}
+.wscol{padding:1rem 1.1rem 1.1rem;min-width:0}
+.ws.m3 .wscol{max-height:max(420px,70vh);overflow:auto;overscroll-behavior:contain}
+.wscol>h2,.wscol .colh{font-size:1rem;margin:0 0 .5rem}
+.wscol .trh{margin:1.1rem 0 .5rem;font-size:.9375rem}
+.wscol .trh:first-child{margin-top:0}
+.wscol .facts{grid-template-columns:minmax(0,1fr);gap:0 .8rem}
+.wscol .facts dd{margin:0 0 .35rem}
+.wscol .panel.pad{padding:.85rem .9rem}
+.wscol .sgs+.sgs{margin-top:.6rem}
+.wscol .twocol{grid-template-columns:minmax(0,1fr)}
+.wscol .photo.big{min-height:7rem}
+.v3host{margin:0}
+.v3stage{height:max(420px,70vh)}
+.v3list{margin-top:1rem}
+.v3list .v3chips-h{margin-top:0}
+@media (max-width:1439px){.wsgrid{grid-template-columns:minmax(0,1fr) 300px}}
+@media (max-width:1099px){.wsgrid{grid-template-columns:minmax(0,1fr)}.ws.m3 .wscol{max-height:none}}
+@media (max-width:760px){.wskey{margin-left:0;flex-basis:100%}.wskey .key{justify-content:flex-start}}
+/* View controls: a closed disclosure */
+.vctl{position:relative}
+.vctl summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.vctl summary::-webkit-details-marker{display:none}
+.vctl summary::after{content:"";width:.42rem;height:.42rem;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .12s}
+.vctl[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.vctlp{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:min(23rem,calc(100vw - 2.5rem));padding:.75rem .8rem;box-shadow:0 10px 28px rgba(11,26,72,.16)}
+.vctlb{display:flex;flex-wrap:wrap;gap:.35rem}
+@media (prefers-reduced-motion:reduce){.vctl summary::after{transition:none}}
+/* Zoom on the model itself, bottom right */
+.v3zoom{position:absolute;right:10px;bottom:10px;display:flex;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;z-index:3;box-shadow:0 1px 3px rgba(11,26,72,.08)}
+.v3zoom button{width:36px;height:32px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--navy);padding:0}
+.v3zoom button+button{border-left:1px solid var(--line)}
+.v3zoom button:hover{background:var(--canvas)}
+.v3zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* What is pinned on Racks, in the column */
+.pinh{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin:0 0 .5rem}
+.pinh h2{margin:.15rem 0 0;font-size:1rem}
+.pinface{max-width:none}
+.pinface .face{margin:.2rem 0 0}
+.pinrec .rec{margin-top:0;padding-top:.8rem;border-top:1px solid var(--line)}
+.pinrec h2{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:1.0625rem;margin:0 0 .4rem}
+.pinrec .sent{margin:.5rem 0 .2rem;font-size:.875rem;max-width:none}
+.pinrec .f{margin-top:.75rem}
+.pinrec .f textarea{min-height:4rem}
+.pinrec .acts{margin-top:.75rem;flex-wrap:wrap}
+.pinrec .savedn{font-size:.75rem;color:var(--ok);min-height:1rem;margin:.2rem 0 0}
+.bayc .mark{margin:.1rem 0 .4rem}
+.at.pinned{box-shadow:0 0 0 3px var(--selection-outline);position:relative;z-index:1}
+/* The column's lists */
+.wscol .tsum{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:0 0 .4rem}
+.wscol .tsum div{padding:.5rem .7rem;border-radius:8px}
+.wscol .tsum b{font-size:1.125rem;display:inline;margin-right:.35rem}
+.wscol .flags,.wscol .fmlist{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.wscol .flagb,.wscol .fmlist .flagb{grid-template-columns:minmax(0,1fr);gap:.3rem;padding:.65rem .75rem}
+.wscol .flagb .mark{white-space:normal}
+/* A record open in the column takes the list's place: no second frame inside the column, the way back above it */
+.wscol .fmrec,.wscol .sgrec{margin:0;padding:0}
+.wscol .fmrec h2,.wscol .sgrec h2{font-size:1rem;margin:0 0 .35rem}
+.wscol .fmrec .out,.wscol .sgrec .out{margin:0 0 .3rem}
+.wscol .rech{font-size:.9375rem;margin:.7rem 0 0}
+.wscol .fmrec .facts{margin:.6rem 0 0}
+.wscol .photo{font-size:.75rem;padding:.4rem .6rem;margin-top:.7rem}
+.wscol .sugg{margin:.1rem 0 .3rem}
+.wscol .stkey{margin:0;gap:.35rem .9rem}
+.mlist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mlist li+li{border-top:1px solid var(--line)}
+.mrow{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;width:100%;text-align:left;background:#fff;border:0;padding:.55rem .75rem;cursor:pointer;color:var(--navy);font-size:.875rem}
+.mrow span:last-child{font-weight:600}
+.mrow:hover,.mrow.hov{background:var(--canvas)}
+.mrow.on{background:var(--selection-surface);box-shadow:inset 3px 0 0 var(--selection-outline)}
+main.wide .lede{max-width:none}
+
+/* One meaning for violet (polish step 2). Selected and focused at once shows both: the selection keeps its
+   violet outline or edge, and the blue focus ring sits outside it. */
+.cell[aria-pressed="true"]:focus-visible,.at[aria-pressed="true"]:focus-visible{outline:3px solid var(--selection-outline);outline-offset:2px;box-shadow:0 0 0 5px #fff,0 0 0 7px var(--focus-ring)}
+.qb{background:var(--hover-surface)}
+/* Where a parent clips (a scrolling side bar, a rounded group, a bordered list), the focus ring sits inside the control */
+.seg button:focus-visible,.v3zoom button:focus-visible{outline-offset:-3px}
+.flagb:focus-visible,.mrow:focus-visible,.side select:focus-visible{outline-offset:-2px}
+.vl:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;box-shadow:none}
+.v3over:focus-visible{outline:none}
+.lr>.loc,.lr>[role=gridcell]:first-child,.lr>.op{overflow:visible}
+/* A main action that cannot be pressed yet is grey, not pale violet: pale violet means selected */
+.btn.go[disabled]{background:var(--hover-surface);border-color:var(--border-strong);color:var(--text-secondary);opacity:1}
+/* What good means, next to the key */
+.sggood{margin:.3rem 0 0}
+.wskey .sggood{text-align:right;margin:.2rem 0 0}
+@media (max-width:760px){.wskey .sggood{text-align:left}}
+
+/* ---- Fix list 2, H ---- */
+/* A heading kept at the size of the level below it, where the level is right for the outline but the size is not */
+h2.h3l{font-size:1.0625rem;line-height:1.35}
+/* H1. On the desktop the dropdowns look as they do in tablet mode: their own chevron and no system arrow, Safari too */
+html:not(.tab) select{-webkit-appearance:none;appearance:none;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230B1A48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .55rem center;background-size:14px;padding-right:1.9rem;border:1px solid var(--line-2);border-radius:8px}
+html:not(.tab) .fsel select,html:not(.tab) .deft select,html:not(.tab) .tpanel .f select,html:not(.tab) .wsf select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230B1A48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .55rem center;background-size:14px;padding-right:1.9rem}
+html:not(.tab) .side select{background-color:var(--navy-2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center;background-size:14px;padding-right:2rem;border-color:rgba(255,255,255,.22)}
+/* H3. Small targets on the desktop: at least 24 px */
+html:not(.tab) .link.v3show{display:inline-flex;align-items:center;min-height:24px;vertical-align:middle}
+html:not(.tab) #edBtn{display:inline-flex;align-items:center;min-height:24px}
+.side .sw{min-height:24px}
+/* H2. The cells of a rack's face: at least 24 px on the desktop (44 px in tablet mode, tablet.css). On a finding the
+   cells keep the width of their bay and are at least 24 px tall. */
+html:not(.tab) #app[data-v="finding"] .face .cell{width:100%;min-height:24px}
+html:not(.tab) .face.site .cell{min-height:24px}
+
+/* ---- The brief, stage 1: coverage at the head of the panel, the numbers as buttons under it ---- */
+/* The panel keeps the class tally, which the live suite reads; these rules undo the row of four it used to be. */
+.tally.btop{display:block;padding:.8rem 1rem .85rem;margin:1.5rem 0 1rem}
+.tally.btop div{padding:0;border:0}
+.bcov{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap}
+.bcovh{margin:0;display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;min-width:0}
+.tally.btop .bcovh b{display:inline;font-size:1.5rem;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.tally.btop .bcovh span{font-size:.875rem;color:var(--muted)}
+.bcovl{font-size:.875rem;white-space:nowrap}
+.tally.btop .covbar.bbar{height:10px;margin:.5rem 0 .75rem}
+/* Two labelled groups: the word, plain, then one outlined group of segments. The thin line between segments is the
+   group's own colour showing through a 1 px gap, so a group that has to wrap at a narrow width keeps its lines. */
+.tally.btop .bgroups{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.25rem}
+.tally.btop .bgset{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;flex:0 1 auto;min-width:0}
+.tally.btop .bgset.bgt{flex:1 1 auto}
+.tally.btop .bglab{font-size:.875rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.tally.btop .bgrp{display:flex;flex-wrap:wrap;background:#fff;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;flex:0 1 auto;min-width:0}
+.tally.btop .bgt .bgrp{flex:1 1 auto}
+/* each segment: its number and its label on one line */
+.bbtn{flex:1 1 auto;min-width:max-content;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.1rem;margin:0;border:0;border-radius:0;background:#fff;color:var(--navy);padding:.55rem .9rem;font:inherit;font-weight:400;text-align:left;white-space:nowrap;cursor:pointer}
+.bgt .bbtn{flex:1 1 0}
+.bbtn:hover{background:var(--hover-surface)}
+.bbtn:focus-visible{outline-offset:-3px}
+/* each tile draws its line on its left and top, 1 px over its neighbour, the group clipping the outer ones; the number
+   takes the size and weight of the numbers on Tasks (.tally b), and the label carries its state's mark */
+.tally.btop .bgrp .bbtn{border-left:1px solid var(--line-2);border-top:1px solid var(--line-2);margin:-1px 0 0 -1px}
+.tally.btop .bbtn b{display:block}
+.tally.btop .bbtn span{font-size:.8125rem;color:var(--muted)}
+.tally.btop .bbtn>span{display:flex;align-items:center;gap:.4rem}
+.tally.btop .bbtn .mark{font-size:inherit}
+.bbtn .bn-need,.bbtn .bn-again{color:var(--amber-ink)}
+.bbtn .bn-wait,.bbtn .bn-blind{color:var(--muted)}
+.tab .bbtn .mark{background:none;padding:0;border-radius:0}
+.tab .tally.btop{padding:.85rem 1rem .9rem}
+.tab .tally.btop div{padding:0}
+.tab .bbtn{min-height:44px}
+
+/* ---- What was found in the building: the findings table's pattern, a notch quieter ---- */
+.bld{margin:1.25rem 0 0}
+.bldh{display:flex;align-items:baseline;gap:.3rem .9rem;flex-wrap:wrap;padding:.8rem 1.25rem .55rem}
+.bldh h2{font-size:1.125rem;margin:0}
+.bldc{margin:0;font-size:.875rem;color:var(--muted)}
+.livenote.bldn{margin:0 0 0 auto;padding:.2rem .6rem;font-size:.75rem}
+.bfh,.bfind{display:grid;grid-template-columns:1.75rem minmax(0,1fr) 15rem 9.5rem;gap:1.25rem;align-items:center;padding:.6rem 1.25rem}
+.bfh{padding-top:.45rem;padding-bottom:.45rem;font-size:.75rem;color:var(--muted);border-bottom:1px solid var(--line)}
+.blds{list-style:none;margin:0;padding:0}
+.blds li+li{border-top:1px solid var(--line)}
+.bfind{width:100%;text-align:left;background:none;border:0;cursor:pointer;color:inherit;font:inherit}
+.bfind:hover{background:var(--hover-surface)}
+.bfind:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.blds li:last-child .bfind{border-radius:0 0 10px 10px}
+.bfind .rk{display:flex;color:var(--muted)}
+.bfi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bfind .tt{display:block;font-size:1rem;font-weight:600;line-height:1.35;margin-bottom:.2rem}
+.bfind .wh{display:flex;align-items:center;gap:.5rem;font-size:.8125rem;color:var(--muted)}
+.bfind .im{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem}
+.bfind .im>span:not(.mark){font-size:.8125rem;color:var(--muted)}
+.bfind .st{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;font-size:.8125rem}
+.bft{color:var(--navy)}
+.bnone{margin:0;padding:.1rem 1.25rem 1rem;color:var(--muted)}
+.bmore{margin:0;padding:.6rem 1.25rem .8rem;border-top:1px solid var(--line);font-size:.875rem}
+@media(max-width:1000px){
+  .bfh{display:none}
+  .bfind{grid-template-columns:1.25rem minmax(0,1fr);gap:.4rem 1rem}
+  .bfind .im,.bfind .st{grid-column:2}
+}
+.tab .bfh,.tab .bfind{grid-template-columns:1.6rem minmax(0,1fr) auto;gap:.3rem 1rem;padding:.7rem 1.15rem}
+.tab .bfh span:nth-child(3){display:none}
+.tab .bfind{min-height:56px}
+.tab .bfind .im{grid-column:2;grid-row:2;flex-direction:row;flex-wrap:wrap;gap:.1rem .6rem;align-items:baseline}
+.tab .bfind .st{grid-column:3;grid-row:1 / span 2;align-self:center}
+.tab .bfind .rk{grid-row:1 / span 2;align-self:start;padding-top:.1rem}
+.tab .bfind .tt{font-size:1.02rem}
+
+/* ---- Stage 2: the logbook (Findings) ---- */
+.m-sent{color:var(--navy)}
+.m-sent i{background:var(--navy);border-radius:50%;width:9px;height:9px}
+.m-dis{color:var(--muted)}
+.m-dis i{border:2px solid var(--muted);border-radius:2px;background:linear-gradient(135deg,transparent 0 44%,var(--muted) 44% 56%,transparent 56%)}
+.pfoot{margin:0;max-width:none;grid-column:1 / -1;padding:.55rem 1.25rem;border-top:1px solid var(--line);text-align:right;font-size:.875rem}
+.lgflag{margin-left:.6rem;font-size:.875rem}
+.lgbar{flex-wrap:wrap;gap:.75rem 1rem}
+.lgh{display:grid;grid-template-columns:minmax(0,1fr) 10.5rem 12.5rem 1rem;gap:1rem;padding:.5rem 1rem;font-size:.75rem;color:var(--muted);border-bottom:1px solid var(--line)}
+.lgd{display:flex;align-items:baseline;gap:.6rem;margin:0;padding:.55rem 1rem;font-size:.875rem;background:var(--canvas);border-bottom:1px solid var(--line)}
+.lgd span{font-weight:400;color:var(--muted);font-size:.8125rem}
+.lgl{list-style:none;margin:0;padding:0}
+.lgr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 10.5rem 12.5rem 1rem;gap:1rem;align-items:center;padding:.7rem 1rem;border-bottom:1px solid var(--line);cursor:pointer}
+.lgr:hover{background:var(--hover-surface)}
+.lgr.on{background:var(--selection-surface);box-shadow:inset 3px 0 0 var(--selection-outline)}
+.lgm{min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.lgo{border:0;background:none;padding:0;margin:0;font:inherit;font-size:.9375rem;font-weight:600;line-height:1.35;color:inherit;text-align:left;cursor:pointer}
+.lgo::after{content:"";position:absolute;inset:0}
+.lgo:focus-visible{outline:none}
+.lgo:focus-visible::after{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.lbs{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .6rem;font-size:.8125rem;color:var(--muted)}
+.lbs .mark{font-size:.8125rem}
+.lgrep{position:relative;z-index:1;font-size:.8125rem;min-height:24px}
+.lgc{min-width:0;font-size:.8125rem}
+.lgk{position:absolute;left:-9999px}
+.lgr .op{display:flex;color:var(--muted)}
+.lgrec .lgpl{margin:0 0 .6rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.875rem}
+.lgrec .facts dd .mark{font-size:.875rem}
+.lgnav{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:.75rem 0 0;font-size:.875rem}
+.lgrail{margin:.8rem 0 .4rem}
+.lgrec h2 .close{font-size:.9375rem;font-weight:600}
+.lgrec .facts .mark{white-space:normal}
+/* with a record open beside it, a row puts its two facts under its headline */
+.lgsplit.recopen .lgh{display:none}
+.lgsplit.recopen .lgr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 1rem;row-gap:.45rem}
+.lgsplit.recopen .lgm{grid-column:1 / 3}
+.lgsplit.recopen .lgk{position:static;display:block;font-size:.75rem;color:var(--muted)}
+.lgsplit.recopen .lgr .op{grid-column:3;grid-row:1}
+.lgrec .acts{margin-top:.8rem}
+@media(max-width:1000px){
+  .lgh{display:none}
+  .lgr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 1rem;row-gap:.45rem}
+  .lgm{grid-column:1 / 3}
+  .lgk{position:static;display:block;font-size:.75rem;color:var(--muted)}
+  .lgr .op{grid-column:3;grid-row:1}
+}
+.tab .lgh{display:none}
+.tab .lgr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 1rem;row-gap:.45rem;padding:.8rem 1rem}
+.tab .lgm{grid-column:1 / 3}
+.tab .lgk{position:static;display:block;font-size:.78rem;color:var(--muted)}
+.tab .lgr .op{grid-column:3;grid-row:1}
+.tab .lgo{font-size:1rem;min-height:44px;display:flex;align-items:center}
+.tab .lgrep{min-height:44px}
+
+/* Since 23:23 the Tasks panel is built like the one on All findings (.lgtop); its numbers keep their states' colours */
+.tn-wait,.tn-blind{color:var(--muted)}
+.tn-again{color:var(--amber-ink)}
+.tn-ok{color:var(--ok)}
+.tfnone{margin:0;padding:1.1rem 1.25rem;color:var(--muted)}
+
+/* All findings: the row of seven numbers is the filter, as on Tasks. Its labels may take two lines, the mark beside the
+   first; below 1000 px the row wraps four and three, and on a phone two by two. */
+/* All findings since 23:09: the count is the panel's title; Open and Closed are two named groups of tiles, as on the brief.
+   Open's tiles take the width their labels need; the Closed box fills the rest of the line and moves under Open where
+   the line is too narrow. No label wraps. */
+.lgtop .bcov{margin:0 0 .85rem}
+.lgtop .bgrp .bbtn{flex:0 0 auto}
+.lgtop .bgset.lgcl{flex:1 1 auto}
+.lgtop .lgcl .bgrp{flex:1 1 auto}
+.lgtop .lgcl .bgrp .bbtn{flex:1 1 auto}
+.bbtn[aria-pressed="true"]{background:var(--selection-surface);box-shadow:inset 0 -3px 0 var(--selection-outline)}
+.ln-need,.ln-back{color:var(--amber-ink)}
+.ln-open{color:var(--navy)}
+.ln-fixed{color:var(--ok)}
+.ln-dismissed,.ln-none{color:var(--muted)}

@@ -1,0 +1,45 @@
+/* ===== Tier 2 and Tier 3: Trends, Ask, Planning, Safety checks, Counts ===== */
+.fsel .flab{display:block;font-size:.75rem;color:var(--muted);margin-bottom:.25rem}
+.seg button[disabled]{opacity:.45;cursor:not-allowed}
+.chart .pt.part{fill:#fff;stroke-dasharray:2 1.6;stroke-width:1.4}
+.photo.big{margin:0;min-height:10.5rem;display:grid;place-items:center;text-align:center;border:1px dashed var(--line-2)}
+.prio{display:inline-flex;align-items:center;gap:.4rem;font-size:.8125rem;font-weight:600;white-space:nowrap;color:var(--navy)}
+.prio>span{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.prio i{display:block;width:3px;background:var(--line-2);border-radius:1px}
+.prio i:nth-child(1){height:5px}.prio i:nth-child(2){height:8px}.prio i:nth-child(3){height:12px}
+.prio.p3 i,.prio.p2 i:nth-child(-n+2),.prio.p1 i:nth-child(1){background:var(--navy)}
+.heat .hc.hot::before{content:"";width:7px;height:6px;background:#fff;clip-path:polygon(50% 0,100% 100%,0 100%);margin-right:3px;display:inline-block}
+.heat .hc.hot{display:flex;align-items:center;justify-content:center;background:var(--amber-ink)} /* white on the darker amber passes AA for small text */
+.key .kh{display:inline-block;width:16px;height:10px;border-radius:2px;margin-right:.35rem;vertical-align:-1px}
+.key .kh.hot{background:var(--amber-ink)} .key .kh.hot2{background:var(--amber-soft);box-shadow:inset 0 0 0 1px var(--amber-line)} .key .kh.cool{background:#EEF0F4}
+.brk.rules li{gap:1rem}.brk.rules .link{text-align:left}.brk.rules .link[aria-pressed="true"]{text-decoration:underline;font-weight:700}
+.plates{list-style:none;margin:.3rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem .6rem}
+.plates li{display:flex;align-items:center;gap:.35rem;font-size:.8125rem}
+.ctable tr.on td{background:var(--selection-surface)}
+.ctable tr.on td:first-child{box-shadow:inset 3px 0 0 var(--selection-outline)}
+.mmap{display:grid;gap:4px;margin:.4rem 0}
+.mz{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.mzl{width:1.1rem;font-size:.6875rem;font-weight:600;color:var(--muted)}
+.mmap i{width:13px;height:13px;border-radius:2px;background:#EEF0F4;font-style:normal;font-size:8px;line-height:13px;text-align:center;color:#fff;font-weight:700}
+.mmap i.hit{background:var(--navy)}
+.ans h3,.ans h4{font-size:1rem}
+.tpanel .f{margin:.4rem 0}
+.tpanel .f select,.tpanel .f input{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:.45rem .6rem;background:#fff}
+.flagb .prio{justify-self:start}
+@media (min-width:761px){
+ .vl-h,.lr{grid-template-columns:1.75rem 6.4rem 4.7rem minmax(3.9rem,.85fr) minmax(6.4rem,1.15fr) 9.4rem 1rem}
+ .lr .c-wms,.lr .c-saw{white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+ol.rail5{list-style:none;padding:0}
+.fhist{list-style:none;margin:0;padding:0}
+.fhist li{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:.75rem;padding:.45rem 0;border-top:1px solid var(--line);font-size:.875rem}
+.fhist .t{color:var(--muted)}
+.ans .chart{max-width:36rem}
+.ans .chartp{max-width:38rem}
+@media (max-width:760px){
+ .tpanel{position:static;width:100%;margin-top:.6rem}
+ .flagb .prio,.flagb .mark{justify-self:start}
+ .twocol{grid-template-columns:minmax(0,1fr)}
+ .rail5{font-size:.6875rem}
+ .fhist li{grid-template-columns:minmax(0,1fr);gap:.1rem}
+}
