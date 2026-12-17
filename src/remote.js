@@ -4,7 +4,9 @@
 // in src/head.html. The shift plan fills its clock and its script and says what the page in view has (data-clock,
 // data-restart, data-script on the panel, then demoLayout()). This file shows and hides it, moves it and keeps its place.
 // Keys: D shows and hides it, N is Next and B is Back, also while it is hidden; none of them while the cursor is in a field
-// or a list, while a sheet covers the page, or with Ctrl, Alt or Cmd held. It is open when the page first opens. Hidden, and
+// or a list, while a sheet covers the page, or with Ctrl, Alt or Cmd held. Step 26: P is Play and Pause, under the same
+// conditions, and R and F fast backward and fast forward; and the six keys work while the focus is on the slider for the site
+// time or on the speed list, as letters do nothing there. It is open when the page first opens. Hidden, and
 // its place, are kept for the tab in session storage where the browser allows it (a file address may refuse), else in memory.
 (()=>{
  const d=document.getElementById("demo");if(!d)return;
@@ -18,10 +20,11 @@
  const vw=()=>document.documentElement.clientWidth||innerWidth,vh=()=>document.documentElement.clientHeight||innerHeight;
  // The bar at the foot of the window, where the page has one (the weekend plan): the remote rests above it
  const barTop=()=>{const b=document.getElementById("sp-wkcommit");if(!b||!b.getClientRects().length)return vh();const r=b.getBoundingClientRect();return r.top>vh()/2?r.top:vh()};
- // Its place: dragged, it stays where it was put, inside the window; otherwise at the lower right, above the bar
- function place(){if(d.hidden)return;const w=d.offsetWidth,h=d.offsetHeight;
-  if(pos){const x=Math.max(0,Math.min(pos.x,vw()-w)),y=Math.max(0,Math.min(pos.y,vh()-h));d.style.left=x+"px";d.style.top=y+"px";d.style.right="auto";d.style.bottom="auto"}
-  else{d.style.left=d.style.top="auto";d.style.right=GAP+"px";d.style.bottom=Math.max(GAP,vh()-barTop()+GAP)+"px"}}
+ // Its place: dragged, it stays where it was put, inside the window; otherwise at the lower right, above the bar. Step 26:
+ // above the bar it is at most as tall as the room above the bar, and scrolls inside itself beyond that
+ function place(){if(d.hidden)return;
+  if(pos){d.style.maxHeight="";const w=d.offsetWidth,h=d.offsetHeight,x=Math.max(0,Math.min(pos.x,vw()-w)),y=Math.max(0,Math.min(pos.y,vh()-h));d.style.left=x+"px";d.style.top=y+"px";d.style.right="auto";d.style.bottom="auto"}
+  else{const b=Math.max(GAP,vh()-barTop()+GAP);d.style.left=d.style.top="auto";d.style.right=GAP+"px";d.style.bottom=b+"px";d.style.maxHeight=Math.max(160,vh()-b-GAP)+"px"}}
  // What shows, by what the page in view has; the folds say whether they are open
  function layout(){cases.setAttribute("aria-expanded",d.classList.contains("dr-cases")?"true":"false");scr.setAttribute("aria-expanded",d.classList.contains("dr-scr")?"true":"false");place()}
  window.demoLayout=layout;
@@ -42,13 +45,14 @@
  head.addEventListener("pointerup",drop);head.addEventListener("pointercancel",drop);
  addEventListener("resize",place);
  // The keys
- const field=t=>!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role=listbox],[role=combobox],[role=textbox],[role=option],[role=slider]'));
+ const field=t=>!!(t&&t.closest&&t.id!=="sp-wkslide"&&t.id!=="sp-wkspeed"&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role=listbox],[role=combobox],[role=textbox],[role=option],[role=slider]'));
  const vis=e=>{if(!e||!e.getClientRects().length)return false;const s=getComputedStyle(e);return s.visibility!=="hidden"&&s.display!=="none"};
  const sheet=()=>{let m=null;try{m=document.querySelector("dialog[open]:modal")}catch(e){}return !!m||[...document.querySelectorAll(".sheetbg,[aria-modal=true]")].some(vis)};
  document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;const k=(e.key||"").toLowerCase();
-  if(k!=="d"&&k!=="n"&&k!=="b")return;if(field(e.target)||sheet())return;
+  if(!["d","n","b","p","r","f"].includes(k))return;if(field(e.target)||sheet())return;
   if(k==="d"){e.preventDefault();if(!e.repeat)show(!shown);return}
-  const b=d.querySelector('[data-act="'+(k==="n"?"wknext":"wkback")+'"]');if(b&&!b.disabled){e.preventDefault();b.click()}});
+  if("prf".includes(k)&&e.repeat){e.preventDefault();return}
+  const b=d.querySelector('[data-act="'+{n:"wknext",b:"wkback",p:"wkplay",r:"wkfb",f:"wkff"}[k]+'"]');if(b&&!b.disabled){e.preventDefault();b.click()}});
  // The page as it opens: open, unless it was hidden in this tab before
  hint.hidden=shown;if(!shown)d.hidden=true;layout();
  const app=document.getElementById("app");if(app)new MutationObserver(()=>requestAnimationFrame(place)).observe(app,{childList:true});

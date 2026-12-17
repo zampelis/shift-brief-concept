@@ -1062,7 +1062,7 @@ function wkRun(W,t){
    520 ms on its curve. Rows keep their place: each row has the height the fullest state it can show needs. */
 let wk=null,calsWk=false;
 function wkReset(){wk={fresh:true,opt:'B',V:{...WK_DEF},ans:{},sent:null,cmp:false,show:{disc:true,reslot:true,inbound:true,scans:true,queue:true,mine:true},open:null,from:null,
- clock:WK_NOW,range:{k:'shift'},ev:[],seq:0,rule:{...WK_RULE},draft:null,assume:false,more:false,ho:new Set(),fri:null,friKey:'',h22:null,h22Key:'',whoOpen:false,mine:null,mines:[],mineSeq:0,addSeq:{j:0,s:0}};wkStep17Reset();wkStep18Reset()}
+ clock:WK_NOW,range:{k:'shift'},ev:[],seq:0,rule:{...WK_RULE},draft:null,assume:false,more:false,ho:new Set(),fri:null,friKey:'',h22:null,h22Key:'',whoOpen:false,mine:null,mines:[],mineSeq:0,addSeq:{j:0,s:0}};wkStep17Reset();wkStep18Reset();wkPlReset()}
 /* Moves by hand in the option shown, or in option o */
 /* Step 17: the plan she is on is a key: a proposed plan's letter, or one of her own plans ('m1', 'm2'). The proposed plans never
    change; her plans keep where they came from, her moves by hand and the jobs she removed. */
@@ -2667,31 +2667,198 @@ function wkBarRight(R){const W=wk,t=wkAsksBar(R),q=t?'<button type="button" clas
  /* Step 19: after sending, Back, Next and the moments are in the demo remote; the bar keeps the sentence and the questions */
  return W.sent?q:btn('wknew',WK_PLUS+'<span>New job</span>','btn sp-wknewbtn')+q+btn('wksend','Review and send','btn go','aria-haspopup="dialog"')}
 /* Step 19: the clock in the demo remote. The site time and the moment's name, Back and Next with their keys, the next moment
-   in words, and the list of all moments. Before sending there are no moments yet. Its focus is kept as it is drawn again. */
-let wkDemoLast='';
-function wkDemoDraw(c,R){const W=wk,M=W.sent?wkMoments():[],t=W.sent?W.clock:WK_NOW,cur=M.find(x=>Math.abs(x.t-t)<WK_EPS),
-  prev=W.sent?[...M].reverse().find(x=>x.t<t-WK_EPS):null,next=W.sent?M.find(x=>x.t>t+WK_EPS):null,kbd=k=>'<span class="dr-key" aria-hidden="true">'+k+'</span>';
- const top='<p class="dr-now"><b>'+wkAt(t)+'</b>, '+(!W.sent?'not sent yet':cur?cur.w:'between moments')+'</p>'
-  +'<div class="dr-nav"><button type="button" class="dr-btn" data-act="wkback" aria-keyshortcuts="B"'+(prev?' aria-label="Back to '+wkAt(prev.t)+', '+prev.w+'"':' disabled')+'>'+kbd('B')+'Back</button>'
-  +'<button type="button" class="dr-btn dr-go" data-act="wknext" aria-keyshortcuts="N"'+(next?' aria-label="Next: '+wkAt(next.t)+', '+next.w+'"':' disabled')+'>'+kbd('N')+'Next</button></div>'
-  +'<p class="dr-line">'+(!W.sent?'The clock starts when the plan is sent.':next?'Next is '+wkAt(next.t)+', '+next.w:'This is the last moment.')+'</p>';
+   in words, and the list of all moments. Before sending there are no moments yet. Its focus is kept as it is drawn again.
+   Step 26: between Back and Next and the next moment in words, the clock's own row: Play with its key and the speed, the words
+   and two buttons while a decision has stopped it, and the slider for the site time. The parts are made once and then kept
+   up in place, so a drag on the slider, the focus on Play and the cursor in the list all survive a redraw. */
+let wkDemoLast='',wkDemoParts=null;
+const wkKbd=k=>'<span class="dr-key" aria-hidden="true">'+k+'</span>';
+const wkDemoNow=(t,M)=>{const cur=wk.sent?M.find(x=>Math.abs(x.t-t)<WK_EPS):null;return '<b>'+wkAt(t)+'</b>, '+(!wk.sent?'not sent yet':cur?cur.w:!wkClk.on?'between moments':wkClk.mode==='ff'?'fast forward':wkClk.mode==='fb'?'fast backward':'playing')};
+function wkDemoDraw(c,R){const W=wk,M=W.sent?wkMoments():[],t=W.sent?W.clock:WK_NOW,
+  prev=W.sent?[...M].reverse().find(x=>x.t<t-WK_EPS):null,next=W.sent?M.find(x=>x.t>t+WK_EPS):null,kbd=wkKbd;
+ const nav='<button type="button" class="dr-btn" data-act="wkback" aria-keyshortcuts="B"'+(prev?' aria-label="Back to '+wkAt(prev.t)+', '+prev.w+'"':' disabled')+'>'+kbd('B')+'Back</button>'
+  +'<button type="button" class="dr-btn dr-go" data-act="wknext" aria-keyshortcuts="N"'+(next?' aria-label="Next: '+wkAt(next.t)+', '+next.w+'"':' disabled')+'>'+kbd('N')+'Next</button>';
+ const line=!W.sent?'The clock starts when the plan is sent.':next?'Next is '+wkAt(next.t)+', '+next.w:'This is the last moment.';
  const opts='<option value="" selected hidden>'+(M.length?'All '+M.length+' moments':'No moments yet')+'</option>'+M.map(x=>'<option value="'+x.t+'">'+wkAt(x.t)+', '+x.w+'</option>').join('');
- const a=document.activeElement,j=document.getElementById('sp-wkjump'),box=c.querySelector('.dr-top');
- /* While she is choosing in the list, the list stays itself and only its moments change */
- if(j&&a===j&&box&&c.contains(j)){if(box.innerHTML!==top)box.innerHTML=top;if(j.innerHTML!==opts)j.innerHTML=opts;j.disabled=!M.length;return}
- const html='<div class="dr-top">'+top+'</div><label class="sr" for="sp-wkjump">Go to a moment</label><select id="sp-wkjump"'+(M.length?'':' disabled')+'>'+opts+'</select>';
- if(html===wkDemoLast&&c.firstChild)return;wkDemoLast=html;
- const keep=a&&c.contains(a)?(a.dataset.act?'[data-act="'+a.dataset.act+'"]':a.id?'#'+a.id:''):'';c.innerHTML=html;
- if(keep){let n=c.querySelector(keep);if(!n||n.disabled)n=c.querySelector('button:not(:disabled),select:not(:disabled)');n?.focus({preventScroll:true})}}
+ const a=document.activeElement,had=a&&c.contains(a)?a:null,keep=had?(had.dataset.act?'[data-act="'+had.dataset.act+'"]'+(had.dataset.speed?'[data-speed="'+had.dataset.speed+'"]':''):had.id?'#'+had.id:''):'';
+ if(!c.querySelector('#sp-wkslide')||!wkDemoParts){c.innerHTML='<div class="dr-top"><p class="dr-now"></p><div class="dr-nav"></div></div>'+wkRunHTML()
+  +'<p class="dr-line"></p><label class="sr" for="sp-wkjump">Go to a moment</label><select id="sp-wkjump"></select>';wkDemoParts={now:'',nav:'',line:'',opts:''}}
+ const P=wkDemoParts,put=(k,sel,h)=>{if(P[k]!==h){P[k]=h;c.querySelector(sel).innerHTML=h}};
+ put('now','.dr-now',wkDemoNow(t,M));put('nav','.dr-nav',nav);put('line','.dr-line',line);put('opts','#sp-wkjump',opts);
+ const j=c.querySelector('#sp-wkjump');if(j.disabled!==!M.length)j.disabled=!M.length;
+ wkRunSync(c,t);
+ /* A control that was pressed and is gone or disabled hands the focus to its new self, or to the first control that works */
+ if(had&&(!had.isConnected||had.disabled)){let n=keep?c.querySelector(keep):null;if(!n||n.disabled)n=c.querySelector('button:not(:disabled),select:not(:disabled),input:not(:disabled)');n?.focus({preventScroll:true})}}
 /* Step 19: what the page in view gives the remote: Restart with the plan's page, the clock with the weekend plan, the script once
    it is sent. The remote shows its parts by these and keeps its place (src/remote.js). */
 function demoSync(R){const d=document.getElementById('demo');if(!d)return;const on=!!(root&&root.isConnected),k=on&&caseName==='weekend'&&view==='lanes'&&!!wk;
  const set=(a,v)=>{if(v)d.setAttribute(a,'1');else d.removeAttribute(a)};set('data-restart',on);set('data-clock',k);set('data-script',k&&!!wk.sent);
+ /* Step 26: the plan out of view stops the clock */
+ if(!k&&wkClk.on)wkPlayHalt('view');
  /* Step 20: the other sample cases' clock: the shift's time on the plan and the shift overview, the map's time on the map */
  const tm=on&&caseName!=='weekend'?(view==='map'?'map':['lanes','overview','rule'].includes(view)?'plan':''):'';if(d.getAttribute('data-time')!==(tm||null)){if(tm)d.setAttribute('data-time',tm);else d.removeAttribute('data-time')}spDemoDraw(tm);
  const c=document.getElementById('demo-clock');if(c){if(k&&R)wkDemoDraw(c,R);else if(!k&&c.firstChild){c.innerHTML='';wkDemoLast=''}}
  const f=document.getElementById('sp-wkfacts');if(f&&!(k&&wk.sent)&&f.firstChild)f.innerHTML='';
  if(typeof window.demoLayout==='function')window.demoLayout()}
+/* ===== Step 26: the clock runs (17 December) =====
+   After sending, the clock group of the demo remote also has fast backward (key R), Play (key P) and fast forward (key F), the
+   speed as a list of five, and a slider for the site time. Nothing of it is on the plan's pages. Fast forward and fast backward
+   run at four times the chosen speed like a steady drag of the slider: the page is brought up to date at every change without
+   its long movements and without resting on the moments; fast forward stops for a decision as Play does, fast backward only
+   at Fri 09:00. While it plays, the site time runs on by whole minutes; the page always
+   shows what a jump to that minute shows. Between changes only the readouts move (wkReadouts): the remote's time and slider,
+   the pinned line's time, the head's time, the hour on the time line, the ages under the figures, a running scan's fill, the
+   handheld's clock and the "At" of a popover's stages. Each minute the page's parts are worked out for the new minute and
+   compared with the minute shown, the readouts masked (wkSigAt): where they differ, the page is brought up to date at once,
+   with no view transition (a scan starting or ending, the last 5 moves reported, a WMS feed). A named moment is landed on
+   exactly, with the move Next makes, and the clock rests on it about 1.2 s (0.4 s under reduced motion). It stops by itself
+   when a decision lands with a person (a question gets a holder it did not have the minute before), at Mon 06:00, when
+   anything else moves the time and when the plan leaves the view. The engine is asked through wkRun, never wkRunAt, so its
+   store keeps only the boundaries the handovers ask for. */
+const WK_SPEEDS=[[1,'1 min a second'],[5,'5 min a second'],[15,'15 min a second'],[60,'1 hour a second'],[240,'4 hours a second']];
+const wkClk={on:false,mode:'',speed:15,acc:0,last:0,raf:0,rest:0,cur:0,hold:null,stop:null,moms:null,momsKey:'',drag:false,dragT:null,dragTimer:0,dragLast:0,draws:0,ticks:0};
+let wkPlSelf=false,wkPlain=0;
+const wkMin=t=>Math.round(t*60);
+const wkSpeedW=()=>(WK_SPEEDS.find(x=>x[0]===wkClk.speed)||WK_SPEEDS[2])[1];
+/* The sentence a jump to t puts in the bar (wkGo says it) */
+const wkGoSay=(t,why)=>wkAt(t)+(why?', '+why:'')+'. '+wkRun(wk,t).moved+' of '+WK_GIVEN.pallets+' moves in the WMS.';
+const wkPlCan=()=>!!(wk&&wk.sent&&root&&root.isConnected&&caseName==='weekend'&&view==='lanes'&&!wk.ghost&&root.querySelector('.sp-wkview'));
+function wkMomsNow(){const k=wkRunKey(wk);if(!wkClk.moms||wkClk.momsKey!==k){wkClk.moms=wkMoments();wkClk.momsKey=k}return wkClk.moms}
+const wkHolders=R=>{const h={};for(const q of Object.values(R.Q))if(q.holder)h[q.id]=q.holder;return h};
+/* Said to a screen reader: when it starts, when it stops and why. The moments are said in the bar, as on Next. */
+let wkPlSayT=0;
+function wkPlSay(t){const l=document.getElementById('live');if(!l)return;clearTimeout(wkPlSayT);l.textContent='';wkPlSayT=setTimeout(()=>{l.textContent=t},60)}
+/* The row of fast backward, Play and fast forward, the speed, the words and buttons of a stop, and the slider, made once in the
+   clock group. The double arrows are drawn in the look of the remote's other marks. */
+const WK_FB='<svg class="dr-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M14.5 3.5v9L8.5 8zM7.5 3.5v9L1.5 8z"/></svg>',WK_FF='<svg class="dr-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.5 3.5v9l6-4.5zM8.5 3.5v9l6-4.5z"/></svg>';
+function wkRunHTML(){return '<div class="dr-run">'
+ +'<div class="dr-playrow"><button type="button" class="dr-btn dr-fast" data-act="wkfb" aria-keyshortcuts="R" aria-label="Fast backward" title="Fast backward" aria-pressed="false">'+wkKbd('R')+WK_FB+'</button>'
+ +'<button type="button" class="dr-btn dr-play" data-act="wkplay" aria-keyshortcuts="P">'+wkKbd('P')+'<span class="dr-playw">Play</span></button>'
+ +'<button type="button" class="dr-btn dr-fast" data-act="wkff" aria-keyshortcuts="F" aria-label="Fast forward" title="Fast forward" aria-pressed="false">'+wkKbd('F')+WK_FF+'</button></div>'
+ +'<div class="dr-speedrow"><label class="dr-label" for="sp-wkspeed">Speed</label><select id="sp-wkspeed">'+WK_SPEEDS.map(([v,w])=>'<option value="'+v+'"'+(v===wkClk.speed?' selected':'')+'>'+w+'</option>').join('')+'</select></div>'
+ +'<div class="dr-stop" hidden><p class="dr-stopw"></p><button type="button" class="dr-btn dr-go" data-act="wkreview">Review decision</button><button type="button" class="dr-btn" data-act="wkcont">Continue simulation without answering</button></div>'
+ +'<label class="sr" for="sp-wkslide">Site time</label><input class="dr-range" id="sp-wkslide" type="range" min="'+wkMin(WK_NOW)+'" max="'+wkMin(WK_END)+'" step="1" value="'+wkMin(WK_NOW)+'" aria-valuetext="'+wkAt(WK_NOW)+'"></div>'}
+/* The questions that stopped the clock and still wait, while it stands where it stopped */
+function wkPlWaiting(){const s=wkClk.stop;if(!s||wkClk.on||!wk||!wk.sent||Math.abs(wk.clock-s.t)>WK_EPS)return [];const R=wkNow();return s.ids.filter(id=>R.Q[id]&&R.Q[id].holder)}
+function wkRunSync(c,t){const r=c.querySelector('.dr-run');if(!r)return;const sent=!!wk.sent,end=t>=WK_END-WK_EPS,start=t<=WK_NOW+WK_EPS,md=wkClk.on?wkClk.mode:'';
+ const p=r.querySelector('[data-act=wkplay]'),w=p.querySelector('.dr-playw'),lab=md==='play'?'Pause':'Play';if(w.textContent!==lab)w.textContent=lab;
+ const pd=!sent||end&&md!=='play';if(p.disabled!==pd)p.disabled=pd;
+ for(const [k,off] of [['ff',!sent||end&&md!=='ff'],['fb',!sent||start&&md!=='fb']]){const b=r.querySelector('[data-act=wk'+k+']'),on=String(md===k);if(b.disabled!==off)b.disabled=off;if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on)}
+ const sp=r.querySelector('#sp-wkspeed'),sv=String(wkClk.speed);if(sp.disabled!==!sent)sp.disabled=!sent;if(sp.value!==sv)sp.value=sv;
+ const s=r.querySelector('#sp-wkslide'),m=String(wkMin(t)),vt=wkAt(t);if(s.disabled!==!sent)s.disabled=!sent;if(!wkClk.drag&&s.value!==m)s.value=m;if(s.getAttribute('aria-valuetext')!==vt)s.setAttribute('aria-valuetext',vt);
+ const box=r.querySelector('.dr-stop'),q=wkPlWaiting(),show=q.length>0;if(box.hidden===show)box.hidden=!show;
+ if(show){const x=q.length===1?'Paused. A decision is waiting.':'Paused. '+wkCap(wkWord(q.length))+' decisions are waiting. Review decision goes to the first.',e=box.querySelector('.dr-stopw');if(e.textContent!==x)e.textContent=x}}
+/* The remote drawn again with what is true now, where the plan's clock is shown */
+function wkDemoRefresh(){const c=document.getElementById('demo-clock'),d=document.getElementById('demo');if(c&&d&&wk&&d.getAttribute('data-clock')==='1'&&c.firstChild)wkDemoDraw(c,null)}
+/* Each tick: the remote's first line and its Play row and slider, nothing else of it */
+function wkDemoTick(){const c=document.getElementById('demo-clock');if(!c||!wk||!c.querySelector('#sp-wkslide'))return;const t=wk.clock,n=c.querySelector('.dr-now'),h=wkDemoNow(t,wkMomsNow());
+ if(wkDemoParts&&wkDemoParts.now!==h){wkDemoParts.now=h;n.innerHTML=h}wkRunSync(c,t)}
+/* What the page shows at minute t apart from its readouts: the head, the figures, the pinned line, the plan, the bar's right side,
+   an open popover and an open list, each as it is drawn, with the readouts masked */
+const wkSigNorm=s=>s.replace(/(<div class="pl-now"[^>]*><span>)[^<]*/g,'$1~').replace(/(<strong class="sp-wktime">)[^<]*/g,'$1~').replace(/(<span>North, )[^<]*/g,'$1~')
+ .replace(/(<p class="sp-wkages"[^>]*>)[\s\S]*?<\/p>/g,'$1~').replace(/--p:[^%;"]*%/g,'--p:~').replace(/(Driver's handheld, )\d\d:\d\d/g,'$1~')
+ .replace(/(<div class="scr"><p class="meta">)\d\d:\d\d(<\/p><h2>(?:All 5 moves are reported|Nothing for you on this shift\.)<\/h2>)/g,'$1~$2')
+ .replace(/(Nothing on this handheld from the plan at )\d\d:\d\d/g,'$1~').replace(/(<span class="sp-wkplab">Done in (?:three stages|one stage)<\/span><span class="sp-wkpstate[^"]*">At )[A-Z][a-z]{2} \d\d:\d\d/g,'$1~');
+function wkSigAt(t){const keep=wk.clock;wk.clock=t;try{const R=wkRun(wk,t),d=$('wkdetail');
+  let s=(barKey==='wk'&&view==='lanes'?wkHead(R):'')+'\u0001'+wkLine(R)+'\u0001'+wkClockHTML()+'\u0001'+wkDiary(R)+'\u0001'+wkBarRight(R)+'\u0001'+wkDiaryName(t)+'\u0001'+wkRangeName(wkRangeAt(t));
+  if(d&&d.open&&wk.open)s+='\u0001'+(wkDetail(R,wk.open)||'');
+  if(wkLKind)s+='\u0001'+(wkLKind==='q'?wkQListHTML(R):wkLKind==='j'?wkJListHTML(R):wkUListHTML(R));
+  return wkSigNorm(s)}finally{wk.clock=keep}}
+/* The readouts, moved in place to the minute of R */
+function wkReadouts(R){if(!root)return;const t=R.t,c=wkClock(t),set=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v};
+ set(root.querySelector('#sp-wkclock .sp-wktime'),wkAt(t));
+ const st=$('wkst'),s0=st&&st.firstElementChild;if(s0&&s0.tagName==='SPAN'&&s0.textContent.startsWith('North, '))set(s0,'North, '+wkAtW(t));
+ root.querySelectorAll('#sp-wkdiary .sp-wknowbox .pl-now>span').forEach(e=>set(e,c));
+ const ag=root.querySelector('#sp-wkline .sp-wkages');if(ag){const m=wkLine(R).match(/<p class="sp-wkages"[^>]*>([\s\S]*?)<\/p>/);if(m&&ag.innerHTML!==m[1])ag.innerHTML=m[1]}
+ root.querySelectorAll('#sp-wkdiary .sp-wkscan.sp-wks-run:not(.sp-wkplay)').forEach(b=>{const k=(b.dataset.wk||'').split(':'),bar=b.querySelector('.sp-wkbar');let s=null;
+  if(k[0]==='scan')s=wkScanInfo(R,+k[1],k[2]);else if(k[0]==='ms'){const my=wkMyScan(R.P,k[1]);if(my)s=wkMyScanInfo(R,my)}
+  if(s&&bar){const v='--p:'+s.p*100+'%';if(bar.getAttribute('style')!==v)bar.setAttribute('style',v)}});
+ root.querySelectorAll('#sp-wkdiary .sp-wkscreens .sp-wkslabel').forEach(e=>{if(/^Driver's handheld, \d\d:\d\d$/.test(e.textContent))set(e,"Driver's handheld, "+c)});
+ root.querySelectorAll('#sp-wkdiary .sp-wkscreens .hh .scr>p.meta').forEach(e=>{const h=e.nextElementSibling;
+  if(!e.previousElementSibling&&/^\d\d:\d\d$/.test(e.textContent)&&h&&h.tagName==='H2'&&/^(All 5 moves are reported|Nothing for you on this shift\.)$/.test(h.textContent))set(e,c);
+  else if(/^Nothing on this handheld from the plan at \d\d:\d\d\.$/.test(e.textContent))set(e,'Nothing on this handheld from the plan at '+c+'.')});
+ const d=$('wkdetail');if(d&&d.open)d.querySelectorAll('.sp-wkprow').forEach(r=>{const l=r.querySelector('.sp-wkplab'),v=r.querySelector('.sp-wkpstate');
+  if(l&&v&&/^Done in (three stages|one stage)$/.test(l.textContent)&&/^At /.test(v.textContent)){const h='At <span class="sp-nw">'+wkAt(t)+'</span>';if(v.innerHTML!==h)v.innerHTML=h}})}
+function wkPlayStart(mode){mode=mode||'play';if(!wkPlCan())return;if(wkClk.on&&wkClk.mode===mode)return;
+ if(mode==='fb'?wk.clock<=WK_NOW+WK_EPS:wk.clock>=WK_END-WK_EPS)return;clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragT=null;
+ const was=wkClk.on;wkClk.stop=null;wkClk.on=true;wkClk.mode=mode;wkClk.cur=wkMin(wk.clock);wkClk.acc=wkClk.cur;wkClk.last=performance.now();wkClk.hold=null;if(mode!=='play')wkClk.rest=0;
+ wkPlSay((mode==='ff'?'Fast forward':mode==='fb'?'Fast backward':'Playing')+' from '+wkAt(wk.clock)+', '+(mode==='play'?wkSpeedW():'four times '+wkSpeedW())+'.');wkDemoTick();
+ if(!was||!wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=requestAnimationFrame(wkPlayFrame)}}
+/* Stopped: by Pause or P, by a decision, at the end, because something else moved the time, or because the plan left the view.
+   Paused between moments, the bar says what a jump to that minute says, as it does at a moment. */
+function wkPlayHalt(why,n){const was=wkClk.on;wkClk.on=false;if(wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=0}if(!was)return;
+ /* The minute it stands on: the clock's own, since a landing's page move may not have set wk.clock yet */
+ const t=wkClk.cur/60;if(why==='pause'||why==='decision'||why==='end'||why==='start'){const mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS),s=wkGoSay(t,mo?mo.w:'');if(msg!==s)wkAnnounce(s)}
+ n=n||1;wkPlSay(why==='decision'?(n===1?'Paused. A decision is waiting.':'Paused. '+wkCap(wkWord(n))+' decisions are waiting.'):why==='end'?'Paused. The plan ends at '+wkAt(WK_END)+'.':why==='start'?'Paused. '+wkAt(WK_NOW)+', when the plan was sent.':why==='view'?'Paused. The plan is out of view.':'Paused at '+wkAt(t)+'.');
+ wkDemoRefresh()}
+/* Restart, or a new weekend: the clock stops, and the words of a stop go */
+function wkPlReset(){wkClk.on=false;wkClk.mode='';if(wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=0}clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragT=null;wkClk.stop=null;wkClk.hold=null;wkClk.moms=null;wkClk.rest=0}
+/* Anything else that moves the time stops the clock, and the words of a stop go */
+function wkPlayMoved(){if(wkClk.on)wkPlayHalt('moved');if(wkClk.stop){wkClk.stop=null;wkDemoRefresh()}}
+function wkPlayFrame(now){wkClk.raf=0;if(!wkClk.on)return;
+ if(!wkPlCan()){wkPlayHalt('view');return}
+ const dt=Math.min(250,Math.max(0,now-wkClk.last));wkClk.last=now;
+ /* At rest on a moment, or while the page moves, the clock waits */
+ if(now<wkClk.rest||wkMoving>0||leveling>0){wkClk.raf=requestAnimationFrame(wkPlayFrame);return}
+ if(wkMin(wk.clock)!==wkClk.cur){wkPlayHalt('moved');return}
+ const md=wkClk.mode,rate=(md==='play'?1:4)*wkClk.speed;
+ if(md==='fb'){wkClk.acc-=dt/1000*rate;const target=Math.max(wkMin(WK_NOW),Math.ceil(wkClk.acc-1e-9));if(target<wkClk.cur){wkFastStep(target);if(target<=wkMin(WK_NOW))wkPlayHalt('start')}}
+ else{wkClk.acc+=dt/1000*rate;const target=Math.min(wkMin(WK_END),Math.floor(wkClk.acc+1e-9));if(target>wkClk.cur)(md==='ff'?wkFastTo:wkPlayTo)(target)}
+ if(wkClk.on)wkClk.raf=requestAnimationFrame(wkPlayFrame)}
+/* On by whole minutes to target: each minute is asked whether a question gets a new holder and whether it is a named moment */
+function wkPlayTo(target){const M=wkMomsNow(),key=wkRunKey(wk);let m=wkClk.cur,prev=wkClk.hold&&wkClk.hold.m===m&&wkClk.hold.key===key?wkClk.hold.h:wkHolders(wkRun(wk,m/60));
+ while(m<target){m++;const h=wkHolders(wkRun(wk,m/60)),landed=Object.keys(h).filter(id=>h[id]!==prev[id]);prev=h;wkClk.hold={m,key,h};
+  const mo=M.find(x=>wkMin(x.t)===m);
+  if(mo){wkPlayLand(mo,landed);return}
+  if(landed.length){wkPlayStep(m);wkClk.stop={t:m/60,ids:landed,mode:'play'};wkPlayHalt('decision',landed.length);return}}
+ wkPlayStep(m)}
+/* A minute that is not a moment: as a jump there sets it, then either the readouts or, where the page changes, the page */
+function wkPlayStep(m){const t=m/60,was=wkSigAt(wk.clock);wkClk.cur=m;wkClk.ticks++;
+ wk.clock=t;wk.range=wkRangeAt(t);wk.hhNote=null;
+ if(wkSigAt(t)!==was){wkUpdate();wkClk.draws++}else wkReadouts(wkRun(wk,t));
+ wkDemoTick()}
+/* A named moment: the clock lands on it exactly, the page moves as on Next, and the clock rests while it moves */
+function wkPlayLand(mo,landed){const m=wkMin(mo.t);wkClk.cur=m;wkClk.acc=m;wkClk.ticks++;
+ wkPlSelf=true;try{wkGo(mo.t,mo.w)}finally{wkPlSelf=false}
+ /* The page move sets the time when it runs; the remote says the moment at once */
+ wk.clock=mo.t;
+ wkClk.rest=performance.now()+(wkReduced()?400:1200);
+ if(mo.t>=WK_END-WK_EPS){wkPlayHalt('end');return}
+ if(landed.length){wkClk.stop={t:mo.t,ids:landed,mode:'play'};wkPlayHalt('decision',landed.length);return}
+ wkDemoTick()}
+/* Fast forward: on by whole minutes to target, each minute asked whether a question gets a new holder, as Play asks; the moments
+   are passed without resting. Mon 06:00 stops it. */
+function wkFastTo(target){const key=wkRunKey(wk);let m=wkClk.cur,prev=wkClk.hold&&wkClk.hold.m===m&&wkClk.hold.key===key?wkClk.hold.h:wkHolders(wkRun(wk,m/60));
+ while(m<target){m++;const h=wkHolders(wkRun(wk,m/60)),landed=Object.keys(h).filter(id=>h[id]!==prev[id]);prev=h;wkClk.hold={m,key,h};
+  if(landed.length){wkFastStep(m);wkClk.stop={t:m/60,ids:landed,mode:'ff'};wkPlayHalt('decision',landed.length);return}}
+ wkFastStep(m);if(m>=wkMin(WK_END))wkPlayHalt('end')}
+/* A step of fast forward or fast backward, as a steady drag of the slider: where the page changes it is brought up to date at
+   once, as a jump there does (wkGo with no view transition, no scan played, nothing said, the scroll left as it is); where it
+   does not, only the readouts move */
+function wkFastStep(m){const t=m/60,was=wkSigAt(wk.clock),row=wkClockRow(wk.clock)!==wkClockRow(t);wkClk.cur=m;wkClk.ticks++;
+ if(row||wkSigAt(t)!==was){const mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS);wkPlSelf=true;try{wkGo(t,mo?mo.w:'',null,null,{plain:true,quiet:true,noview:true})}finally{wkPlSelf=false}wkClk.draws++}
+ else{wk.clock=t;wk.range=wkRangeAt(t);wk.hhNote=null;wkReadouts(wkRun(wk,t))}
+ wkDemoTick()}
+/* Review decision: the place on the plan where the first question is answered today. A question with the supervisor on shift is
+   answered on the supervisor's tablet, in the running shift's opened handover: it is opened, the tablet comes into view under
+   the pinned line and the focus goes to the question's first answer. A question with the site manager opens on its job's
+   popover, or in the plan's list of questions. The clock stays stopped. */
+function wkReview(){const s=wkClk.stop;if(!s||!wk||!wk.sent)return;const R=wkNow(),qs=wkQuestions(R),q=s.ids.map(id=>qs.find(x=>x.id===id)).find(x=>x&&x.holder);if(!q)return;
+ const z=wkClockRow(wk.clock),tab=()=>root.querySelector('.sp-wkrow[data-shift="'+z+'"] .sp-wktab'),ans=()=>tab()?.querySelector('[data-act=wkans][data-q="'+q.id+'"]');
+ const show=()=>{const t=tab(),b=ans();if(!t||!b){wkReviewJob(q);return}wkBring(t,()=>b.focus({preventScroll:true}))};
+ if(q.holder==='sup'){if(wkLKind)wkLClose(false);if(wk.open)wkCloseDetail(false,true);if(wk.ho.has(z))show();else wkMove(()=>{wk.ho.add(z);wkUpdate()},show,true);return}
+ wkReviewJob(q)}
+function wkReviewJob(q){const key=wkQKey(q);if(key&&root.querySelector('#sp-wkdiary [data-wk="'+key+'"]')){wkGoJob(key,null);return}
+ const b=$('wkqbtn');if(!b)return;if(wkLKind!=='q')wkLOpen('q',b);wkQOpen=q.id;wkLDraw();$('wkqb-'+q.id)?.scrollIntoView({block:'nearest'})}
+/* The slider: dragged, the readouts follow at once and the page at most four times a second, without its long movement; let
+   go, the page is as after a jump to that minute, and the running shift is in view as after Next */
+function wkSlideInput(m){wkPlayMoved();const t=m/60;wkClk.dragT=t;const R=wkRun(wk,t),c=document.getElementById('demo-clock'),n=c&&c.querySelector('.dr-now');
+ if(n&&wkDemoParts){const h=wkDemoNow(t,wkMomsNow());if(wkDemoParts.now!==h){wkDemoParts.now=h;n.innerHTML=h}}wkReadouts(R);
+ const now=performance.now();if(now-wkClk.dragLast>=250)wkSlideApply();else if(!wkClk.dragTimer)wkClk.dragTimer=setTimeout(wkSlideApply,250-(now-wkClk.dragLast))}
+function wkSlideApply(){clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragLast=performance.now();const t=wkClk.dragT;if(t===null||!wkPlCan()||Math.abs(t-wk.clock)<WK_EPS)return;
+ const mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS);wkGo(t,mo?mo.w:'',null,null,{plain:true,quiet:true,noview:true})}
+function wkSlideDone(m){clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragT=null;wkClk.drag=false;if(!wkPlCan())return;const t=m/60,mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS);
+ wkGo(t,mo?mo.w:'',null,null,{plain:true})}
 function wkBarHTML(R){return '<p class="sp-wkmsg" id="sp-wkmsg" role="status">'+wkMsgHTML()+'</p><div class="sp-wkcommitr">'+wkBarRight(R)+'</div>'}
 /* The questions button in the bar: the count and who holds them, in a few words. The list it opens says it in full. */
 function wkAsksBar(R){const W=wkCtx||wk,n=wkQuestions(R).filter(q=>q.holder).length;if(!n)return '';
@@ -3199,7 +3366,8 @@ let wkMoving=0;
 /* Step 10: opening and closing a handover is the same move, faster (about 250 ms), with the band clipped as it grows */
 let wkFast=0;
 function wkMove(update,done,fast){
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){update();if(done)done();return}
+ /* Step 26: the slider moves the page without the view transition (wkPlain) */
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches||wkPlain){update();if(done)done();return}
  const html=document.documentElement;leveling++;wkMoving++;if(fast)wkFast++;html.classList.add('sp-leveling','sp-wkmove');html.classList.toggle('sp-wkfast',wkFast>0);
  const before=wkShownNow(),t=document.startViewTransition(()=>{update();wkMarkIn(before)});
  t.finished.finally(()=>{if(fast&&!--wkFast)html.classList.remove('sp-wkfast');if(!--wkMoving)html.classList.remove('sp-wkmove');if(!--leveling)html.classList.remove('sp-leveling','sp-aisling','sp-zooming','sp-plainfade');if(done)done()})}
@@ -3288,12 +3456,15 @@ let wkHHTimer=0;
 function wkShowLive(z){const row=root.querySelector('.sp-wkrow[data-shift="'+z+'"]'),l=row&&row.querySelector('.sp-wkbline');if(!l)return;const c=$('wkclock'),b=c&&c.querySelector('.sp-wkslimbar'),lr=c&&c.querySelector('.sp-wklanesrow');
  const top=b?b.getBoundingClientRect().bottom+(c.classList.contains('sp-wklanes')&&lr?lr.offsetHeight:0):0,r=l.getBoundingClientRect(),need=r.bottom+200;
  if(r.top<top-1||need>wkFloor()+1)wkToRow(z)}
-function wkGo(t,why,keep,after){const from=wk.clock,a=wkClockRow(from),z=wkClockRow(t),carry=a!==z&&wk.ho.has(a)&&!!wk.sent;clearTimeout(wkHHTimer);
+/* Step 26: o.plain moves without the view transition and plays no scan, o.quiet says nothing, o.noview leaves the scroll as
+   it is (the slider while it is dragged). Anything but the clock's own landing stops the playing clock. */
+function wkGo(t,why,keep,after,o){o=o||{};if(!wkPlSelf)wkPlayMoved();const from=wk.clock,a=wkClockRow(from),z=wkClockRow(t),carry=a!==z&&wk.ho.has(a)&&!!wk.sent;clearTimeout(wkHHTimer);
  /* Step 15: the rows the move leaves out fold back up, the lowest first; a picked end the site time reaches gives way to this shift */
  const g1=wkRangeAt(t),fell=wk.range.k==='pick'&&g1.k==='shift';wkRangeClose(false);wkMarkOut(wkEndOf(t,g1));
  /* Step 14, part 3: moving on across a scan plays it; going back shows the earlier state */
- const play=t>from+WK_EPS&&!wkReduced();
- wkMove(()=>{wk.clock=t;wk.range=g1;wk.hhNote=null;if(carry)wk.ho.add(z);wkPlayNow=play?{from,to:t}:null;try{wkUpdate()}finally{wkPlayNow=null}if(play)wkPlayRun();else wkPlayId++;if(keep)keep()},()=>{if(after)after();if(keep)return;if(carry)wkToRow(z);else if(!(a===z&&wk.ho.has(z)))wkShowLive(z)});const R=wkRun(wk,t);wkAnnounce(wkAt(t)+(why?', '+why:'')+'. '+R.moved+' of '+WK_GIVEN.pallets+' moves in the WMS.'+(fell?' This shift is in view again.':''))}
+ const play=t>from+WK_EPS&&!wkReduced()&&!o.plain;if(o.plain)wkPlain++;
+ try{wkMove(()=>{wk.clock=t;wk.range=g1;wk.hhNote=null;if(carry)wk.ho.add(z);wkPlayNow=play?{from,to:t}:null;try{wkUpdate()}finally{wkPlayNow=null}if(play)wkPlayRun();else wkPlayId++;if(keep)keep()},()=>{if(after)after();if(keep||o.noview)return;if(carry)wkToRow(z);else if(!(a===z&&wk.ho.has(z)))wkShowLive(z)})}finally{if(o.plain)wkPlain--}
+ if(!o.quiet)wkAnnounce(wkGoSay(t,why)+(fell?' This shift is in view again.':''))}
 on('click',e=>{const b=e.target.closest('button[data-act^="wk"]');if(!b||!wk||!root.contains(b))return;e.stopPropagation();pause();const a=b.dataset.act;
  if(a==='wkopen'){const d=$('wkdetail');if(wk.open===b.dataset.wk&&d&&d.open&&!d.classList.contains('sp-wkclosing')){wkCloseDetail(true);return}wkOpenDetail(b.dataset.wk,b);return}
  if(a==='wkclose'){wkCloseDetail();return}
@@ -3308,7 +3479,7 @@ on('click',e=>{const b=e.target.closest('button[data-act^="wk"]');if(!b||!wk||!r
   if(body)body.scrollTop=0;if(h&&document.activeElement!==h)h.focus({preventScroll:true});return}
  if(a==='wksq'){wkSendAsk(b.dataset.q);return}
  if(a==='wkcancel'){$('wksend').close('cancel');return}
- if(a==='wksendgo'){const P=wkNow().P;wkSendQ=null;$('wksend').close('sent');wkMove(()=>{if(wk.ghost){wk.ghost=null;$('level').innerHTML=wkSegs()}wk.sent={at:WK_NOW,opt:wk.opt,key:wkKeyOf(wk)};wk.clock=WK_NOW;wkUpdate()});
+ if(a==='wksendgo'){wkPlayMoved();const P=wkNow().P;wkSendQ=null;$('wksend').close('sent');wkMove(()=>{if(wk.ghost){wk.ghost=null;$('level').innerHTML=wkSegs()}wk.sent={at:WK_NOW,opt:wk.opt,key:wkKeyOf(wk)};wk.clock=WK_NOW;wkUpdate()});
   const n=P.list.reduce((s,p)=>s+p.parts.filter((x,k)=>!wkWaits(p)&&p.id!=='lend'&&WK_SH[x.i]<=WK_NOW).length,0);
   wkAnnounce('Sent to the floor. '+n+(n===1?' task went':' tasks went')+' to handhelds now.');
   requestAnimationFrame(()=>$('wkst')?.focus({preventScroll:true}));return}
@@ -3424,12 +3595,26 @@ if(demoBox){demoBox.addEventListener('click',e=>{const b=e.target.closest('butto
   /* Step 20: Now and Back to now, as they were on the page */
   if(a==='now'&&caseName!=='weekend'){pause();proposed=false;msg='';seek(startAt);return}
   if(a==='mapNow'&&view==='map'){pause();mapMinute=null;eventMinute=null;render();centerMapEvent();return}
+  /* Step 26: Play and Pause, the speed, and the two buttons of a stop for a decision */
+  /* Play and Pause; P or Play while a fast one runs stops it. The running fast one pressed again stops; the other switches. */
+  if(a==='wkplay'&&wk&&wk.sent&&caseName==='weekend'&&view==='lanes'){if(wkClk.on)wkPlayHalt('pause');else wkPlayStart('play');return}
+  if((a==='wkff'||a==='wkfb')&&wk&&wk.sent&&caseName==='weekend'&&view==='lanes'){const md=a.slice(2);if(wkClk.on&&wkClk.mode===md)wkPlayHalt('pause');else wkPlayStart(md);return}
+  if(a==='wkreview'){wkReview();return}
+  /* Continue goes on as it ran: playing, or fast forward */
+  if(a==='wkcont'){wkPlayStart(wkClk.stop&&wkClk.stop.mode||'play');return}
   if((a==='wkback'||a==='wknext')&&wk&&wk.sent&&caseName==='weekend'&&view==='lanes'){pause();const M=wkMoments(),t=wk.clock,m=a==='wknext'?M.find(x=>x.t>t+WK_EPS):[...M].reverse().find(x=>x.t<t-WK_EPS);if(m)wkGo(m.t,m.w)}});
  demoBox.addEventListener('click',e=>{if(e.target.closest('#sp-play')&&root&&root.isConnected&&caseName!=='weekend')playClick()});
  demoBox.addEventListener('input',e=>{if(e.target.id==='sp-time'&&root&&root.isConnected&&caseName!=='weekend')timeInput(e)});
  demoBox.addEventListener('input',e=>{if(e.target.id!=='sp-mapSlider'||!root||!root.isConnected||view!=='map')return;pause();mapSlide(Number(e.target.value))});
  /* The map's list of events: the map goes to the event's time and picks it, as its mark did */
  demoBox.addEventListener('change',e=>{if(e.target.id!=='sp-mapjump'||!root||!root.isConnected||view!=='map')return;const x=mapEv[Number(e.target.value)];e.target.value='';if(!x)return;pause();mapMinute=x.minute;eventMinute=x.minute;mapPick=x.key;render();centerMapEvent()});
+ /* Step 26: the slider for the site time */
+ demoBox.addEventListener('input',e=>{if(e.target.id==='sp-wkslide'&&wk&&wk.sent&&wkPlCan())wkSlideInput(+e.target.value)});
+ /* The speed: a change takes effect at once, also while the clock runs */
+ demoBox.addEventListener('change',e=>{if(e.target.id!=='sp-wkspeed')return;const v=+e.target.value;if(WK_SPEEDS.some(x=>x[0]===v))wkClk.speed=v;wkDemoRefresh()});
+ demoBox.addEventListener('change',e=>{if(e.target.id==='sp-wkslide'&&wk&&wk.sent)wkSlideDone(+e.target.value)});
+ demoBox.addEventListener('pointerdown',e=>{if(e.target.id==='sp-wkslide')wkClk.drag=true});
+ addEventListener('pointerup',()=>{wkClk.drag=false},true);addEventListener('pointercancel',()=>{wkClk.drag=false},true);
  demoBox.addEventListener('change',e=>{if(e.target.id!=='sp-wkjump'||!wk||!wk.sent||!root||!root.isConnected)return;const t=Number(e.target.value);if(!Number.isFinite(t))return;const m=wkMoments().find(x=>Math.abs(x.t-t)<WK_EPS);wkGo(t,m?m.w:'')})}
 /* The calendars in the page's menu sit outside the plan, so they get their own listener */
 const calBox=document.getElementById('sp-cals');

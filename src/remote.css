@@ -77,3 +77,17 @@ html:not(.tab) .dr select{background-color:var(--navy-2);background-image:url("d
 .dr-label{margin:0;font-size:.8125rem;color:#AEB5CC}
 /* Its own class, not .dr-line, which is the weekend clock's line that the suites read */
 .dr-note{margin:0;color:#AEB5CC;font-size:.8125rem}
+/* Step 26: the clock runs. Under Back and Next, fast backward, Play and fast forward side by side, each with its key; the speed
+   as a list with its small label; the words and two buttons of a stop for a decision; the slider for the site time, in the
+   look of the other cases' slider. Disabled until the plan is sent, as Back and Next are. */
+.dr-run{display:flex;flex-direction:column;gap:.55rem}
+.dr-playrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:.5rem}
+.dr-playrow .dr-btn{gap:.4rem;padding:.35rem .45rem;white-space:nowrap}
+.dr-ico{width:1rem;height:1rem;fill:currentColor;flex:none}
+.dr-fast[aria-pressed="true"]{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);box-shadow:inset 0 -3px 0 var(--nav-marker)}
+.dr-speedrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.6rem}
+.dr-stop{display:flex;flex-direction:column;gap:.45rem}
+.dr-stop[hidden]{display:none}
+.dr-stopw{margin:0;color:#fff;font-weight:600}
+.dr-stop .dr-btn{width:100%;padding-left:.5rem;padding-right:.5rem;text-align:center;line-height:1.25}
+.dr-range:disabled{opacity:.42;cursor:default}
