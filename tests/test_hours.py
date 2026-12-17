@@ -13,8 +13,9 @@ file, so no port is used. Exit code 0 means every check passed. It follows the p
   4. a robot scan in forward pick at 09:00: the form's list starts with what it moves; added, its band from 09:00 to 10:00 and
      the check from 10:00 to 14:00, "Starts 10:00, after the scan.", no conflict; with the switch off the list is as before
   5. her own job in forward pick, 1 driver, 2 hours: beside the check from 09:00 to 11:00 at half the lane's width
-  6. sent, at Fri 11:30 and Fri 12:45 the line lies where the hour says, to within 2 px, the hatch reaches it; the check's block
-     looks the same once the line has passed its end
+  6. sent, at Fri 11:30 and Fri 12:45 the line lies where the hour says, to within 2 px, the hatch reaches it; once the line
+     has passed the check's end its block reads due, never done (restated at the join of steps 29 and 30: step 29 gives a
+     job five looks by time, so the block no longer stays character for character the same)
   7. Next to Fri 14:00: the row hands over, the Fri 14:00 row is by the hour with the line at its top
   8. with "To Mon 06:00", only the running row is by the hour
   9. Sun 02:30: the Sat 22:00 row by the hour, the forward scan's band over 02:00 to 03:00, the line halfway down it
@@ -179,10 +180,13 @@ def point6_7(pg, tag):
     check(f"{tag}6. Fri 12:45: the line three quarters from 12:00 to 13:00, within 2 px",
           bool(L and near(L["line"], L["labels"][6] + .75 * (L["labels"][7] - L["labels"][6]))), True)
     check(f"{tag}6. Fri 12:45: the hatch reaches the line", bool(L and near(L["hatch"], L["line"])), True)
-    a = pg.evaluate("(e => e && e.outerHTML)(document.querySelector('.sp-wkhb[data-wk=\"fwd:0\"]'))")
+    TXT = "(e => e && e.innerText.replace(/\\s+/g, ' ').trim())(document.querySelector('.sp-wkhb[data-wk=\"fwd:0\"]'))"
+    a = pg.evaluate(TXT) or ""
     goto(pg, 13.5)
-    b = pg.evaluate("(e => e && e.outerHTML)(document.querySelector('.sp-wkhb[data-wk=\"fwd:0\"]'))")
-    check(f"{tag}6. the check's block looks the same at 13:30, after its end", bool(a) and a == b, True)
+    b = pg.evaluate(TXT) or ""
+    check(f"{tag}6. the check's block at 12:45 is running, and at 13:30, after its end, due: nothing says done or confirmed",
+          ["Running" in a, "Due 13:00. Not confirmed yet." in b, "Assigned, no report yet" in b, "Confirmed" in b or "Done" in b or "Reported" in b],
+          [True, True, True, False])
     nxt(pg)
     clock = pg.evaluate("document.querySelector('#demo .dr-now') ? document.querySelector('#demo .dr-now').textContent : ''")
     rows = pg.evaluate("[...document.querySelectorAll('#sp-wkdiary .sp-wkhrow')].map(r => r.dataset.shift)")

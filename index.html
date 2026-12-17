@@ -3060,6 +3060,46 @@ html.sp-wkmove.sp-wkhmove::view-transition-group(*.wkrow){overflow:hidden}
 .sp.sp-wkhdrag .sp-wkhgone{transition:height .12s linear}
 @media (prefers-reduced-motion:reduce){.sp.sp-wkhdrag .sp-wkhnow>.pl-now,.sp.sp-wkhdrag .sp-wkhgone{transition:none}}
 /* ---- Step 29, the shift comes alive: that builder's styles go between this line and the next ---- */
+/* Step 29 (17 December): the shift comes alive. Looks by data-wkal, set by one rule when the grid is drawn and on every frame
+   of the clock. Running: the running blue on the left edge and a faint blue tint that breathes, about three seconds a breath.
+   Due: a green outline, no fill, flat. Confirmed by the engine: a soft green fill. A problem: the amber outline. A scan's band:
+   scanning breathes; scanned waits for its results; results in green, or amber when they hold something for a person. Marks
+   of what happened are small chips at their minute, the page's own marks. Under reduced motion nothing breathes. */
+.sp .sp-wkhlane>.sp-wkhb[data-wkal=run]:not(.sp-wkchosen){box-shadow:inset 3px 0 0 var(--time-running),0 1px 2px rgba(11,26,72,.08),0 4px 12px -4px rgba(11,26,72,.16)}
+.sp .sp-wkhlane>.sp-wkhb[data-wkal=run]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#E6F0FD;opacity:.7;pointer-events:none;animation:sp-wkalbreathe 3s ease-in-out infinite}
+@keyframes sp-wkalbreathe{0%,100%{opacity:.3}50%{opacity:1}}
+.sp .sp-wkhlane>.sp-wkhb[data-wkal=due]:not(.sp-wkchosen){border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.sp .sp-wkhlane>.sp-wkhb[data-wkal=ok]:not(.sp-wkchosen){border-color:var(--ok-line);background:var(--ok-soft);box-shadow:none}
+.sp .sp-wkhlane>.sp-wkhb[data-wkal=warn]:not(.sp-wkchosen){border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber),0 1px 2px rgba(11,26,72,.08),0 4px 12px -4px rgba(11,26,72,.16)}
+.sp .sp-wkhrest>.sp-wkalw{font-size:.75rem;line-height:1.3;font-weight:600;color:var(--text-finished)}
+.sp .sp-wkhrest>.sp-wkalw:empty{display:none}
+.sp .sp-wkhb[data-wkal=run]>.sp-wkhrest>.sp-wkalw{color:var(--time-running)}
+.sp .sp-wkhb[data-wkal=ok]>.sp-wkhrest>.sp-wkalw{color:var(--ok)}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal=scan]{box-shadow:inset 3px 0 0 var(--time-running)}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal=scan]::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(46,105,184,.14);opacity:.7;pointer-events:none;animation:sp-wkalbreathe 3s ease-in-out infinite}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal=in]{background:repeating-linear-gradient(135deg,rgba(28,116,72,.16) 0 1.5px,transparent 1.5px 6px),var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok-line)}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal=find]{background:repeating-linear-gradient(135deg,rgba(184,110,0,.16) 0 1.5px,transparent 1.5px 6px),var(--amber-soft);box-shadow:inset 0 0 0 1px var(--amber-line)}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkalw]:not([data-wkalw=""]){flex-wrap:wrap;align-content:center;row-gap:3px}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkalw]:not([data-wkalw=""])::after{content:attr(data-wkalw);padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.88);font-weight:600;color:var(--navy)}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal=scan]::after{color:var(--time-running)}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal=in]::after{color:var(--ok)}
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal=find]::after{color:var(--amber-ink)}
+.sp .sp-wkalms{grid-column:2/-1;grid-row:1;position:relative;z-index:4;min-width:0;pointer-events:none}
+.sp .sp-wkalms>ul{margin:0;padding:0;list-style:none}
+.sp .sp-wkalm{position:absolute;z-index:1;box-sizing:border-box;height:18px;min-width:18px;max-width:calc(25% - 8px);margin:0;padding:0 3.5px;display:flex;align-items:center;border:1px solid var(--line-2);border-radius:4px;background:var(--paper);
+ box-shadow:0 1px 2px rgba(11,26,72,.1),0 3px 8px -3px rgba(11,26,72,.18);color:var(--navy);font-size:.6875rem;line-height:1;font-weight:500;white-space:nowrap;overflow:hidden;pointer-events:auto;cursor:default}
+.sp .sp-wkalm:hover{z-index:3}
+.sp .sp-wkalm.mark{gap:0}
+/* Room at the right of every block of a sent row by the hour, the same for all, so an icon never covers its title or hours */
+.sp .sp-wkhlane>.sp-wkhb[data-wkal]{padding-right:24px}
+.sp .sp-wkalm>i{width:9px;height:9px;box-sizing:border-box}
+.sp .sp-wkalt{display:flex;align-items:center;gap:4px;min-width:0;max-width:0;overflow:hidden;transition:max-width .12s cubic-bezier(.4,0,.2,1)}
+.sp .sp-wkalm:hover>.sp-wkalt{max-width:240px}
+.sp .sp-wkalt>b{margin-left:4px;font-weight:600;font-variant-numeric:tabular-nums}
+.sp .sp-wkalt>span{min-width:0;padding-right:2.5px;overflow:hidden;text-overflow:ellipsis}
+.sp .sp-wkaltk{position:absolute;width:6px;height:2px;margin-top:8px;border-radius:1px;background:var(--muted)}
+@media (prefers-reduced-motion:reduce){.sp .sp-wkalt{transition:none}}
+@media (prefers-reduced-motion:reduce){.sp .sp-wkhlane>.sp-wkhb[data-wkal=run]::before,.sp .sp-wkhlane>.sp-wkhscan[data-wkal=scan]::before{animation:none;opacity:.7}}
 /* ---- Step 29's styles end here ---- */
 /* These three lines stay as they are.
    They keep the builders' styles
@@ -8177,16 +8217,163 @@ on('click',e=>{const b=e.target.closest('#sp-wkhours');if(!b||!wk||!root.contain
    functions inside its own part. Neither touches the other's part, nor the lines of the grid that call these. */
 let wkHRun=null;
 /* ---- Step 29, the shift comes alive: this builder's part starts here ---- */
-/* Extra class names for a job's block or a scan's band, each starting with a space */
+/* Step 29 (17 December): the shift comes alive. The running shift's hour grid answers the clock, and nothing is ever shown as
+   done because time passed: done is only what a person, the WMS or a scan has said; time alone gives "due".
+   - Looks: after sending, a job's block and a scan's band carry data-wkal, their state, and a job its line (.sp-wkalw), a band
+     its words (data-wkalw). One rule, wkAlState(), gives both when the grid is drawn and on every frame of the running clock
+     (wkAliveTick), so a paused page is what a jump to that minute draws. The tick changes values in place, never adds or
+     removes an attribute, so the markup it leaves is character for character the drawing's.
+   - Marks: the engine's entries of what happened (wkAlEntries), as small chips at their minute in their lane, drawn with the
+     grid, so the page is drawn again when one lands (wkSigAt compares the grid). A mark pushed down by the one above keeps a
+     tick at its true minute. The mark whose minute has just come enters with a 200 ms movement through the Web Animations API,
+     which leaves no trace in the markup.
+   - The job that asks (wkAliveAsk): when the clock stops for a decision, its job pulses three times in amber and keeps a
+     steady ring, in the hour grid or on its card, through the Web Animations API, so the markup does not change. */
+const WK_ALMK={own:'m-rule',told:'m-rule',ask:'m-person',ans:'m-hand',rep:'m-sent',wms:'m-match',shut:'m-dis'};
+const WK_ALORD={rep:0,wms:1,ans:2,own:3,told:4,ask:5,shut:6};
+const wkAlEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+/* A job's block or a scan's band takes a look once the plan is sent; the shift kept free is not a job, and what she is adding
+   keeps its dashed look */
+const wkAlOn=it=>!!(wkHRun&&wkHRun.sent&&!it.isNew&&it.key!=='kept');
+const wkAlIt=it=>({key:it.key,scan:it.kind==='scan'||it.kind==='myscan',from:+wkHR(it.from),to:+wkHR(it.to),over:!!(it.conflicts&&it.conflicts.some(c=>c.kind==='overrun'))});
+/* The jobs an open question hangs on, found as the plan's own list of questions finds them (wkQKey) */
+function wkAlAsks(R){if(!R._wkalq)R._wkalq=new Set(wkQuestions(R).filter(q=>q.holder).map(wkQKey).filter(Boolean));return R._wkalq}
+/* What the engine says is finished: confirmed by the WMS, or for a job of hers reported by a person. Nothing else. */
+function wkAlOk(key,R){if(key==='last5'){const s=R.s5;return s&&s.n&&s.confirmed>=s.n?'Confirmed by the WMS: '+s.confirmed+' of '+s.n+'.':''}
+ const o=R.st&&R.st[key];if(!o||o.state!=='done'||!o.n)return '';
+ if(o.own)return o.reported>=o.n?'Reported by a person: '+o.reported+' of '+o.n+'.':'';
+ return o.confirmed>=o.n?'Confirmed by the WMS: '+o.confirmed+' of '+o.n+'.':''}
+/* A scan's results hour, and whether its results hold something for a person: a pallet without a booking, one the WMS does not
+   list, or the rescan's locations still to check (the handover's "Scan results at") */
+function wkAlRes(key,R){const k=key.split(':');if(k[0]==='scan'&&R.night)return R.night(+k[1]).results;if(k[0]==='ms'){const c=wkMyScan(R.P,k[1]);return c?c.results:null}return null}
+function wkAlFind(key,R,res){const k=key.split(':'),P=R.P,E=WK_EPS;
+ if(k[0]==='ms')return !!(P.rescan&&P.rsc&&P.rsc.mine===k[1]);
+ const d=+k[1];if(k[2]==='back')return !!(P.rescan&&P.rsc&&!P.rsc.mine&&P.rsc.d===d);
+ return !!((d===0&&R.book&&Math.abs(R.book.at-res)<E)||(d===1&&R.correct))}
+/* The one rule for a look, at time t: [state, words]. A job: wait, run, due, ok (the engine confirms it), warn (it runs past the
+   handover, or an open question hangs on it). A scan: wait, scan, done (scanned, results to come), in, find. */
+function wkAlState(o,R,t){const E=WK_EPS;
+ if(o.scan){const res=wkAlRes(o.key,R);if(t<o.from-E)return ['wait',''];if(t<o.to-E)return ['scan','Scanning'];
+  if(res===null||t<res-E)return ['done',res===null?'':'Results at '+wkClock(res)];return wkAlFind(o.key,R,res)?['find','Results in. Something to check.']:['in','Results in']}
+ const ok=wkAlOk(o.key,R);if(ok)return ['ok',ok];
+ if(o.over||wkAlAsks(R).has(o.key))return ['warn',''];
+ if(t>=o.to-E)return ['due','Due '+wkClock(o.to)+'. Not confirmed yet.'];
+ if(t>=o.from-E)return ['run','Running'];
+ return ['wait','']}
+/* Extra class names for a job's block or a scan's band, each starting with a space: none, the look is data-wkal */
 function wkAliveLook(it){return ''}
 /* Extra attributes for a job's block or a scan's band, starting with a space */
-function wkAliveAttrs(it){return ''}
-/* Extra lines inside a job's block, after its hours and what moved it */
-function wkAliveWords(it){return ''}
-/* A layer over the grid, drawn just before the time line */
-function wkAliveMarks(R,i){return ''}
-/* Called every time the line is placed, on every frame while the clock runs: g is the grid, t the time */
-function wkAliveTick(g,t){}
+function wkAliveAttrs(it){if(!wkAlOn(it))return '';const o=wkAlIt(it),s=wkAlState(o,wkHRun,wkHRun.t);return ' data-wkal="'+s[0]+'"'+(o.scan?' data-wkalw="'+s[1]+'"':'')}
+/* Extra lines inside a job's block, after its hours and what moved it: its line, empty before it starts */
+function wkAliveWords(it){if(!wkAlOn(it))return '';return '<span class="sp-wkalw">'+wkAlState(wkAlIt(it),wkHRun,wkHRun.t)[1]+'</span>'}
+/* ---- The engine's entries of what happened, for shift i, worked out once for the plan and its events ---- */
+const WK_ALSH=[[/^1 pallet sent to (\S+)$/,'Sent to $1'],[/^the pallet sent on to (\S+)/,'Sent to $1'],[/^the first of the last 5 goes back/,'Pallet goes back'],
+ [/^(\S+) added to the 02:00 scan/,'Added to the scan'],[/^the last 5 go first/,'Last 5 go first'],[/^the scans move to/,'Scans moved'],[/^receiving starts with the six/,'Receiving starts']];
+function wkAlCut(s,n=18){if(s.length<=n)return s;const c=s.slice(0,n+1),k=c.lastIndexOf(' ');return (k>8?c.slice(0,k):s.slice(0,n)).replace(/[,:;]$/,'')}
+function wkAlShort(l){const x=l[0].text;if(l.length>1&&!/^(1 pallet|the pallet)/.test(x))return l.length+' changes';
+ for(const [re,w] of WK_ALSH){const m=x.match(re);if(m)return w.replace(/\$(\d)/g,(_,k)=>m[k])}return wkAlCut(wkCap(x))}
+function wkAlAnsW(q){const G=WK_GIVEN,a=q.answer,m={clear:{yes:'Scan may clear',no:'Person checks each'},wave:{scan:'Waits for the scan',look:'Sent to look'},
+  dock:{lend:'Lent '+G.short+' drivers',keep:'Kept the drivers'},dock2:{lend:'Lent '+G.short+' drivers',keep:'Kept the drivers'},pal:{alt:'To '+WK_PL.alt,back:'Pallet goes back'},f03:{hold:'Held for the scan',look:'Sent to look'}}[q.kind];
+ return m&&m[a]?m[a]:'Answered'}
+const wkAlQKey=q=>q.kind==='pal'||q.kind==='f03'?'last5':wkQKey(q);
+const wkAlShut=q=>{const G=WK_GIVEN;return q.kind==='wave'?'the wave waits for the scan':q.kind==='clear'?'a person looks at all '+G.back+' disputed back-aisle locations':q.kind==='dock2'?'the six wait until '+wkClock(WK_PL.slot)
+ :q.kind==='pal'?'the pallet goes back and the move waits for the 02:00 scan':q.kind==='f03'?'the 2 moves wait for the 02:00 scan':'the dock stays '+G.short+' short'};
+let wkAlE={key:'',m:new Map()};
+function wkAlEntries(i){const key=wkRunKey(wk);if(wkAlE.key!==key)wkAlE={key,m:new Map()};if(!wkAlE.m.has(i))wkAlE.m.set(i,wkAlBuild(i));return wkAlE.m.get(i)}
+function wkAlBuild(i){const W=wk,S=WK_SH[i],E=WK_EPS,end=Math.min(S+8,WK_END),R=wkRun(W,end-1e-4),out=[],G=WK_GIVEN,P=R.P,L5=WK_PL.last5,inS=x=>x>=S-E&&x<end-E;
+ if(!R.sent)return out;
+ const T=wkTimes(R),lane=k=>{if(!k)return null;const x=T.byKey[k];if(x)return x.lane;const p=P.byId[k.split(':')[0]];return p&&p.lane||null};
+ const add=(id,at,k,ln,words,full)=>out.push({id:id+'-'+wkMin(at),at,k,lane:ln,words,full});
+ /* What the plan did on its own, grouped as the handover groups it: by time and by the report that caused it */
+ const own=R.own.filter(o=>inS(o.at)),grp=o=>o.at+'/'+(o.g??'');
+ for(const g of [...new Set(own.map(grp))]){const l=own.filter(o=>grp(o)===g),at=l[0].at,ln=l[0].g!==undefined?'fwd':Math.abs(at-WK_SH[5])<E?'dock':null;
+  add('own'+(l[0].g??''),at,'own',ln,wkAlShort(l),'On its own at '+wkClock(at)+': '+(l[0].g!==undefined?wkAnd(l.map(o=>o.text)):l.map(o=>o.text).join('; '))+'.')}
+ if(R.book&&inS(R.book.at)&&R.book.shift>=0)add('book',R.book.at,'own','fwd','Book 1 move','On its own: "Book 1 move in the WMS: '+R.book.where+'" put on the '+wkAt(WK_SH[R.book.shift])+' list as desk work. It takes no driver and asks nobody.');
+ if(R.dock&&R.dock.state==='lent'&&inS(WK_SH[5]))add('told',WK_SH[5],'told','dock','Told supervisor','Told the supervisor: '+G.short+' drivers are lent to the dock, as the site manager decided on Friday.');
+ /* What it asked, and of whom: the supervisor when a question reaches the shift; the site manager too when it is hers as well.
+    The site manager's questions as the plan is sent are the plan's own, in its list of questions, and are not marks. */
+ for(const q of Object.values(R.Q)){
+  if(['wave','dock2','pal','f03'].includes(q.kind)&&inS(q.hand)&&q.hand>WK_NOW+E&&!(q.answer&&q.by&&q.by.at<q.hand-E)){const qq=wkQuestions(wkRun(W,q.hand)).find(x=>x.id===q.id);
+   add('ask'+q.id,q.hand,'ask',lane(wkAlQKey(q)),'Asked supervisor','Asked the supervisor on shift: '+(qq?qq.q:wkQForm(q)))}
+  if(q.sm&&inS(q.hand)&&q.hand>WK_NOW+E)add('asksm'+q.id,q.hand,'ask',lane(wkAlQKey(q)),'Asked site manager','Asked the site manager too: '+wkQForm(q));
+  if(q.answer&&q.by&&!q.pre&&inS(q.by.at))add('ans'+q.id,q.by.at,'ans',lane(wkAlQKey(q)),wkAlAnsW(q),wkCap(WK_HOLD[q.by.who]||'someone')+' answered at '+wkClock(q.by.at)+': '+wkDid(q)+'.');
+  if(q.closed&&inS(q.until)&&!(q.kind==='dock'&&R.Q.dock2))add('shut'+q.id,q.until,'shut',lane(wkAlQKey(q)),'Closed, no answer',wkQForm(q)+' No answer, so '+wkAlShut(q)+'.')}
+ /* What a driver reported on Saturday's handheld, and the report the replay scripts at 22:04 */
+ if(i===5&&R.hh){const hev=(W.ev||[]).filter(e=>['put','cant','again'].includes(e.k)&&e.at>=WK_SH[5]-E).sort((a,b)=>a.at-b.at||a.seq-b.seq);
+  if(!(hev[0]&&hev[0].at<WK_PL.report-E)&&inS(WK_PL.report))add('repfull',WK_PL.report,'rep','fwd',L5[0][2]+' not empty','A driver reported that '+L5[0][2]+', the destination of the first of the last 5 moves, is not empty.');
+  for(const e of hev)if(inS(e.at)){const w={put:['Put away','A driver reported: "I have put it there", pallet '+L5[0][1]+'.'],cant:['Could not do it','A driver reported: "I could not do this", pallet '+L5[0][1]+'.'],
+    again:['Not empty either','A driver reported that the new destination is not empty either.']}[e.k];add('rep'+e.k+e.seq,e.at,'rep','fwd',w[0],w[1])}}
+ /* The last 5 as drivers report them and the WMS's feed confirms them: where the counts rise in this shift */
+ if(R.s5){const H=R.hh,c=new Set([WK_SH[5]+1]);if(H&&H.doneAt!==undefined)c.add(H.doneAt);if(R.Q.f03&&R.Q.f03.by)c.add(Math.max(WK_SH[5]+1,R.Q.f03.by.at+.5));
+  const reps=[...c].filter(inS),all=[...new Set([...reps,...reps.map(r=>wkNextFeed(P.V,r))])].filter(inS).sort((a,b)=>a-b);
+  for(const x of all){const a=wkRun(W,x-1/60),b=wkRun(W,x);if(!a.s5||!b.s5)continue;
+   if(b.s5.reported>a.s5.reported)add('rep5',x,'rep','fwd',b.s5.reported+' of 5 reported','Reported by a person: '+b.s5.reported+' of the last 5 moves.');
+   if(b.s5.confirmed>a.s5.confirmed)add('wms5',x,'wms','fwd',b.s5.confirmed+' of 5 confirmed','Confirmed by the WMS at its '+wkClock(x)+' feed: '+b.s5.confirmed+' of the last 5 moves.')}}
+ return out.sort((a,b)=>a.at-b.at||WK_ALORD[a.k]-WK_ALORD[b.k])}
+/* A layer over the grid, drawn just before the time line: the marks whose minute has come, at their minute in their lane, the
+   right edge of the lane; one with no lane in a slim column at the left edge of the lanes. Forward pick and that column share
+   one stack, so no two marks ever lie on top of one another: each is pushed down, if need be, below the one above it (an exact
+   max() of the hour's height), and keeps a tick at its true minute. */
+function wkAliveMarks(R,i){if(!R||!R.sent)return '';const S=WK_SH[i],E=WK_EPS,L=wkAlEntries(i).filter(e=>e.at<=R.t+E);if(!L.length)return '';
+ /* Step 29, second pass: at rest a mark is its icon alone, an 18 px square at the right edge of its lane at its minute (with no
+    lane, at the left edge of the lanes). Marks of one minute in one lane sit side by side from the edge inwards; a later minute
+    too close to the one above is pushed down (an exact max() of the hour's height) and keeps a tick at its true minute. The
+    time and the words stay in the markup, folded: they open on pointing, and for about 3 s when the mark first comes. */
+ wkAlLater();const col={fwd:0,back:1,dock:2,people:3},st={},ticks=[],chips=[];
+ for(const e of L){const c=e.lane in col?col[e.lane]:-1,sk=c<=0?'f':String(c),list=st[sk]||(st[sk]=[]),m=wkHR(e.at-S);
+  let g=list.at(-1);if(!g||g.m!==m){g={m,n:0,top:'max('+[[m,0],...list.map((p,j)=>[p.m,list.length-j])].map(([x,k])=>'calc('+x+' * var(--wkhh)'+(k?' + '+k*22+'px':'')+')').join(', ')+')'};list.push(g)}
+  const off=4+22*g.n++,side=c<0?'left:'+off+'px':'right:calc('+(3-c)+' * 25% + '+off+'px)';
+  const prev=list.length>1&&g.n===1?list[list.length-2]:null;if(prev&&(m-prev.m)*44<22)ticks.push('<span class="sp-wkaltk" style="top:calc('+m+' * var(--wkhh) + 2px);'+(c<0?'left:0':'right:calc('+(3-c)+' * 25%)')+'"></span>');
+  chips.push('<li class="sp-wkalm mark '+WK_ALMK[e.k]+(c<0?' sp-wkalslim':'')+'" data-wkalm="'+e.id+'" data-at="'+wkMin(e.at)+'" data-k="'+(g.n-1)+'" title="'+wkAlEsc(e.full)+'" style="top:calc('+g.top+' + 2px);'+side+'"><span class="sp-sr">'+wkAlEsc(e.full)+'</span>'
+   +'<i aria-hidden="true"></i><span class="sp-wkalt" aria-hidden="true"><b>'+wkClock(e.at)+'</b><span>'+wkAlEsc(e.words)+'</span></span></li>')}
+ return '<div class="sp-wkalms">'+ticks.join('')+'<ul aria-label="What happened on this shift">'+chips.join('')+'</ul></div>'}
+/* ---- Every frame of the running clock: the looks at t by the same rule, the breath kept in step, a mark that has just come ---- */
+const WK_ALIN=[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],WK_ALOPEN=3000,WK_ALFOLD=180;
+let wkAlSeen=null,wkAlLast=null,wkAlRaf=0;const wkAlIn=new Map();
+function wkAliveTick(g,t){const R=wkHRun;if(!g||!R||!R.sent)return;
+ /* The line's style value, set through the style object, comes back in the drawing's own form, so a paused grid is what a jump draws */
+ {const wn=g.style.getPropertyValue('--wkn').trim(),hs=g.style.getPropertyValue('--wkhs').trim(),want='--wkn:'+wn+';--wkhs:'+hs;if(wn&&hs&&g.getAttribute('style')!==want)g.setAttribute('style',want)}
+ for(const el of g.querySelectorAll('[data-wkal]')){const scan=el.classList.contains('sp-wkhscan'),key=scan?el.dataset.scan:el.dataset.wk;if(!key)continue;
+  const s=wkAlState({key,scan,from:+el.dataset.from,to:+el.dataset.to,over:el.classList.contains('sp-wkhrun')},R,t);if(el.dataset.wkal!==s[0])el.dataset.wkal=s[0];
+  if(scan){if(el.dataset.wkalw!==s[1])el.dataset.wkalw=s[1]}else{const w=el.querySelector('.sp-wkalw');if(w&&w.textContent!==s[1])w.textContent=s[1]}}
+ wkAlSync(g);wkAlMarksTick(g,t,wkClk.on?wkClk.cur:wkMin(t))}
+/* After a drawing (a jump, a moment, a redraw while playing): the same look at the marks, once the grid is in the page */
+function wkAlLater(){if(!wkAlRaf)wkAlRaf=requestAnimationFrame(()=>{wkAlRaf=0;const g=root&&root.querySelector('#sp-wkdiary .sp-wkhgrid');if(g&&wk&&wk.sent&&wkHRun&&wkHRun.sent)wkAlMarksTick(g,wk.clock,wkClk.on?wkClk.cur:wkMin(wk.clock))})}
+/* A mark that has just come, going forward, onto the minute it is at: it enters (200 ms, not under reduced motion) and stays open
+   about 3 s, then folds to its icon in 180 ms (under reduced motion at once). Through the Web Animations API, so the markup is
+   never changed; a redraw inside those 3 s picks the animation up where it was. */
+function wkAlMarksTick(g,t,cur){const now=performance.now(),fwd=wkAlLast!==null&&t>=wkAlLast-1e-9,seen=new Set(),red=wkReduced();wkAlLast=t;
+ for(const el of g.querySelectorAll('.sp-wkalm')){const id=el.dataset.wkalm;seen.add(id);
+  if(wkAlSeen&&!wkAlSeen.has(id)&&fwd&&+el.dataset.at===cur&&!wkAlIn.has(id))wkAlIn.set(id,now);
+  const s0=wkAlIn.get(id);if(s0===undefined)continue;const dt=now-s0;if(dt>=WK_ALOPEN){wkAlIn.delete(id);continue}
+  if(!el.__wkopen){const w=el.querySelector('.sp-wkalt'),k=(WK_ALOPEN-WK_ALFOLD)/WK_ALOPEN;
+   const o=el.animate([{zIndex:3},{zIndex:3}],{duration:WK_ALOPEN});o.currentTime=dt;el.__wkopen=o;
+   if(w){const a=red?w.animate([{maxWidth:'240px'},{maxWidth:'240px'}],{duration:WK_ALOPEN}):w.animate([{maxWidth:'240px'},{offset:k,maxWidth:'240px',easing:'cubic-bezier(.4,0,.2,1)'},{maxWidth:'0px'}],{duration:WK_ALOPEN});a.currentTime=dt}
+   /* Marks of one minute open together: each after the first drops a row while open, so none covers another's words */
+   const kn=+el.dataset.k||0;if(kn){const y='translateY('+kn*22+'px)',a=red?el.animate([{transform:y},{transform:y}],{duration:WK_ALOPEN,composite:'add'}):el.animate([{transform:y},{offset:(WK_ALOPEN-WK_ALFOLD)/WK_ALOPEN,transform:y,easing:'cubic-bezier(.4,0,.2,1)'},{transform:'none'}],{duration:WK_ALOPEN,composite:'add'});a.currentTime=dt}
+   if(!red&&dt<200){const a=el.animate(WK_ALIN,{duration:200,easing:'cubic-bezier(.2,0,0,1)'});a.currentTime=dt}}}
+ wkAlSeen=seen}
+/* The breath of a running job or scan keeps one pace however often the grid is drawn again: every breath starts on the page's
+   timeline at zero. Under reduced motion nothing breathes. */
+function wkAlSync(g){if(wkReduced()||!g.getAnimations)return;for(const a of g.getAnimations({subtree:true}))if(a.animationName==='sp-wkalbreathe'&&a.startTime!==0)a.startTime=0}
+document.addEventListener('animationstart',e=>{if(e.animationName!=='sp-wkalbreathe'||!e.target.getAnimations)return;for(const a of e.target.getAnimations({subtree:true}))if(a.animationName==='sp-wkalbreathe'&&a.startTime!==0)a.startTime=0},true);
+/* ---- The job that asks: when the clock stops because a decision landed with a person, the job that carries it (wkQKey)
+   pulses three times in amber, then keeps a steady amber ring until the clock runs again, the time moves or the question is
+   answered; in the hour grid and on its card. Drawn again while it holds (a handover opened, say), the ring comes back where it
+   was. Under reduced motion the ring is there at once, with no pulse. ---- */
+const WK_ALPULSE=4200;let wkAlAskS=null;
+function wkAlRing(base){const A=a=>'rgba(184,110,0,'+a+')',r=(s,a)=>'0 0 0 2px '+A(1)+', 0 0 0 '+s+'px '+A(a)+base,f=[];
+ for(let k=0;k<3;k++)f.push({offset:k/3,boxShadow:r(2,.55),easing:'cubic-bezier(.3,0,.2,1)'},{offset:(k+1)/3-.001,boxShadow:r(13,0),easing:'step-end'});
+ f.push({offset:1,boxShadow:r(2,0)});return f}
+function wkAliveAsk(on){
+ if(!on){if(wkAlAskS){wkAlAskS.obs.disconnect();for(const a of wkAlAskS.anims)a.cancel();wkAlAskS=null}return}
+ if(!root)return;wkAliveAsk(false);wkAlAskS={start:performance.now(),anims:[],obs:new MutationObserver(()=>wkAlAskApply())};
+ wkAlAskS.obs.observe(root,{childList:true,subtree:true});wkAlAskApply()}
+function wkAlAskApply(){const S=wkAlAskS;if(!S)return;const ids=wkPlWaiting();if(!ids.length){wkAliveAsk(false);return}
+ const qs=wkQuestions(wkNow()),keys=[...new Set(ids.map(id=>{const q=qs.find(x=>x.id===id);return q?wkQKey(q):null}).filter(Boolean))],red=wkReduced(),dt=performance.now()-S.start;
+ for(const k of keys)for(const el of root.querySelectorAll('#sp-wkdiary [data-wk="'+k+'"]')){if(el.__wkask&&el.__wkask.playState!=='idle')continue;
+  const b=getComputedStyle(el).boxShadow,base=b&&b!=='none'?', '+b:'',a=el.animate(wkAlRing(base),{duration:WK_ALPULSE,fill:'forwards'});
+  a.currentTime=red?WK_ALPULSE:Math.min(dt,WK_ALPULSE);el.__wkask=a;S.anims.push(a)}}
 /* ---- Step 29's part ends here ---- */
 /* These three lines stay as they are.
    They keep the two builders' parts
@@ -9608,7 +9795,7 @@ function wkReadouts(R){if(!root)return;const t=R.t,c=wkClock(t),set=(e,v)=>{if(e
   if(l&&v&&/^Done in (three stages|one stage)$/.test(l.textContent)&&/^At /.test(v.textContent)){const h='At <span class="sp-nw">'+wkAt(t)+'</span>';if(v.innerHTML!==h)v.innerHTML=h}})}
 function wkPlayStart(mode){mode=mode||'play';if(!wkPlCan())return;if(wkClk.on&&wkClk.mode===mode)return;
  if(mode==='fb'?wk.clock<=WK_NOW+WK_EPS:wk.clock>=WK_END-WK_EPS)return;clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragT=null;
- const was=wkClk.on;wkClk.stop=null;wkClk.on=true;wkClk.mode=mode;wkClk.cur=wkMin(wk.clock);wkClk.acc=wkClk.cur;wkClk.last=performance.now();wkClk.hold=null;if(mode!=='play')wkClk.rest=0;
+ const was=wkClk.on;wkClk.stop=null;wkAliveAsk(false);wkClk.on=true;wkClk.mode=mode;wkClk.cur=wkMin(wk.clock);wkClk.acc=wkClk.cur;wkClk.last=performance.now();wkClk.hold=null;if(mode!=='play')wkClk.rest=0;
  wkPlSay((mode==='ff'?'Fast forward':mode==='fb'?'Fast backward':'Playing')+' from '+wkAt(wk.clock)+', '+(mode==='play'?wkSpeedW():'four times '+wkSpeedW())+'.');wkDemoTick();
  if(!was||!wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=requestAnimationFrame(wkPlayFrame)}}
 /* Stopped: by Pause or P, by a decision, at the end, because something else moved the time, or because the plan left the view.
@@ -9617,11 +9804,11 @@ function wkPlayHalt(why,n){const was=wkClk.on;wkClk.on=false;if(wkClk.raf){cance
  /* The minute it stands on: the clock's own, since a landing's page move may not have set wk.clock yet */
  const t=wkClk.cur/60;if(why==='pause'||why==='decision'||why==='end'||why==='start'){const mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS),s=wkGoSay(t,mo?mo.w:'');if(msg!==s)wkAnnounce(s)}
  n=n||1;wkPlSay(why==='decision'?(n===1?'Paused. A decision is waiting.':'Paused. '+wkCap(wkWord(n))+' decisions are waiting.'):why==='end'?'Paused. The plan ends at '+wkAt(WK_END)+'.':why==='start'?'Paused. '+wkAt(WK_NOW)+', when the plan was sent.':why==='view'?'Paused. The plan is out of view.':'Paused at '+wkAt(t)+'.');
- wkDemoRefresh()}
+ wkAliveAsk(why==='decision');wkDemoRefresh()}
 /* Restart, or a new weekend: the clock stops, and the words of a stop go */
 function wkPlReset(){wkClk.on=false;wkClk.mode='';if(wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=0}clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragT=null;wkClk.stop=null;wkClk.hold=null;wkClk.moms=null;wkClk.rest=0}
 /* Anything else that moves the time stops the clock, and the words of a stop go */
-function wkPlayMoved(){if(wkClk.on)wkPlayHalt('moved');if(wkClk.stop){wkClk.stop=null;wkDemoRefresh()}}
+function wkPlayMoved(){wkAliveAsk(false);if(wkClk.on)wkPlayHalt('moved');if(wkClk.stop){wkClk.stop=null;wkDemoRefresh()}}
 function wkPlayFrame(now){wkClk.raf=0;if(!wkClk.on)return;
  if(!wkPlCan()){wkPlayHalt('view');return}
  const dt=Math.min(250,Math.max(0,now-wkClk.last));wkClk.last=now;
