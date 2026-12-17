@@ -7382,6 +7382,8 @@ function wkPlan1(opt,V,ans,act,eff,H,rem,add){
   if(a.kind==='scan'&&(a.lane==='fwd'||a.lane==='back')&&Number.isFinite(a.from)){const dur=wkScanDur(V,a.lane);AS.push({...a,mine:true,dur,seen:a.from,end:a.from+dur,results:wkResMine(V,a.from+dur),why:[]})}
   else if(a.kind==='job'&&['fwd','back','dock'].includes(a.lane)&&a.people>0)AJ.push(a)}
  const myLoss=(lane,i)=>AS.reduce((x,c)=>x+(c.lane===lane&&c.i===i?c.dur:0),0);
+ /* Step 32: what the placing below keeps of hours */
+ const X=wkECtx(V,AS,AJ,load,byId);
  /* B and C put the forward zone first. The back aisles are rescanned only when the site manager says a fresh scan may clear a
     dispute (step 8); otherwise a person looks at every one. C leaves the back-aisle checks for after Monday; D does only
     inbound this weekend. */
@@ -7392,7 +7394,7 @@ function wkPlan1(opt,V,ans,act,eff,H,rem,add){
  const perOf=(p,i)=>wkHours(i)-(p.trucks&&WK_NIGHTS.includes(i)&&p.clearZone?p.clearZone:0)-(p.trucks?myLoss(p.lane,i):0),needOf=(p,i)=>Math.ceil(hrs(p.n,p.per)/perOf(p,i)-1e-9);
  /* Her blocks take their drivers first */
  if(eff)for(const [id,i] of Object.entries(eff)){if(i>=9)continue;const n=id==='fwd'?G.fwd:id==='w1'?G.empty:id==='w2'?G.notEmpty:opt==='B'&&ans.clear==='yes'?G.back-(act.cleared??Math.round(G.back*V.clear/10)):G.back,
-  wave=id[0]==='w';load[i]+=needOf({n,per:wave?V.move:V.check,trucks:wave,lane:'fwd',clearZone:V.fwdClear},i)}
+  wave=id[0]==='w';wkEHold(X,X.pre[id]=wkEHand(X,{n,per:wave?V.move:V.check,trucks:wave,lane:id==='back'?'back':'fwd',clearZone:V.fwdClear},i))}
  /* Step 18: her jobs, each a block she placed with the drivers she gave it, first on its shift, over the limit if need be. They wait
     for nothing, free nothing and rest on no scan. Drawn after the plan's own jobs in their cell. */
  const mineJ=AJ.map(a=>{const each=Math.max(1,Math.min(a.hours,wkCapFor(V,a.lane,a.i,AS))),n=a.people*each;load[a.i]+=a.people;
@@ -7407,7 +7409,7 @@ function wkPlan1(opt,V,ans,act,eff,H,rem,add){
   let i=Math.max(h,p.from);
   for(;i<9;i++){if(i===WK_FREE&&!p.free)continue;const why=p.allowed?p.allowed(i):'';if(why){if(!h2)h2={i,why};continue}break}
   if(h2||h1)p.held=h2||h1;
-  if(i<9){const need=needOf(p,i);p.parts.push({i,n:p.n,drivers:need,byHand:true});if(i!==e)load[i]+=need;p.left=0}else p.left=p.n;
+  if(i<9){const x=wkEHand(X,p,i);p.parts.push(x);wkEHold(X,x,i===e?X.pre[p.id]:null);p.left=0}else p.left=p.n;
   if(i!==h)p.handMoved={from:h,to:i};
   p.opts=optsOf(p);list.push(p);byId[p.id]=p;return p}
  /* Place a package: from its first possible shift, skip shifts it may not use, move on when a shift is full, split only when
@@ -7420,8 +7422,8 @@ function wkPlan1(opt,V,ans,act,eff,H,rem,add){
    if(i===WK_FREE&&!p.free){i++;continue}
    const why=p.allowed?p.allowed(i):'';if(why){if(!p.held)p.held={i,why};i++;continue}
    const per=wkHours(i)-(p.trucks&&WK_NIGHTS.includes(i)&&p.clearZone?p.clearZone:0)-(p.trucks?myLoss(p.lane,i):0),need=Math.ceil(hrs(left,p.per)/per-1e-9),free=(p.asked?Infinity:V.take-load[i]);
-   if(need<=free){p.parts.push({i,n:left,drivers:need});load[i]+=need;left=0;break}
-   if(Math.ceil(hrs(left,p.per)/(8-(p.trucks&&p.clearZone?p.clearZone:0))-1e-9)>V.take&&free>0&&!p.asked){const n=Math.floor(free*per*60/p.per+1e-9);if(n>0){p.parts.push({i,n,drivers:free});load[i]+=free;left-=n}}
+   const f=wkEFit(X,p,i,left,free);if(f){p.parts.push(f);wkEHold(X,f);left=0;break}
+   if(Math.ceil(hrs(left,p.per)/(8-(p.trucks&&p.clearZone?p.clearZone:0))-1e-9)>V.take&&free>0&&!p.asked){const x=wkESplit(X,p,i,free);if(x){p.parts.push(x);wkEHold(X,x);left-=x.n}}
    else p.moved.push(i);
    i++}
   p.left=left;if(WK_MOVABLE.includes(p.id))p.opts=optsOf(p);list.push(p);byId[p.id]=p;return p}
@@ -7507,6 +7509,74 @@ function wkPlan1(opt,V,ans,act,eff,H,rem,add){
   rem:[...rm],w1:byId.w1||null,w2:byId.w2||null,add:add||[],my:{jobs:mineJ,scans:AS},fresh,rsc,
   w1age:(w=>!w||w.look||!w.parts.length?null:WK_SH[w.parts[0].i]-fresh(WK_SH[w.parts[0].i]).seen)(byId.w1)};
 }
+/* ---- Step 32, the plan keeps its hours: this builder's part starts here ---- */
+/* Step 32 (17 December): the scheduler and the hour grid count the same hours.
+   - wkHSpan() gives a job's hours on a shift: from its earliest start, its hours of work for each driver and the closed stretches
+     of its lane, the start, the end, the stops, what moved the start (by) and the open hours, the hours from the start to the
+     handover that nothing closes. wkTimes() draws with it and the scheduler places with it.
+   - Her robot scan closes its lane for every job in it, in the scheduler too (wkECut). The plan's own night scans stay as the
+     scheduler had them: a job with trucks on a scan night loses the hour forward pick is kept clear, and nothing else (wkELoss).
+   - A plan's job goes on a shift only if it ends by its handover (wkEFit): the fewest drivers, then one more and one more, up to
+     what the plan may still take there; else the shift is full for it, and what happened before for a full shift happens. A
+     split keeps on a shift what ends by its handover (wkESplit). A block she placed by hand keeps its shift with the drivers it
+     needs to end by the handover, over the limit if need be, never more than the shift's crew (wkEHand).
+   - Each part keeps its hours (at, end) and the drivers its work alone needs (alone). The block says when it took more, and the
+     bar says what her change did to the plan's own jobs (wkESay). */
+function wkHSpan(i,s,L,C){const E=WK_EPS,H=WK_SH[i]+8;let by=null;
+ for(let again=true;again;){again=false;for(const c of C)if(c.from<=s+E&&c.to>s+E){s=c.to;by=c.key;again=true}}
+ let e=s,left=L,open=Math.max(0,H-s),m=s;const stops=[];
+ for(const c of C){if(c.to<=e+E)continue;if(c.from>=e+left-E)break;const at=Math.max(c.from,e);left-=at-e;stops.push({from:at,to:c.to,by:c.key});e=c.to}
+ for(const c of C){const f=Math.max(c.from,m),t=Math.min(c.to,H);if(t>f+E){open-=t-f;m=t}}
+ return {from:s,to:e+left,stops,by,open:Math.max(0,open)}}
+/* What the scheduler keeps for this step while it places: the values, her scans and her jobs, the drivers held, the jobs placed */
+const wkECtx=(V,AS,AJ,load,byId)=>({V,AS,AJ,load,byId,pre:{}});
+const wkECrew=(V,i)=>i<3?WK_GIVEN.weekday:V.crew;
+/* The stretches the scheduler counts closed in a lane on shift i: her robot scans in it */
+const wkECut=(X,lane,i)=>X.AS.filter(c=>c.lane===lane&&c.i===i).map(c=>({from:c.from,to:c.end,key:'ms:'+c.id})).sort((a,b)=>a.from-b.from);
+/* What a job with trucks loses on a scan night, as the scheduler always had it: the hour forward pick is kept clear */
+const wkELoss=(p,i)=>p.trucks&&WK_NIGHTS.includes(i)&&p.clearZone?p.clearZone:0;
+/* The earliest start of a part on shift i: the shift's start (now, on the shift that is running), after the part it waits for, as
+   wkHWaits() reads it: a wave waits for the forward checks or for its look, a look for the forward checks */
+function wkEFrom(X,p,i){let s=wkHStart(i);const after=q=>{const x=q&&q.parts&&q.parts[q.parts.length-1];if(x&&x.end>s)s=x.end};
+ if(p.wave&&p.look)after(p.lookPkg);else if(p.wave)after(X.byId.fwd);if(p.forWave)after(X.byId.fwd);return s}
+/* n of a job's work with d drivers on shift i from s: its hours, and whether it ends by the handover */
+function wkETry(X,p,i,n,d,s){const h=wkHSpan(i,s,n*p.per/60/d,wkECut(X,p.lane,i));h.ok=h.to+wkELoss(p,i)<=WK_SH[i]+8+WK_EPS;return h}
+/* The drivers the work of n alone needs on shift i, with no scan of hers and nothing to wait for */
+const wkEAlone=(p,i,n)=>Math.max(1,Math.ceil(n*p.per/60/(wkHours(i)-wkELoss(p,i))-1e-9));
+const wkEPart=(p,i,n,d,h)=>({i,n,drivers:d,at:h.from,end:h.to,alone:wkEAlone(p,i,n)});
+/* A3: the fewest drivers that end n of the job by the handover, up to what the plan may still take (free) and the crew. None:
+   the shift is full for this job. */
+function wkEFit(X,p,i,n,free){const s=wkEFrom(X,p,i),top=Math.min(free,wkECrew(X.V,i));
+ for(let d=Math.max(1,Math.ceil(n*p.per/60/(WK_SH[i]+8-s)-1e-9));d<=top;d++){const h=wkETry(X,p,i,n,d,s);if(h.ok)return wkEPart(p,i,n,d,h)}return null}
+/* A split keeps on shift i what free drivers end by its handover: the open hours from its earliest start */
+function wkESplit(X,p,i,free){const s=wkEFrom(X,p,i),n=Math.floor(free*(wkHSpan(i,s,0,wkECut(X,p.lane,i)).open-wkELoss(p,i))*60/p.per+1e-9);
+ return n>0?wkEPart(p,i,n,free,wkETry(X,p,i,n,free,s)):null}
+/* A4: a block she placed by hand keeps its shift with the drivers it needs to end by the handover, over the limit if need be,
+   never more than the crew. If even the crew cannot end it by the handover it keeps the drivers its work alone needs and runs
+   past the handover. pre: the same count from the shift's start, before anything it waits for was placed. */
+function wkEHand(X,p,i){const crew=wkECrew(X.V,i),s0=wkHStart(i),s=wkEFrom(X,p,i);
+ const fit=t=>{for(let d=1;d<=crew;d++){const h=wkETry(X,p,i,p.n,d,t);if(h.ok)return [d,h]}const d=Math.min(crew,wkEAlone(p,i,p.n));return [d,wkETry(X,p,i,p.n,d,t)]};
+ const a=fit(s);return {...wkEPart(p,i,p.n,a[0],a[1]),byHand:true,pre:s>s0+WK_EPS?fit(s0)[0]:a[0]}}
+/* Drivers held on a shift count against the plan's limit. old: what was held for a block she placed before it was placed */
+function wkEHold(X,x,old){X.load[x.i]+=x.drivers-(old?x.pre:0)}
+/* The bar, by the hour: what her change did to the plan's own jobs on the shifts it touched (S), the most important only. A job
+   left the shift, or came onto it ("back" where the plan had it before any change of hers); then a job took more drivers, or
+   fewer again; then a job starts later. W0 and W1: the weekend before and after her change. */
+const WK_EIDS=['fwd','look1','look2','w1','w2','back','setup','lend','put'];
+function wkESay(W0,W1,S){if(!wk||!wk.hours||wk.sent)return '';const P0=wkRun(W0,WK_NOW).P,P1=wkRun(W1,WK_NOW).P;let best=null,P2=null;
+ const base=()=>P2||(P2=wkRun({...W1,mine:null,opt:wkBaseOf(W1)},WK_NOW).P);
+ for(const id of WK_EIDS){const a=P0.byId[id],b=P1.byId[id];if(!a||!b)continue;const n=wkShort(b),s=/s$/.test(n),N=wkCap(n);
+  for(const i of S){const x=a.parts.find(z=>z.i===i),y=b.parts.find(z=>z.i===i);let r=null;
+   if(x&&!y){const t=b.parts.find(z=>z.i>i);r=[0,N+(s?' go on ':' goes on ')+(t?wkAt(WK_SH[t.i]):'after Monday 06:00')+'.']}
+   else if(!x&&y){const o=base().byId[id],home=o&&o.parts.some(z=>z.i===i);r=[0,N+(home?(s?' are back on ':' is back on '):(s?' go on ':' goes on '))+wkAt(WK_SH[i])+'.']}
+   else if(x&&y&&y.drivers!==x.drivers)r=[1,N+(s?' take ':' takes ')+wkPl(y.drivers,'driver','drivers')+(y.drivers<x.drivers?' again':'')+'.'];
+   else if(x&&y&&y.at>x.at+WK_EPS)r=[2,N+(s?' start at ':' starts at ')+wkClock(y.at)+'.'];
+   if(r&&(!best||r[0]<best[0]))best=r}}
+ return best?' '+best[1]:''}
+/* The weekend as a snapshot of her plans left it, and as it is with one item of hers changed (it) or taken out (null) */
+const wkEW=s=>({...wk,opt:s.opt,mine:s.mine,mines:s.mines,mineSeq:s.mineSeq});
+const wkEWith=(id,it)=>({...wk,mines:wk.mines.map(m=>m.id!==wk.mine?m:{...m,add:(m.add||[]).flatMap(x=>x.id!==id?[x]:it?[it]:[])})});
+/* ---- Step 32's part ends here ---- */
 /* ===== Step 7: the weekend runs, and Saturday 22:00 (12 December) =====
    Once the plan is sent, the clock can move. What happens on the floor is scripted (the six facts below); what people answer
    and what the driver presses are events at the clock's time. The state at any moment is worked out again from the plan as
@@ -8201,11 +8271,9 @@ function wkTimes(R){const P=R.P,V=P.V,G=WK_GIVEN,E=WK_EPS,items=[],byKey={},conf
   if(j.kind==='own'&&j.p&&j.p.own&&Number.isFinite(j.p.own.at)){const o=put({...base,from:j.p.own.at,to:j.p.own.at+L,basis:'scheduled',fixed:true,closes:false,rate:true});
    for(const c of shut(j.lane))if(c.from<o.to-E&&c.to>o.from+E){const x={kind:'closed',key:o.key,with:c.key,from:Math.max(o.from,c.from),to:Math.min(o.to,c.to),hours:Math.min(o.to,c.to)-Math.max(o.from,c.from)};o.conflicts.push(x);conflicts.push(x)}continue}
   for(const w of waits)if(w.at>s+E){s=w.at;moved={kind:'wait',by:w.key,from:a}}
-  const C=shut(j.lane);
-  for(let again=true;again;){again=false;for(const c of C)if(c.from<=s+E&&c.to>s+E){s=c.to;moved={kind:'scan',by:c.key,from:a};again=true}}
-  let e=s,left=L;const stops=[];
-  for(const c of C){if(c.to<=e+E)continue;if(c.from>=e+left-E)break;const at=Math.max(c.from,e);left-=at-e;stops.push({from:at,to:c.to,by:c.key});e=c.to}
-  put({...base,from:s,to:e+left,basis:'estimated',fixed:false,closes:false,rate:j.work!==null,waits,moved,stops})}
+  /* Step 32: the hours come from wkHSpan(), as the scheduler's do; more: the drivers of a part that took more than its work alone needs */
+  const x=j.p&&j.p.kind!=='own'?j.p.parts[+j.key.split(':')[1]]:null,h=wkHSpan(i,s,L,shut(j.lane));if(h.by)moved={kind:'scan',by:h.by,from:a};
+  put({...base,from:h.from,to:h.to,basis:'estimated',fixed:false,closes:false,rate:j.work!==null,waits,moved,stops:h.stops,...(x&&x.drivers>x.alone?{more:x.drivers}:{})})}
  for(const it of items){const end=WK_SH[it.shift]+8;if(it.to>end+E){const c={kind:'overrun',key:it.key,with:'handover:'+(it.shift+1),from:end,to:it.to,hours:it.to-end};it.conflicts.push(c);conflicts.push(c)}}
  return {t:R.t,sent:!!R.sent,items,byKey,conflicts,shifts:WK_SH.map((s,i)=>({i,from:wkHStart(i),to:s+8,items:items.filter(x=>x.shift===i).sort((x,y)=>x.from-y.from||x.to-y.to)}))}}
 /* The switch: a small button beside the range picker, at Site only, kept on the plan's state (Restart puts it off) */
@@ -8464,7 +8532,7 @@ function wkHandsMove(d,e){if(!d.live){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y
 /* Let go: it is kept, and the bar says where it went, with Undo. Let go where it was: nothing changed. */
 function wkHandsDrop(d){wkHDrag=null;wkHSwallow=performance.now()+400;root.classList.remove('sp-wkhgrab');
  if(Math.abs(d.s-d.from0)<1e-9)wkHandsPut(d,d.orig);
- else wkAnnounceUndo('Moved to '+wkClock(d.s)+'.',d.snap,(d.kind==='scan'?'Your robot scan':'Your job')+' is back at '+wkClock(d.from0)+'.',null);
+ else wkAnnounceUndo('Moved to '+wkClock(d.s)+'.'+wkESay(wkEW(d.snap),wk,[d.i]),d.snap,(d.kind==='scan'?'Your robot scan':'Your job')+' is back at '+wkClock(d.from0)+'.',null);
  wkHandsFlip(()=>wkUpdate(),d,'drop');if(d.kind==='job')wkHandsEl(d)?.focus({preventScroll:true})}
 /* Escape, or the pointer taken away: it goes back to where it was */
 function wkHandsCancel(d){wkHDrag=null;wkHSwallow=performance.now()+400;root.classList.remove('sp-wkhgrab');try{root.releasePointerCapture(d.pid)}catch(x){}
@@ -8474,7 +8542,7 @@ function wkHandsStep(h,dir){const d=wkHandsOf(h),it=wkHandsItem(d);if(!it)return
  if(d.kind==='scan'){const f=wkScanFroms(it.lane,it.i,it.id);s=dir>0?f.find(x=>x>from+1e-9):[...f].reverse().find(x=>x<from-1e-9)}
  else{s=from+dir*WK_Q;if(s<wkHandsMin(i)-1e-9||s>WK_SH[i]+8-WK_Q+1e-9)s=undefined}
  const who=d.kind==='scan'?'Your robot scan':'Your job';if(s===undefined){wkSay(who+' cannot start '+(dir>0?'later':'earlier')+' on this shift.');return}
- const snap=wkSnap();wkHandsPut(d,s);wkAnnounceUndo('Moved to '+wkClock(s)+'.',snap,who+' is back at '+wkClock(from)+'.',null);wkHandsFlip(()=>wkUpdate(),d,'step')}
+ const snap=wkSnap();wkHandsPut(d,s);wkAnnounceUndo('Moved to '+wkClock(s)+'.'+wkESay(wkEW(snap),wk,[i]),snap,who+' is back at '+wkClock(from)+'.',null);wkHandsFlip(()=>wkUpdate(),d,'step')}
 on('pointermove',e=>{const d=wkHDrag;if(d&&e.pointerId===d.pid){wkHandsMove(d,e);return}if(e.pointerType==='touch')return;wkGhostShow(wkHandsSpot(e))});
 on('pointerout',e=>{if(wkHGhostEl&&!(e.relatedTarget&&wkHGhostEl.parentNode&&wkHGhostEl.parentNode.contains(e.relatedTarget)))wkGhostShow(null)});
 on('pointerdown',e=>{wkHPress=null;if(!wk||!wk.hours||wk.sent||e.pointerType==='mouse'&&e.button!==0)return;
@@ -8523,7 +8591,7 @@ const wkHData=it=>' data-from="'+wkHR(it.from)+'" data-to="'+wkHR(it.to)+'" data
 /* A block is its card, the same button with the same key: its hours under the title, then what moved it or what it runs over */
 function wkHBlock(html,it,a){const end=WK_SH[it.shift]+8,o=it.conflicts.find(c=>c.kind==='overrun');
  const lines='<span class="sp-wkhhrs">'+wkClock(it.from)+' to '+wkClock(it.to)+'</span>'
-  +(it.moved?'<span class="sp-wkhwhy">Starts '+wkClock(it.from)+', '+(it.moved.kind==='scan'?'after the scan':'after what it waits for')+'.</span>':'')
+  +(it.moved?'<span class="sp-wkhwhy">Starts '+wkClock(it.from)+', '+(it.moved.kind==='scan'?'after the scan':it.moved.kind==='free'?'when drivers are free':'after what it waits for')+'.</span>':'')+(it.more?'<span class="sp-wkhwhy">'+wkPl(it.more,'driver','drivers')+', to end by the handover.</span>':'')
   +it.stops.map(s=>'<span class="sp-wkhwhy">Stands still '+wkClock(s.from)+' to '+wkClock(s.to)+', for the scan.</span>').join('')
   +(o?'<span class="sp-wkhover">Runs '+wkHOver(o.hours)+' past the handover.</span>':'')+wkAliveWords(it);
  const stops=it.stops.map(s=>'<span class="sp-wkhstop" aria-hidden="true" style="--s:'+wkHR(s.from-it.from)+';--e:'+wkHR(s.to-s.from)+'"></span>').join('');
@@ -10111,7 +10179,7 @@ function wkNewPreview(R,it){const R1=wkNewIn(it),P0=R.P,P1=R1.P,G=WK_GIVEN,V=P0.
  cmp('Locations unchecked at the audit',P0.unchecked,P1.unchecked,-1,0);cmp('Questions for you',qn(R),qn(R1),-1,0);
  cmp('Off the WMS queue, '+wkAt(WK_SH[it.i]),P0.load[it.i],P1.load[it.i],-1,0);
  /* A scan: what its hour takes from a job with trucks in its lane on its shift */
- if(it.kind==='scan')for(const p of P1.list)if(p.trucks&&p.lane===it.lane)p.parts.forEach(x=>{if(x.i!==it.i)return;const q=P0.byId[p.id],y=q&&q.parts.find(z=>z.i===it.i),n=wkShort(p);
+ if(it.kind==='scan')for(const p of P1.list)if((p.trucks||wk.hours&&p.kind!=='own')&&p.lane===it.lane)p.parts.forEach(x=>{if(x.i!==it.i)return;const q=P0.byId[p.id],y=q&&q.parts.find(z=>z.i===it.i),n=wkShort(p);
   notes.push(wkCap(n)+(/s$/.test(n)?' are':' is')+' in '+wkLaneW(it.lane)+' then. '+(/s$/.test(n)?'They lose':'It loses')+' the hour and '+(y&&x.drivers>y.drivers?'need'+(/s$/.test(n)?'':'s')+' '+wkPl(x.drivers,'driver','drivers')+' now':'still need'+(/s$/.test(n)?'':'s')+' '+wkPl(x.drivers,'driver','drivers'))+'.')});
  if(!moved)notes.push('Nothing else moves.');
  if(wk.hours&&it.kind==='scan')L.unshift(...wkHMoves(R,R1,line));
@@ -10152,7 +10220,7 @@ function wkFieldSet(id,f,v,btnEl){
  const snap=wkSnap(),job=it.kind==='job',who=job?'Your job':'Your robot scan',mv=it.lane!==was.lane||it.i!==was.i;
  const say=f==='name'?'Your job is now called '+it.name+'.':f==='lane'?who+' moved to '+wkLaneW(it.lane)+'.':f==='shift'?who+' moved to '+wkAt(WK_SH[it.i])+(job?'':', from '+wkClock(it.from))+'.'
   :f==='people'?'Your job takes '+wkPl(it.people,'driver','drivers')+'.':f==='hours'?'Your job takes '+wkH(it.hours)+' each.':f==='at'?'Your job starts at '+wkClock(it.at)+'.':'Your robot scan starts at '+wkClock(it.from)+'.';
- wkAnnounceUndo(say,snap,who+' is back as it was.',null);
+ wkAnnounceUndo(say+wkESay(wkEW(snap),wkEWith(id,it),[was.i,it.i]),snap,who+' is back as it was.',null);
  /* A new name keeps the field as she left it; anything else draws the form again */
  if(f==='name'){m.add[k]=it;wkNoPopFill=true;try{wkUpdate()}finally{wkNoPopFill=false}return}
  wkPopHold++;wkMove(()=>{m.add[k]=it;if(mv)wkGrow(it.i);wkUpdate();focus()},()=>{wkPopShow();focus()})}
@@ -10161,14 +10229,14 @@ function wkNewAdd(){if(!wkNew||wk.sent)return;const it=wkFix({...wkNew});if(it.k
  const snap=wkSnap(),o=wkOwnPlan(),m=o.m;m.add=m.add||[];const id=wkNextId(it.kind);wk.addSeq={...(wk.addSeq||{}),[id[0]]:((wk.addSeq||{})[id[0]]||0)+1};
  const item=it.kind==='job'?{id,kind:'job',name:it.name.trim(),lane:it.lane,i:it.i,people:it.people,hours:it.hours,...(wk.hours?{at:Number.isFinite(it.at)?it.at:wkHandsMin(it.i)}:{})}:{id,kind:'scan',lane:it.lane,i:it.i,from:it.from};
  m.add.push(item);wkOrderAdd(m,id);
- wkAnnounceUndo((it.kind==='job'?'Job added.':'Robot scan added.')+(o.made?' This is your own plan now.':''),snap,it.kind==='job'?'The job is out of the plan again.':'The robot scan is out of the plan again.',o.made?m.id:null);
+ wkAnnounceUndo((it.kind==='job'?'Job added.':'Robot scan added.')+(o.made?' This is your own plan now.':'')+wkESay(wkEW(snap),wk,[it.i]),snap,it.kind==='job'?'The job is out of the plan again.':'The robot scan is out of the plan again.',o.made?m.id:null);
  wkNew=null;wk.open=null;wk.from=null;wkPopMark();const d=$('wkdetail');if(d&&d.open)d.close();
  wkMove(()=>{wkUpdate()},()=>$('wkundo')?.focus({preventScroll:true}))}
 /* Delete, from her job's or her scan's popover: it is gone, not left undone. With nothing of hers left she is back on the plan
    her own was made from. */
 function wkMyDelete(id){const m=wkMineOf(wk,wk.mine);if(!m||wk.sent)return;const it=(m.add||[]).find(x=>x.id===id);if(!it)return;const snap=wkSnap(),job=it.kind==='job';
  const fold=wkFoldable(m,{add:m.add.filter(x=>x.id!==id)});
- wkAnnounceUndo((job?'Job deleted.':'Robot scan deleted.')+(fold?wkFoldSay(m):''),snap,job?'Your job is back in the plan.':'Your robot scan is back in the plan.',null);
+ wkAnnounceUndo((job?'Job deleted.':'Robot scan deleted.')+(fold?wkFoldSay(m):'')+wkESay(wkEW(snap),wkEWith(id,null),[it.i]),snap,job?'Your job is back in the plan.':'Your robot scan is back in the plan.',null);
  wkCloseDetail(false,true);wkMove(()=>{m.add=m.add.filter(x=>x.id!==id);m.order=m.order.filter(x=>x!==id);if(fold)wkFold(m);wkUpdate()},()=>$('wkundo')?.focus({preventScroll:true}))}
 /* The fields: a list or a number is a change when it changes; the name, as she types, shows on the dashed card */
 on('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-wkf]')||!wk||wk.sent)return;const f=t.dataset.wkf,id=t.dataset.id;let v=t.value;
