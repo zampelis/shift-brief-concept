@@ -1450,3 +1450,61 @@ html.sp-leveling.sp-wklvmove::view-transition-old(wk-lv-st),html.sp-leveling.sp-
 .sp .sp-wkrchip{display:inline-flex}
 .sp .sp-wkrsent{max-width:980px;margin:0;color:var(--navy)}
 .sp .sp-wkrule>.sp-bar:first-child{margin-top:.5rem}
+/* ===== Step 27: the running shift by the hour (17 December) =====
+   The switch beside the range picker, and the running shift's row drawn by the hour: what has no hours stays in its cells,
+   then the hour grid. An hour is as tall as lets the whole grid end above the bar on Fri 06:00 at 1440 by 900 (about 32 px
+   there), and up to 56 px on a taller window. */
+.sp .sp-wkctls>.sp-wkhours{min-height:2.25rem;white-space:nowrap;font-family:inherit}
+.sp .sp-wkhours[aria-pressed="true"]{background:var(--selection-surface);border-color:var(--selection-outline);color:var(--selection-text)}
+.sp .sp-wkhrow{grid-template-rows:auto auto auto 1fr}
+.sp .sp-wkhrow>.pl-col{grid-row:2/-1}
+.sp .sp-wkhrow>.sp-wkhnote,.sp .sp-wkhrow.sp-wkopen>.sp-wkhnote{padding:8px 0}
+.sp .sp-wkhrow.sp-wkopen>.sp-wkhnote{padding-top:14px}
+.sp .sp-wkhgrid{--wkhh:clamp(44px,calc((100vh - 330px) / 8),60px);grid-column:1/-1;grid-row:3;position:relative;display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));grid-template-rows:calc(var(--wkhs,8) * var(--wkhh));border-top:1px solid var(--line)}
+.sp .sp-wkhgrid::before{content:"";grid-column:2/-1;grid-row:1;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--wkhh) - 1px),rgba(11,26,72,.075) calc(var(--wkhh) - 1px) var(--wkhh))}
+.sp .sp-wkhtimes{grid-column:1;grid-row:1;position:relative}
+.sp .sp-wkhl{position:absolute;right:12px;top:calc(var(--k) * var(--wkhh));transform:translateY(-50%);font-size:.75rem;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp .sp-wkhl.sp-wkhoff{visibility:hidden}
+.sp .sp-wkhgone{grid-column:2/-1;grid-row:1;align-self:start;height:calc(var(--wkn) * var(--wkhh));pointer-events:none;background:repeating-linear-gradient(135deg,rgba(11,26,72,.06) 0 1px,transparent 1px 7px)}
+.sp .sp-wkhend{grid-column:2/-1;grid-row:1;align-self:start;margin-top:calc(8 * var(--wkhh) - 1px);border-top:2px dashed var(--amber);z-index:3;pointer-events:none}
+.sp .sp-wkhlane{grid-row:1;position:relative;min-width:0}
+.sp .sp-wkhlane>.sp-wkhb{position:absolute;z-index:2;top:calc(var(--a) * var(--wkhh) + 2px);left:calc(var(--c) * 100% / var(--n) + 4px);width:calc(100% / var(--n) - 8px);height:calc(var(--d) * var(--wkhh) - 4px);min-height:min-content;margin:0;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;padding:6px 10px 6px;text-align:left;font-family:inherit;color:var(--navy);cursor:pointer;border:1px solid transparent;background:var(--paper);box-shadow:0 1px 2px rgba(11,26,72,.08),0 4px 12px -4px rgba(11,26,72,.16)}
+.sp .sp-wkhlane>.sp-wkhb:hover{border-color:var(--navy)}
+.sp .sp-wkhlane>.sp-wkhb.sp-wkchosen{border-color:var(--selection-outline);box-shadow:0 0 0 1px var(--selection-outline),0 4px 12px -4px rgba(11,26,72,.16)}
+.sp .sp-wkhlane>.sp-wkhb.sp-wknewcard{border:1.5px dashed var(--selection-outline);background:var(--selection-surface);box-shadow:none;cursor:default}
+.sp .sp-wkhb>b{white-space:normal;align-items:flex-start;min-width:0}
+.sp .sp-wkhb>b .kind{margin-top:.2em}
+.sp .sp-wkhrest{display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;min-height:0;overflow:hidden}
+.sp .sp-wkhrest>*{flex:none;width:100%;margin-top:3px}
+.sp .sp-wkhrest>.mark{display:flex;align-items:flex-start;white-space:normal;margin-top:6px}
+.sp .sp-wkhrest>.mark i{margin-top:.2em}
+.sp .sp-wkhhrs{font-size:.75rem;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
+.sp .sp-wkhwhy,.sp .sp-wkhover{font-size:.75rem;line-height:1.3;font-weight:600;color:var(--amber)}
+.sp .sp-wkhstop{position:absolute;left:0;right:0;top:calc(var(--s) * var(--wkhh) - 2px);height:calc(var(--e) * var(--wkhh));pointer-events:none;background:repeating-linear-gradient(135deg,rgba(11,26,72,.12) 0 1.5px,transparent 1.5px 6px)}
+.sp .sp-wkhlane>.sp-wkhscan{position:absolute;z-index:1;left:4px;right:4px;top:calc(var(--a) * var(--wkhh) + 1px);height:calc(var(--d) * var(--wkhh) - 2px);box-sizing:border-box;display:flex;align-items:center;padding:0 8px;border-radius:6px;overflow:hidden;pointer-events:none;
+ background:repeating-linear-gradient(135deg,rgba(11,26,72,.14) 0 1.5px,transparent 1.5px 6px),#EEF0F5;color:var(--navy);font-size:.75rem;line-height:1.25}
+.sp .sp-wkhlane>.sp-wkhscan>span{padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.88)}
+.sp .sp-wkhlane>.sp-wkhscan.sp-wkhnew{border:1.5px dashed var(--selection-outline);background:repeating-linear-gradient(135deg,rgba(91,61,245,.16) 0 1.5px,transparent 1.5px 6px),var(--selection-surface);color:var(--selection-text)}
+.sp .sp-wkhppl>.sp-wkhp{--w:min(calc(100% / var(--n)),150px);position:absolute;z-index:2;top:calc(var(--a) * var(--wkhh) + 2px);left:calc(var(--c) * var(--w) + 4px);width:calc(var(--w) - 8px);height:calc(var(--d) * var(--wkhh) - 4px);min-height:22px;box-sizing:border-box;padding:3px 8px;border-left:3px solid var(--time-running);border-radius:4px;background:#E6F0FD;color:var(--navy);font-size:.75rem;font-weight:600;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sp .sp-wkhppl>.sp-wkhp.sp-wkhnew{border-left-color:var(--selection-outline);background:var(--selection-surface);color:var(--selection-text)}
+.sp .sp-wkhnow{grid-column:2/-1;grid-row:1;position:relative;z-index:3;pointer-events:none}
+.sp .sp-wkhnow>.pl-now{position:absolute;left:0;right:0;top:calc(var(--wkn) * var(--wkhh) - 1px);margin:0;border-top-color:var(--time-running)}
+.sp .sp-wkhnow>.pl-now span{background:var(--time-running);white-space:nowrap}
+.sp .sp-wkpop .sp-wkhpop{margin-top:.35rem;font-variant-numeric:tabular-nums}
+html.sp-wkmove.sp-wkhmove::view-transition-group(*.wkrow){overflow:hidden}
+/* Step 28: while the remote's slider is dragged, the hour line and the hatch ease to the hand */
+.sp.sp-wkhdrag .sp-wkhnow>.pl-now{transition:top .12s linear}
+.sp.sp-wkhdrag .sp-wkhgone{transition:height .12s linear}
+@media (prefers-reduced-motion:reduce){.sp.sp-wkhdrag .sp-wkhnow>.pl-now,.sp.sp-wkhdrag .sp-wkhgone{transition:none}}
+/* ---- Step 29, the shift comes alive: that builder's styles go between this line and the next ---- */
+/* ---- Step 29's styles end here ---- */
+/* These three lines stay as they are.
+   They keep the builders' styles
+   from sitting on neighbouring lines. */
+/* ---- Step 30, hands on the hours: that builder's styles go between this line and the next ---- */
+/* ---- Step 30's styles end here ---- */
+/* These three lines stay as they are.
+   They keep the builders' styles
+   from sitting on neighbouring lines. */
+/* ---- Step 31, the New job slot: that builder's styles go between this line and the next ---- */
+/* ---- Step 31's styles end here ---- */

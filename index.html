@@ -3013,6 +3013,64 @@ html.sp-leveling.sp-wklvmove::view-transition-old(wk-lv-st),html.sp-leveling.sp-
 .sp .sp-wkrchip{display:inline-flex}
 .sp .sp-wkrsent{max-width:980px;margin:0;color:var(--navy)}
 .sp .sp-wkrule>.sp-bar:first-child{margin-top:.5rem}
+/* ===== Step 27: the running shift by the hour (17 December) =====
+   The switch beside the range picker, and the running shift's row drawn by the hour: what has no hours stays in its cells,
+   then the hour grid. An hour is as tall as lets the whole grid end above the bar on Fri 06:00 at 1440 by 900 (about 32 px
+   there), and up to 56 px on a taller window. */
+.sp .sp-wkctls>.sp-wkhours{min-height:2.25rem;white-space:nowrap;font-family:inherit}
+.sp .sp-wkhours[aria-pressed="true"]{background:var(--selection-surface);border-color:var(--selection-outline);color:var(--selection-text)}
+.sp .sp-wkhrow{grid-template-rows:auto auto auto 1fr}
+.sp .sp-wkhrow>.pl-col{grid-row:2/-1}
+.sp .sp-wkhrow>.sp-wkhnote,.sp .sp-wkhrow.sp-wkopen>.sp-wkhnote{padding:8px 0}
+.sp .sp-wkhrow.sp-wkopen>.sp-wkhnote{padding-top:14px}
+.sp .sp-wkhgrid{--wkhh:clamp(44px,calc((100vh - 330px) / 8),60px);grid-column:1/-1;grid-row:3;position:relative;display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));grid-template-rows:calc(var(--wkhs,8) * var(--wkhh));border-top:1px solid var(--line)}
+.sp .sp-wkhgrid::before{content:"";grid-column:2/-1;grid-row:1;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--wkhh) - 1px),rgba(11,26,72,.075) calc(var(--wkhh) - 1px) var(--wkhh))}
+.sp .sp-wkhtimes{grid-column:1;grid-row:1;position:relative}
+.sp .sp-wkhl{position:absolute;right:12px;top:calc(var(--k) * var(--wkhh));transform:translateY(-50%);font-size:.75rem;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp .sp-wkhl.sp-wkhoff{visibility:hidden}
+.sp .sp-wkhgone{grid-column:2/-1;grid-row:1;align-self:start;height:calc(var(--wkn) * var(--wkhh));pointer-events:none;background:repeating-linear-gradient(135deg,rgba(11,26,72,.06) 0 1px,transparent 1px 7px)}
+.sp .sp-wkhend{grid-column:2/-1;grid-row:1;align-self:start;margin-top:calc(8 * var(--wkhh) - 1px);border-top:2px dashed var(--amber);z-index:3;pointer-events:none}
+.sp .sp-wkhlane{grid-row:1;position:relative;min-width:0}
+.sp .sp-wkhlane>.sp-wkhb{position:absolute;z-index:2;top:calc(var(--a) * var(--wkhh) + 2px);left:calc(var(--c) * 100% / var(--n) + 4px);width:calc(100% / var(--n) - 8px);height:calc(var(--d) * var(--wkhh) - 4px);min-height:min-content;margin:0;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;padding:6px 10px 6px;text-align:left;font-family:inherit;color:var(--navy);cursor:pointer;border:1px solid transparent;background:var(--paper);box-shadow:0 1px 2px rgba(11,26,72,.08),0 4px 12px -4px rgba(11,26,72,.16)}
+.sp .sp-wkhlane>.sp-wkhb:hover{border-color:var(--navy)}
+.sp .sp-wkhlane>.sp-wkhb.sp-wkchosen{border-color:var(--selection-outline);box-shadow:0 0 0 1px var(--selection-outline),0 4px 12px -4px rgba(11,26,72,.16)}
+.sp .sp-wkhlane>.sp-wkhb.sp-wknewcard{border:1.5px dashed var(--selection-outline);background:var(--selection-surface);box-shadow:none;cursor:default}
+.sp .sp-wkhb>b{white-space:normal;align-items:flex-start;min-width:0}
+.sp .sp-wkhb>b .kind{margin-top:.2em}
+.sp .sp-wkhrest{display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;min-height:0;overflow:hidden}
+.sp .sp-wkhrest>*{flex:none;width:100%;margin-top:3px}
+.sp .sp-wkhrest>.mark{display:flex;align-items:flex-start;white-space:normal;margin-top:6px}
+.sp .sp-wkhrest>.mark i{margin-top:.2em}
+.sp .sp-wkhhrs{font-size:.75rem;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
+.sp .sp-wkhwhy,.sp .sp-wkhover{font-size:.75rem;line-height:1.3;font-weight:600;color:var(--amber)}
+.sp .sp-wkhstop{position:absolute;left:0;right:0;top:calc(var(--s) * var(--wkhh) - 2px);height:calc(var(--e) * var(--wkhh));pointer-events:none;background:repeating-linear-gradient(135deg,rgba(11,26,72,.12) 0 1.5px,transparent 1.5px 6px)}
+.sp .sp-wkhlane>.sp-wkhscan{position:absolute;z-index:1;left:4px;right:4px;top:calc(var(--a) * var(--wkhh) + 1px);height:calc(var(--d) * var(--wkhh) - 2px);box-sizing:border-box;display:flex;align-items:center;padding:0 8px;border-radius:6px;overflow:hidden;pointer-events:none;
+ background:repeating-linear-gradient(135deg,rgba(11,26,72,.14) 0 1.5px,transparent 1.5px 6px),#EEF0F5;color:var(--navy);font-size:.75rem;line-height:1.25}
+.sp .sp-wkhlane>.sp-wkhscan>span{padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.88)}
+.sp .sp-wkhlane>.sp-wkhscan.sp-wkhnew{border:1.5px dashed var(--selection-outline);background:repeating-linear-gradient(135deg,rgba(91,61,245,.16) 0 1.5px,transparent 1.5px 6px),var(--selection-surface);color:var(--selection-text)}
+.sp .sp-wkhppl>.sp-wkhp{--w:min(calc(100% / var(--n)),150px);position:absolute;z-index:2;top:calc(var(--a) * var(--wkhh) + 2px);left:calc(var(--c) * var(--w) + 4px);width:calc(var(--w) - 8px);height:calc(var(--d) * var(--wkhh) - 4px);min-height:22px;box-sizing:border-box;padding:3px 8px;border-left:3px solid var(--time-running);border-radius:4px;background:#E6F0FD;color:var(--navy);font-size:.75rem;font-weight:600;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sp .sp-wkhppl>.sp-wkhp.sp-wkhnew{border-left-color:var(--selection-outline);background:var(--selection-surface);color:var(--selection-text)}
+.sp .sp-wkhnow{grid-column:2/-1;grid-row:1;position:relative;z-index:3;pointer-events:none}
+.sp .sp-wkhnow>.pl-now{position:absolute;left:0;right:0;top:calc(var(--wkn) * var(--wkhh) - 1px);margin:0;border-top-color:var(--time-running)}
+.sp .sp-wkhnow>.pl-now span{background:var(--time-running);white-space:nowrap}
+.sp .sp-wkpop .sp-wkhpop{margin-top:.35rem;font-variant-numeric:tabular-nums}
+html.sp-wkmove.sp-wkhmove::view-transition-group(*.wkrow){overflow:hidden}
+/* Step 28: while the remote's slider is dragged, the hour line and the hatch ease to the hand */
+.sp.sp-wkhdrag .sp-wkhnow>.pl-now{transition:top .12s linear}
+.sp.sp-wkhdrag .sp-wkhgone{transition:height .12s linear}
+@media (prefers-reduced-motion:reduce){.sp.sp-wkhdrag .sp-wkhnow>.pl-now,.sp.sp-wkhdrag .sp-wkhgone{transition:none}}
+/* ---- Step 29, the shift comes alive: that builder's styles go between this line and the next ---- */
+/* ---- Step 29's styles end here ---- */
+/* These three lines stay as they are.
+   They keep the builders' styles
+   from sitting on neighbouring lines. */
+/* ---- Step 30, hands on the hours: that builder's styles go between this line and the next ---- */
+/* ---- Step 30's styles end here ---- */
+/* These three lines stay as they are.
+   They keep the builders' styles
+   from sitting on neighbouring lines. */
+/* ---- Step 31, the New job slot: that builder's styles go between this line and the next ---- */
+/* ---- Step 31's styles end here ---- */
 
 </style>
 </head>
@@ -8021,7 +8079,172 @@ function wkBand(R,i,o){const t=i<9?WK_SH[i]:WK_END,tm=wkAt(t),parts=o.fut?null:o
  const ctl=o.fut?'':'<button type="button" class="sp-wkhoctl'+(o.live?' btn sm':' sp-wklink')+'" data-act="wkho" data-row="'+i+'" aria-expanded="'+open+'"'+(open?' aria-controls="sp-wkho-'+i+'"':'')+' aria-label="'+(open?'Close the handover at ':'More details on the handover at ')+tm+'">'+(open?'Close':'More details')+chev+'</button>';
  return '<div class="sp-wkband" data-wkvt style="--vt:wk-ho-'+i+'"><div class="sp-wkbline"><h3 class="pl-time">'+tm+'</h3><p class="sp-wkho"><span class="sp-sr">Handover at '+tm+'. </span><span class="sp-wkhow" aria-hidden="true">Handover</span> <span class="sp-wkhotxt">'+wkNW(txt)+'</span></p>'+ctl+'</div>'
   +(open?wkHoOpen(R,i,parts,o.live,o.bare):'')+'</div>'}
-function wkRow(R,i,free,off){const t=i<9?WK_SH[i]:WK_END,cr=wkClockRow(R.t),live=i===cr,done=!live&&R.sent&&t<R.t-WK_EPS,fut=!live&&!done,mh=free?0:wkRowH(R,i),h=mh?';min-height:'+mh+'px':'';
+/* ===== Step 27: the running shift by the hour (17 December) =====
+   A timing layer between the engine and the drawing. wkTimes(R) gives every job and every robot scan a window, a start and an
+   end in hours from Friday 00:00, as data, with no drawing in it. The engine under it still plans by the shift and is not
+   changed: the layer reads its parts, its scans and the run. Its rules, and no others:
+   - A flexible job starts at the start of its shift; in the shift the plan is sent in, at the time of sending, Fri 09:00. Its
+     length is its work divided by its drivers (a part's work is its count times its minutes); a job the engine gives no rate
+     for takes its whole shift.
+   - A scan keeps its own hours.
+   - Jobs may share hours in a lane. Nothing starts later for its place in a list, and adding a job pushes no other job. A job
+     starts later only for a reason the layer can name: something it waits for, or a scan that keeps the trucks out of its
+     zone. A scan over its start moves the start to the scan's end; a scan inside its window moves its end out by as much, and
+     the item says when it stands still (stops).
+   - A scan keeps the trucks out when its strip says so: every scan of hers, and the plan's scans the plan asks something of.
+     The plan's own rounds keep their window and close nothing.
+   - A window past the end of its shift is not moved or cut: it gets a conflict that says by how much. Nothing is solved.
+   An item: {key (the card's data-wk, or the scan's own key), kind ('job' the plan's, 'own' hers, 'scan' the plan's robot scan,
+   'myscan' hers), shift, lane, zone, from, to, basis ('estimated' from count, minutes and drivers, or the whole shift where there
+   is no rate; 'scheduled' for a set time), fixed, closes, takes {drivers, equipment}, waits [{kind 'job' or 'event', key, at}],
+   moved {kind, by, from} or null, stops [{from, to, by}], conflicts [{kind, key, with, from, to, hours}]}.
+   Room for later, with no change to this shape: a set start for her job is a 'scheduled', fixed item; a job put at any hour is
+   an item with its own from; people and equipment are checked hour by hour from takes, from and to, and what they find goes in
+   the same conflicts list with its own kind ('people', 'equipment', 'room'). */
+const wkHStart=i=>Math.max(WK_SH[i],WK_NOW);
+const wkHN=(i,t)=>Math.max(0,Math.min(8,t-WK_SH[i]));
+const wkHR=x=>String(Math.round(x*1000)/1000);
+/* What a job waits for, where the engine knows it: the job before it, and the scan whose results it rests on */
+function wkHWaits(R,j,byKey){const P=R.P,p=j.p,out=[];if(!p)return out;
+ const job=q=>{if(!q||!q.parts.length)return;const key=q.id+':'+(q.parts.length-1),x=byKey[key];if(x)out.push({kind:'job',key,at:x.to})};
+ const scan=(s,z)=>{if(s)out.push({kind:'event',key:s.mine?'ms:'+s.mine:'scan:'+s.d+':'+z,at:s.results})};
+ if(p.wave&&p.look)job(p.lookPkg);
+ else if(p.wave){job(P.fwd);if(P.fresh)scan(P.fresh(WK_SH[j.shift]),'fwd')}
+ if(p.forWave)job(P.fwd);
+ if(p.waitFor==='rescan'&&P.rsc)scan(P.rsc,'back');
+ return out}
+function wkTimes(R){const P=R.P,V=P.V,G=WK_GIVEN,E=WK_EPS,items=[],byKey={},conflicts=[];
+ const put=it=>{it.waits=it.waits||[];it.stops=it.stops||[];it.moved=it.moved||null;it.conflicts=[];items.push(it);byKey[it.key]=it;return it};
+ const robots={drivers:0,equipment:[{kind:'robot',n:G.robots}]};
+ /* The scans: the plan's three nights as the replay has them once sent (Saturday's moved by the six trailers), and hers */
+ for(let d=0;d<3;d++){const n=P.nights[d],N=R.sent&&R.night?R.night(d):null;
+  for(const z of ['fwd','back']){const w=N?(z==='fwd'?N.fw:N.bw):wkWin(P,d,z);
+   put({key:'scan:'+d+':'+z,kind:'scan',shift:WK_NIGHTS[d],lane:z,zone:z,from:w[0],to:w[1],basis:'scheduled',fixed:true,closes:(z==='fwd'?n.fwdWhy:n.backWhy).length>0,takes:robots,
+    moved:N&&N.moved?{kind:'plan',by:'trailers',from:N.was[z==='fwd'?0:1][0]}:null})}}
+ for(const c of P.my.scans)put({key:'ms:'+c.id,kind:'myscan',shift:c.i,lane:c.lane,zone:c.lane,from:c.from,to:c.end,basis:'scheduled',fixed:true,closes:true,takes:robots});
+ const shut=z=>items.filter(s=>s.closes&&s.zone===z).sort((a,b)=>a.from-b.from);
+ /* The jobs: every part of the plan's jobs and hers, and what the run adds once sent */
+ const J=[];
+ for(const p of P.list)p.parts.forEach((x,k)=>J.push({key:p.id+':'+k,kind:p.kind==='own'?'own':'job',shift:x.i,lane:p.lane,work:x.n*p.per/60,drivers:x.drivers,p,card:p.id!=='lend',trucks:!!p.trucks}));
+ if(R.sent&&R.s5)J.push({key:'last5',kind:'job',shift:5,lane:'fwd',work:5*V.move/60,drivers:1,card:true,trucks:true});
+ if(R.sent&&R.passed)J.push({key:'pass',kind:'job',shift:R.passed.shift,lane:'fwd',work:5*V.move/60,drivers:1,card:true,trucks:true});
+ J.push({key:'recv',kind:'job',shift:5,lane:'dock',work:null,drivers:0,card:true});
+ J.push({key:'kept',kind:'job',shift:WK_FREE,lane:'back',set:true,drivers:0,card:true});
+ J.sort((a,b)=>a.shift-b.shift);
+ for(const j of J){const i=j.shift,a=wkHStart(i),end=WK_SH[i]+8,base={key:j.key,kind:j.kind,shift:i,lane:j.lane,zone:j.lane,card:j.card,takes:{drivers:j.drivers||0,equipment:j.trucks?[{kind:'truck'}]:[]}};
+  if(j.set){put({...base,from:a,to:end,basis:'scheduled',fixed:true,closes:false});continue}
+  const L=j.work!==null&&j.drivers>0?j.work/j.drivers:end-a,waits=wkHWaits(R,j,byKey);let s=a,moved=null;
+  for(const w of waits)if(w.at>s+E){s=w.at;moved={kind:'wait',by:w.key,from:a}}
+  const C=shut(j.lane);
+  for(let again=true;again;){again=false;for(const c of C)if(c.from<=s+E&&c.to>s+E){s=c.to;moved={kind:'scan',by:c.key,from:a};again=true}}
+  let e=s,left=L;const stops=[];
+  for(const c of C){if(c.to<=e+E)continue;if(c.from>=e+left-E)break;const at=Math.max(c.from,e);left-=at-e;stops.push({from:at,to:c.to,by:c.key});e=c.to}
+  put({...base,from:s,to:e+left,basis:'estimated',fixed:false,closes:false,rate:j.work!==null,waits,moved,stops})}
+ for(const it of items){const end=WK_SH[it.shift]+8;if(it.to>end+E){const c={kind:'overrun',key:it.key,with:'handover:'+(it.shift+1),from:end,to:it.to,hours:it.to-end};it.conflicts.push(c);conflicts.push(c)}}
+ return {t:R.t,sent:!!R.sent,items,byKey,conflicts,shifts:WK_SH.map((s,i)=>({i,from:wkHStart(i),to:s+8,items:items.filter(x=>x.shift===i).sort((x,y)=>x.from-y.from||x.to-y.to)}))}}
+/* The switch: a small button beside the range picker, at Site only, kept on the plan's state (Restart puts it off) */
+const wkHoursCtl=()=>wk?'<button type="button" class="btn sm sp-wkhours" id="sp-wkhours" aria-pressed="'+!!wk.hours+'">By the hour</button>':'';
+on('click',e=>{const b=e.target.closest('#sp-wkhours');if(!b||!wk||!root.contains(b))return;const v=!wk.hours,h=document.documentElement;
+ /* The row clips what it holds while it grows or shrinks, so the grid unfolds with it and nothing shows outside it */
+ h.classList.add('sp-wkhmove');wkMove(()=>{wk.hours=v;b.setAttribute('aria-pressed',String(v));wkUpdate()},()=>{h.classList.remove('sp-wkhmove');if(v)wkToRow(wkClockRow(wk.clock))});wkSay(v?'The running shift by the hour.':'The running shift as one row again.')});
+/* Steps 29 and 30 are built at the same time by two builders. Each has its own places in the hour grid, here, and adds its own
+   functions inside its own part. Neither touches the other's part, nor the lines of the grid that call these. */
+let wkHRun=null;
+/* ---- Step 29, the shift comes alive: this builder's part starts here ---- */
+/* Extra class names for a job's block or a scan's band, each starting with a space */
+function wkAliveLook(it){return ''}
+/* Extra attributes for a job's block or a scan's band, starting with a space */
+function wkAliveAttrs(it){return ''}
+/* Extra lines inside a job's block, after its hours and what moved it */
+function wkAliveWords(it){return ''}
+/* A layer over the grid, drawn just before the time line */
+function wkAliveMarks(R,i){return ''}
+/* Called every time the line is placed, on every frame while the clock runs: g is the grid, t the time */
+function wkAliveTick(g,t){}
+/* ---- Step 29's part ends here ---- */
+/* These three lines stay as they are.
+   They keep the two builders' parts
+   from sitting on neighbouring lines. */
+/* ---- Step 30, hands on the hours: this builder's part starts here ---- */
+/* Extra attributes for a job's block or a scan's band, starting with a space */
+function wkHandsAttrs(it){return ''}
+/* Extra markup at the end of one lane of the grid: z is fwd, back or dock */
+function wkHandsLane(R,i,z){return ''}
+/* ---- Step 30's part ends here ---- */
+/* The running shift's row is drawn by the hour; every other row, measuring and the levels stay as they were */
+const wkHOn=(R,i,free)=>!!(wk&&wk.hours&&!free&&!wkCtx&&i<9&&i===wkClockRow(R.t));
+function wkHRow(R,i,off){const t=WK_SH[i],mh=wkRowH(R,i),open=wk.ho.has(i),band=wkBand(R,i,{live:true,fut:false,open});
+ const cols=[2,3,4,5].map(c=>'<div class="pl-col" style="grid-column:'+c+'"></div>').join('');
+ return '<div class="pl-grid sp-wkrow sp-wkhrow'+(i&&t%24===6?' sp-wkday':'')+' sp-wklive'+(open?' sp-wkopen':'')+'" data-shift="'+i+'"'+(off?' hidden':'')+' data-wkvt style="--vt:wk-row-'+i+(mh?';min-height:'+mh+'px':'')+'">'+cols+band+wkHCells(R,i)+wkHGrid(R,i)+'</div>'}
+/* What has no hours stays in its cells, as in the row of cards: the scans' strips, the notes, desk work, the people's sentence */
+function wkHCells(R,i){const P=R.P,sh=wk.show,di=WK_NIGHTS.indexOf(i),cell=(c,h)=>'<div class="sp-wkcell sp-wkhnote" style="grid-column:'+c+'">'+h+'</div>';
+ const scans=z=>[...(di>=0&&sh.scans?[[wkScanInfo(R,di,z).w[0],wkScanLine(R,di,z)]]:[]),...(sh.scans?P.my.scans.filter(c=>c.i===i&&c.lane===z).map(c=>[c.from,wkMyScanLine(R,c)]):[]),
+  ...(wkNew&&!R.sent&&wkNew.kind==='scan'&&wkNew.lane===z&&wkNew.i===i&&wkNew.from===null?[[WK_SH[i],wkNewCard()]]:[])].sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join('');
+ let f=scans('fwd'),b=scans('back'),d='';
+ if(R.sent&&R.book&&R.book.on&&i===R.book.shift)f+=wkDesk(R,'book','Book 1 move in the WMS: '+wkLoc(R.book.where),'Desk work, no driver. The scan saw the pallet there',R.book.done);
+ if(R.sent&&R.correct&&i===6){const w=R.correct.where;f+=wkDesk(R,'correct','Correct the WMS for '+(w.length>1?w.length+' locations':wkLoc(w[0])),(w.length>1?wkAnd(w)+'. ':'')+'Desk work, no driver. The driver has looked',R.correct.done)}
+ if(sh.reslot)b+=P.waves.flatMap(w=>w.parts.filter(x=>x.i===i).map(x=>'<span class="mark m-plan" data-wkvt style="--vt:wk-free-'+w.id+'-'+i+'"><i aria-hidden="true"></i>'+(x.n-(R.sent&&R.st[w.id+':'+w.parts.indexOf(x)]?.passed||0))+' locations come free</span>')).join('');
+ if(i===6&&sh.inbound&&!(R.planAns.dock==='lend')&&P.V.wait)d+='<span class="mark m-plan" data-wkvt style="--vt:wk-late"><i aria-hidden="true"></i>The '+P.V.wait+' trailers that waited come in</span>';
+ return cell(2,f)+cell(3,b)+cell(4,d)+cell(5,wkPeople(R,i))}
+/* Blocks that share hours in a lane stand side by side at equal widths, as overlapping appointments do in a calendar. A block is
+   at least an hour tall on the page, so that is what counts as sharing */
+function wkHCols(list){const L=list.slice().sort((x,y)=>x.from-y.from||(y.to-y.from)-(x.to-x.from));let g=[],end=-Infinity;
+ const done=()=>{const n=Math.max(1,...g.map(x=>x.c+1));for(const x of g)x.n=n;g=[]};
+ for(const x of L){const v=Math.max(x.to,x.from+1);if(g.length&&x.from>=end-WK_EPS)done();const used=g.filter(y=>y.v>x.from+WK_EPS).map(y=>y.c);let c=0;while(used.includes(c))c++;x.c=c;x.v=v;g.push(x);end=Math.max(end,v)}
+ if(g.length)done();return L}
+const wkHOver=h=>h<1-WK_EPS?Math.round(h*60)+' min':wkH(h);
+const wkHData=it=>' data-from="'+wkHR(it.from)+'" data-to="'+wkHR(it.to)+'" data-basis="'+it.basis+'" data-fixed="'+it.fixed+'"';
+/* A block is its card, the same button with the same key: its hours under the title, then what moved it or what it runs over */
+function wkHBlock(html,it,a){const end=WK_SH[it.shift]+8,o=it.conflicts.find(c=>c.kind==='overrun');
+ const lines='<span class="sp-wkhhrs">'+wkClock(it.from)+' to '+wkClock(it.to)+'</span>'
+  +(it.moved?'<span class="sp-wkhwhy">Starts '+wkClock(it.from)+', '+(it.moved.kind==='scan'?'after the scan':'after what it waits for')+'.</span>':'')
+  +it.stops.map(s=>'<span class="sp-wkhwhy">Stands still '+wkClock(s.from)+' to '+wkClock(s.to)+', for the scan.</span>').join('')
+  +(o?'<span class="sp-wkhover">Runs '+wkHOver(o.hours)+' past the handover.</span>':'')+wkAliveWords(it);
+ const stops=it.stops.map(s=>'<span class="sp-wkhstop" aria-hidden="true" style="--s:'+wkHR(s.from-it.from)+';--e:'+wkHR(s.to-s.from)+'"></span>').join('');
+ return html.replace(/^<(button|div) ([^>]*?)class="pl-task/,'<$1 $2class="pl-task sp-wkhb').replace(' data-wkvt style="',wkHData(it)+wkAliveAttrs(it)+wkHandsAttrs(it)+' data-wkvt style="--a:'+wkHR(it.from-a)+';--d:'+wkHR(it.to-it.from)+';--c:'+it.c+';--n:'+it.n+';')
+  .replace('</b>','</b><span class="sp-wkhrest">'+lines).replace(/<\/(button|div)>$/,'</span>'+stops+'</$1>').replace(' sp-wkhb',' sp-wkhb'+(o?' sp-wkhrun':'')+wkAliveLook(it))}
+/* The hour grid: eight hours, each the same height, the hours written where the shift's time is; blocks over their hours in their
+   lanes, the scans that keep trucks out as hatched bands, the drivers in the people's lane, the hours gone hatched, the line */
+function wkHGrid(R,i){wkHRun=R;const P=R.P,sh=wk.show,a=WK_SH[i],n=wkHN(i,R.t),add=wkNew&&!R.sent&&wkNew.i===i&&(wkNew.kind==='job'||wkNew.from!==null)?wkTimes(wkNewIn(wkNew)):null;
+ /* While she adds a job or a scan, the jobs stand at the windows they would have with it in, as its form's list says */
+ let S=wkTimes(R).shifts[i];if(add)S={...S,items:S.items.map(x=>{const y=add.byKey[x.key];return y&&y.shift===x.shift?y:x})};
+ const shown=it=>{if(it.key==='kept')return true;if(it.key==='recv')return sh.inbound;if(it.key==='last5'||it.key==='pass')return sh.reslot;const p=P.byId[it.key.split(':')[0]];
+  return !!p&&(p.kind==='own'?sh.mine:p.kind==='check'?sh.disc:p.kind==='move'?sh.reslot:sh.inbound)};
+ const card=it=>{const [id,k]=it.key.split(':');return it.key==='recv'?wkRecv(R):it.key==='kept'?wkKept(R):it.key==='last5'?wkLast5(R):it.key==='pass'?wkPassed(R):wkBlock(R,P.byId[id],+k)};
+ const jobs=S.items.filter(it=>(it.kind==='job'||it.kind==='own')&&it.card&&shown(it)).map(it=>({...it,html:card(it)}));
+ const bands=S.items.filter(it=>it.closes&&sh.scans).map(it=>({...it}));
+ /* What she is adding shows as its block, dashed, at the window it would have */
+ if(add){const N=add.byKey[wkNew.kind==='job'?'new:0':'ms:new'];
+  if(N&&wkNew.kind==='job')jobs.push({...N,html:wkNewCard(),isNew:true});else if(N)bands.push({...N,isNew:true})}
+ const ppl=[...jobs.filter(it=>it.takes.drivers>0),...(P.lend&&sh.inbound?S.items.filter(it=>it.key.startsWith('lend:')&&it.takes.drivers>0):[])].map(it=>({...it}));
+ wkHCols(ppl);
+ const pos=it=>'--a:'+wkHR(it.from-a)+';--d:'+wkHR(it.to-it.from);
+ const band=it=>'<div class="sp-wkhscan'+(it.isNew?' sp-wkhnew':'')+wkAliveLook(it)+'"'+(it.isNew?' data-wk="new"':' data-scan="'+it.key+'"')+wkHData(it)+wkAliveAttrs(it)+wkHandsAttrs(it)+' style="'+pos(it)+'"><span>Robot scan, '+wkClock(it.from)+' to '+wkClock(it.to)+'. Trucks keep out.</span></div>';
+ const lane=(z,c)=>{const J=wkHCols(jobs.filter(it=>it.lane===z));return '<div class="sp-wkhlane" style="grid-column:'+c+'" data-lane="'+z+'">'+bands.filter(it=>it.lane===z).map(band).join('')+J.map(it=>wkHBlock(it.html,it,a)).join('')+wkHandsLane(R,i,z)+'</div>'};
+ const pBlock=it=>'<div class="sp-wkhp'+(it.isNew?' sp-wkhnew':'')+'" data-for="'+(it.isNew?'new':it.key)+'"'+wkHData(it)+' style="'+pos(it)+';--c:'+it.c+';--n:'+it.n+'">'+(it.takes.drivers===1?'1 driver':it.takes.drivers+' drivers')+'</div>';
+ const hrs=Math.max(8,Math.ceil(Math.max(a+8,...S.items.map(x=>x.to))-a-WK_EPS));
+ const labels=Array.from({length:hrs},(x,k)=>'<span class="sp-wkhl'+(Math.abs(k-n)<.48?' sp-wkhoff':'')+'" style="--k:'+k+'">'+wkClock(a+k)+'</span>').join('');
+ return '<div class="sp-wkhgrid" data-shift="'+i+'" style="--wkn:'+wkHR(n)+';--wkhs:'+hrs+'"><div class="sp-wkhtimes" aria-hidden="true">'+labels+'</div><div class="sp-wkhgone" aria-hidden="true"></div>'
+  +(hrs>8?'<div class="sp-wkhend" aria-hidden="true"></div>':'')+lane('fwd',2)+lane('back',3)+lane('dock',4)+'<div class="sp-wkhlane sp-wkhppl" style="grid-column:5" data-lane="people">'+ppl.map(pBlock).join('')+'</div>'
+  +wkAliveMarks(R,i)+'<div class="sp-wkhnow" aria-hidden="true"><div class="pl-now" data-wkvt style="--vt:wk-now"><span>'+wkClock(R.t)+'</span></div></div></div>'}
+/* Places the line and the hatch of the hours gone for time t, without drawing the row again: one style value and the pill's
+   words, cheap enough for every frame. The drawing places them with the same numbers (wkHN). A running clock calls this on
+   every tick; a jump in time redraws the plan, and the line moves to its new hour with the page's movement. */
+function wkHoursTick(t,lab){const g=root&&root.querySelector('#sp-wkdiary .sp-wkhgrid');if(!g)return;const n=wkHN(+g.dataset.shift,t),v=wkHR(n);
+ if(g.style.getPropertyValue('--wkn')!==v)g.style.setProperty('--wkn',v);
+ const s=g.querySelector('.sp-wkhnow .pl-now span'),c=wkClock(lab===undefined?t:lab);if(s&&s.textContent!==c)s.textContent=c;
+ g.querySelectorAll('.sp-wkhl').forEach((l,k)=>l.classList.toggle('sp-wkhoff',Math.abs(k-n)<.48));wkAliveTick(g,t)}
+/* The job's popover gains one line near its top: how its window was reached, and the window */
+function wkHPop(h){if(!wk||!wk.hours||!wk.open||wk.open==='new')return h;const it=wkTimes(wkNow()).byKey[wk.open];if(!it||it.card===false)return h;
+ const k=h.indexOf('<div class="sp-wkptitle">'),e=k<0?-1:h.indexOf('</div>',k);if(e<0)return h;
+ return h.slice(0,e+6)+'<p class="sp-wkpline sp-wkhpop">'+(it.basis==='scheduled'?'Scheduled ':'Estimated ')+wkClock(it.from)+' to '+wkClock(it.to)+'</p>'+h.slice(e+6)}
+/* What a new scan moves, for the first lines of the form's "What it changes": each job whose start, or end, it puts later */
+function wkHMoves(R,R1,line){const A=wkTimes(R),B=wkTimes(R1),out=[];
+ for(const x of A.items){if(x.fixed||!x.card||x.key.indexOf(':')<0)continue;const y=B.byKey[x.key],[id,k]=x.key.split(':'),p=R.P.byId[id];if(!y||y.shift!==x.shift||!p)continue;const nm=wkTitle(R.P,p,+k);
+  if(y.from>x.from+WK_EPS)out.push(line(nm,'starts '+wkClock(y.from)+', '+wkH(y.from-x.from)+' later',false,true));
+  else if(y.to>x.to+WK_EPS)out.push(line(nm,'ends '+wkClock(y.to)+', '+wkH(y.to-x.to)+' later',false,true))}
+ return out}
+function wkRow(R,i,free,off){if(wkHOn(R,i,free))return wkHRow(R,i,off);const t=i<9?WK_SH[i]:WK_END,cr=wkClockRow(R.t),live=i===cr,done=!live&&R.sent&&t<R.t-WK_EPS,fut=!live&&!done,mh=free?0:wkRowH(R,i),h=mh?';min-height:'+mh+'px':'';
  const open=!fut&&!free&&wk.ho.has(i),band=wkBand(R,i,{live,fut,open});
  /* Step 14, part 4: what is finished sits above the time line. It stays above the scans until their results are in, then steps
     below them with a short slide, the jobs of the shift still under it. Its pill shows the hour only; the day is in the bar. */
@@ -8773,7 +8996,7 @@ function wkLvDraw(inMove){const sh=root&&root.querySelector('#sp-wkdiary .sp-wks
 const WK_GHOST={aisle:'Aisle view',area:'Area view',network:'Network view'};
 const wkSegs=off=>{const g=wk&&!off?wk.ghost:null,lv=g||'site';
  return '<div class="seg" role="group" aria-label="How much of the warehouse you see">'+[['aisle','Aisle'],['area','Area'],['site','Site'],['network','Network']].map(([k,l])=>'<button type="button" data-act="wklevel" data-level="'+k+'" aria-pressed="'+(lv===k)+'"'+(off&&k!=='site'?' disabled':'')+'>'+l+'</button>').join('')+'</div>'
- +'<div class="sp-wkctls">'+(wk&&!(g==='network'&&wkLv())?wkPlanCtl(1):'')+wkRangeCtl()+'</div>'};
+ +'<div class="sp-wkctls">'+(wk&&!(g==='network'&&wkLv())?wkPlanCtl(1):'')+wkRangeCtl()+(g?'':wkHoursCtl())+'</div>'};
 /* Step 22, part 6: where a level is not drawn its card stays in its place, on the plain canvas with nothing behind it */
 function wkGhostHTML(g){return '<section class="panel pad sp-wkghostcard" aria-labelledby="sp-wkghosth"><h2 id="sp-wkghosth">'+WK_GHOST[g]+'</h2><p>Drawn for the draft of the shift that is running. The rest of the plan is at Site level.</p>'+btn('wkghostback','Back to Site','btn sm')+'</section>'}
 /* A level choice cross-fades in about 250 ms, and the card fades in after it; under reduced motion it is immediate */
@@ -9251,7 +9474,7 @@ function wkPlayStart(mode){mode=mode||'play';if(!wkPlCan())return;if(wkClk.on&&w
  if(!was||!wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=requestAnimationFrame(wkPlayFrame)}}
 /* Stopped: by Pause or P, by a decision, at the end, because something else moved the time, or because the plan left the view.
    Paused between moments, the bar says what a jump to that minute says, as it does at a moment. */
-function wkPlayHalt(why,n){const was=wkClk.on;wkClk.on=false;if(wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=0}if(!was)return;
+function wkPlayHalt(why,n){const was=wkClk.on;wkClk.on=false;if(wkClk.raf){cancelAnimationFrame(wkClk.raf);wkClk.raf=0}if(!was)return;if(wk&&wk.hours)wkHoursTick(wkClk.cur/60);
  /* The minute it stands on: the clock's own, since a landing's page move may not have set wk.clock yet */
  const t=wkClk.cur/60;if(why==='pause'||why==='decision'||why==='end'||why==='start'){const mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS),s=wkGoSay(t,mo?mo.w:'');if(msg!==s)wkAnnounce(s)}
  n=n||1;wkPlSay(why==='decision'?(n===1?'Paused. A decision is waiting.':'Paused. '+wkCap(wkWord(n))+' decisions are waiting.'):why==='end'?'Paused. The plan ends at '+wkAt(WK_END)+'.':why==='start'?'Paused. '+wkAt(WK_NOW)+', when the plan was sent.':why==='view'?'Paused. The plan is out of view.':'Paused at '+wkAt(t)+'.');
@@ -9269,6 +9492,8 @@ function wkPlayFrame(now){wkClk.raf=0;if(!wkClk.on)return;
  const md=wkClk.mode,rate=(md==='play'?1:4)*wkClk.speed;
  if(md==='fb'){wkClk.acc-=dt/1000*rate;const target=Math.max(wkMin(WK_NOW),Math.ceil(wkClk.acc-1e-9));if(target<wkClk.cur){wkFastStep(target);if(target<=wkMin(WK_NOW))wkPlayHalt('start')}}
  else{wkClk.acc+=dt/1000*rate;const target=Math.min(wkMin(WK_END),Math.floor(wkClk.acc+1e-9));if(target>wkClk.cur)(md==='ff'?wkFastTo:wkPlayTo)(target)}
+ /* Step 28: with the running shift by the hour, the line travels on every frame; its words keep the clock's whole minute */
+ if(wkClk.on&&wk.hours&&!wkMoving)wkHoursTick(wkClk.acc/60,wkClk.cur/60);
  if(wkClk.on)wkClk.raf=requestAnimationFrame(wkPlayFrame)}
 /* On by whole minutes to target: each minute is asked whether a question gets a new holder and whether it is a named moment */
 function wkPlayTo(target){const M=wkMomsNow(),key=wkRunKey(wk);let m=wkClk.cur,prev=wkClk.hold&&wkClk.hold.m===m&&wkClk.hold.key===key?wkClk.hold.h:wkHolders(wkRun(wk,m/60));
@@ -9318,11 +9543,11 @@ function wkReviewJob(q){const key=wkQKey(q);if(key&&root.querySelector('#sp-wkdi
 /* The slider: dragged, the readouts follow at once and the page at most four times a second, without its long movement; let
    go, the page is as after a jump to that minute, and the running shift is in view as after Next */
 function wkSlideInput(m){wkPlayMoved();const t=m/60;wkClk.dragT=t;const R=wkRun(wk,t),c=document.getElementById('demo-clock'),n=c&&c.querySelector('.dr-now');
- if(n&&wkDemoParts){const h=wkDemoNow(t,wkMomsNow());if(wkDemoParts.now!==h){wkDemoParts.now=h;n.innerHTML=h}}wkReadouts(R);
+ if(n&&wkDemoParts){const h=wkDemoNow(t,wkMomsNow());if(wkDemoParts.now!==h){wkDemoParts.now=h;n.innerHTML=h}}wkReadouts(R);if(wk.hours){root.classList.add('sp-wkhdrag');wkHoursTick(t)}
  const now=performance.now();if(now-wkClk.dragLast>=250)wkSlideApply();else if(!wkClk.dragTimer)wkClk.dragTimer=setTimeout(wkSlideApply,250-(now-wkClk.dragLast))}
 function wkSlideApply(){clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragLast=performance.now();const t=wkClk.dragT;if(t===null||!wkPlCan()||Math.abs(t-wk.clock)<WK_EPS)return;
  const mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS);wkGo(t,mo?mo.w:'',null,null,{plain:true,quiet:true,noview:true})}
-function wkSlideDone(m){clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragT=null;wkClk.drag=false;if(!wkPlCan())return;const t=m/60,mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS);
+function wkSlideDone(m){clearTimeout(wkClk.dragTimer);wkClk.dragTimer=0;wkClk.dragT=null;wkClk.drag=false;if(root)root.classList.remove('sp-wkhdrag');if(!wkPlCan())return;const t=m/60,mo=wkMomsNow().find(x=>Math.abs(x.t-t)<WK_EPS);
  wkGo(t,mo?mo.w:'',null,null,{plain:true})}
 function wkBarHTML(R){return '<p class="sp-wkmsg" id="sp-wkmsg" role="status">'+wkMsgHTML()+'</p><div class="sp-wkcommitr">'+wkBarRight(R)+'</div>'}
 /* The questions button in the bar: the count and who holds them, in a few words. The list it opens says it in full. */
@@ -9563,6 +9788,7 @@ function wkNewPreview(R,it){const R1=wkNewIn(it),P0=R.P,P1=R1.P,G=WK_GIVEN,V=P0.
  if(it.kind==='scan')for(const p of P1.list)if(p.trucks&&p.lane===it.lane)p.parts.forEach(x=>{if(x.i!==it.i)return;const q=P0.byId[p.id],y=q&&q.parts.find(z=>z.i===it.i),n=wkShort(p);
   notes.push(wkCap(n)+(/s$/.test(n)?' are':' is')+' in '+wkLaneW(it.lane)+' then. '+(/s$/.test(n)?'They lose':'It loses')+' the hour and '+(y&&x.drivers>y.drivers?'need'+(/s$/.test(n)?'':'s')+' '+wkPl(x.drivers,'driver','drivers')+' now':'still need'+(/s$/.test(n)?'':'s')+' '+wkPl(x.drivers,'driver','drivers'))+'.')});
  if(!moved)notes.push('Nothing else moves.');
+ if(wk.hours&&it.kind==='scan')L.unshift(...wkHMoves(R,R1,line));
  const more=L.length-4;
  return '<h3 class="sp-wkfh">What it changes</h3>'+(L.length?'<ul class="sp-wkulines">'+L.slice(0,wkNewMore?L.length:4).join('')+'</ul>':'')
   +(more>0?'<button type="button" class="sp-wkplsub sp-wkpldiff sp-wkumore" data-act="wknmore" aria-expanded="'+wkNewMore+'">'+(wkNewMore?'Show fewer':'Show '+more+' more')+wkIco('M4 6l4 4 4-4')+'</button>':'')
@@ -9849,7 +10075,7 @@ const wkReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wkPopTarget=()=>wk&&wk.open?root.querySelector('#sp-wkdiary [data-wk="'+wk.open+'"]'+(wk.at?'[data-wkat="'+wk.at+'"]':'')):null;
 function wkPinned(){const c=$('wkclock'),b=c&&c.querySelector('.sp-wkslimbar'),lr=c&&c.querySelector('.sp-wklanesrow');if(!b||getComputedStyle(b).visibility==='hidden')return 0;
  return Math.max(0,b.getBoundingClientRect().bottom+(c.classList.contains('sp-wklanes')&&lr?lr.offsetHeight:0))}
-function wkPopFill(d,h){const inn=d.querySelector('.sp-wkpopin'),st=inn?inn.scrollTop:0;d.innerHTML='<span class="sp-wkarrow" aria-hidden="true"></span><div class="sp-wkpopin">'+wkNW(h)+'</div>';d.querySelector('.sp-wkpopin').scrollTop=st}
+function wkPopFill(d,h){const inn=d.querySelector('.sp-wkpopin'),st=inn?inn.scrollTop:0;d.innerHTML='<span class="sp-wkarrow" aria-hidden="true"></span><div class="sp-wkpopin">'+wkNW(wkHPop(h))+'</div>';d.querySelector('.sp-wkpopin').scrollTop=st}
 function wkPopMark(){root.querySelectorAll('#sp-wkdiary .sp-wkchosen').forEach(e=>{e.classList.remove('sp-wkchosen');e.setAttribute('aria-expanded','false')});
  const j=wkPopTarget();if(j){j.classList.add('sp-wkchosen');j.setAttribute('aria-expanded','true')}}
 function wkPlace(){const d=$('wkdetail');if(!d||!d.open||d.classList.contains('sp-wkclosing'))return;const job=wkPopTarget(),dy=$('wkdiary');
@@ -9919,7 +10145,7 @@ let wkHHTimer=0;
 /* Step 14, part 5: the running shift counts as in view only when its handover line and at least 200 px under it are in view,
    or all of it when it is shorter */
 function wkShowLive(z){const row=root.querySelector('.sp-wkrow[data-shift="'+z+'"]'),l=row&&row.querySelector('.sp-wkbline');if(!l)return;const c=$('wkclock'),b=c&&c.querySelector('.sp-wkslimbar'),lr=c&&c.querySelector('.sp-wklanesrow');
- const top=b?b.getBoundingClientRect().bottom+(c.classList.contains('sp-wklanes')&&lr?lr.offsetHeight:0):0,r=l.getBoundingClientRect(),need=r.bottom+200;
+ const top=b?b.getBoundingClientRect().bottom+(c.classList.contains('sp-wklanes')&&lr?lr.offsetHeight:0):0,r=l.getBoundingClientRect(),need=wk.hours?row.getBoundingClientRect().bottom:r.bottom+200;
  if(r.top<top-1||need>wkFloor()+1)wkToRow(z)}
 /* Step 26: o.plain moves without the view transition and plays no scan, o.quiet says nothing, o.noview leaves the scroll as
    it is (the slider while it is dragged). Anything but the clock's own landing stops the playing clock. */
