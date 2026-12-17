@@ -1611,6 +1611,10 @@ function wkTimes(R){const P=R.P,V=P.V,G=WK_GIVEN,E=WK_EPS,items=[],byKey={},conf
  for(const j of J){const i=j.shift,a=wkHStart(i),end=WK_SH[i]+8,base={key:j.key,kind:j.kind,shift:i,lane:j.lane,zone:j.lane,card:j.card,takes:{drivers:j.drivers||0,equipment:j.trucks?[{kind:'truck'}]:[]}};
   if(j.set){put({...base,from:a,to:end,basis:'scheduled',fixed:true,closes:false});continue}
   const L=j.work!==null&&j.drivers>0?j.work/j.drivers:end-a,waits=wkHWaits(R,j,byKey);let s=a,moved=null;
+  /* Step 30: her job with a set start stands there for its hours and nothing moves it; a scan that keeps trucks out of its lane
+     over those hours is a conflict, as running past the handover is (below) */
+  if(j.kind==='own'&&j.p&&j.p.own&&Number.isFinite(j.p.own.at)){const o=put({...base,from:j.p.own.at,to:j.p.own.at+L,basis:'scheduled',fixed:true,closes:false,rate:true});
+   for(const c of shut(j.lane))if(c.from<o.to-E&&c.to>o.from+E){const x={kind:'closed',key:o.key,with:c.key,from:Math.max(o.from,c.from),to:Math.min(o.to,c.to),hours:Math.min(o.to,c.to)-Math.max(o.from,c.from)};o.conflicts.push(x);conflicts.push(x)}continue}
   for(const w of waits)if(w.at>s+E){s=w.at;moved={kind:'wait',by:w.key,from:a}}
   const C=shut(j.lane);
   for(let again=true;again;){again=false;for(const c of C)if(c.from<=s+E&&c.to>s+E){s=c.to;moved={kind:'scan',by:c.key,from:a};again=true}}
@@ -1643,10 +1647,123 @@ function wkAliveTick(g,t){}
    They keep the two builders' parts
    from sitting on neighbouring lines. */
 /* ---- Step 30, hands on the hours: this builder's part starts here ---- */
-/* Extra attributes for a job's block or a scan's band, starting with a space */
-function wkHandsAttrs(it){return ''}
-/* Extra markup at the end of one lane of the grid: z is fwd, back or dock */
-function wkHandsLane(R,i,z){return ''}
+/* Step 30 (17 December), hands on the hours. Only in the draft, in the row drawn by the hour. A dashed ghost "New job" follows the
+   pointer over an empty place of a lane, by quarter hours, and a press there opens the New job form with that start; her job then
+   has a set start (in wkTimes a scheduled, fixed item, its conflicts shown and not solved). Her job's block and her robot scan's
+   band can be dragged up and down their lane, the plan answering at each quarter hour (the grid drawn again, what moves
+   travelling to its new place); Escape puts it back, Alt with an arrow moves it a quarter hour. Each lane ends with a small
+   "New job" button for the keyboard and for screens that cannot hover. With "By the hour" off, and after sending, nothing. */
+const WK_Q=.25;
+/* Hands are on in a grid drawn for the draft, with the switch on, at Site */
+const wkHandsOn=R=>!!(wk&&wk.hours&&!wk.sent&&R&&!R.sent&&!wkLv());
+/* The first start she may give on shift i: the time line on the running shift, as a quarter hour, else the shift's start */
+const wkHandsMin=i=>Math.max(WK_SH[i],Math.ceil((wk&&wk.sent?wk.clock:WK_NOW)/WK_Q-1e-9)*WK_Q);
+/* A start kept inside its shift, on a quarter hour, from the first start to the last quarter of the shift */
+const wkHandsIn=(i,t)=>{const lo=wkHandsMin(i),hi=WK_SH[i]+8-WK_Q,s=Math.round(t/WK_Q)*WK_Q;return s<lo-1e-9||s>hi+1e-9?lo:s};
+/* The start in a list nearest to t */
+const wkHandsNear=(list,t)=>list.length?list.reduce((b,x)=>Math.abs(x-t)<Math.abs(b-t)-1e-9?x:b,list[0]):null;
+/* Her job's From in the form, with the switch on: the quarter hours of its shift, its end beside it as the scan's row has it */
+function wkHandsFrom(it,id){const lo=wkHandsMin(it.i),hi=WK_SH[it.i]+8-WK_Q,at=Number.isFinite(it.at)?it.at:lo,o=[];for(let h=lo;h<=hi+1e-9;h+=WK_Q)o.push(h);
+ return '<label for="sp-wkf-at">From</label><span class="sp-wkfline"><select id="sp-wkf-at" data-wkf="at" data-id="'+id+'" class="sp-wkfshort">'+o.map(h=>'<option value="'+h+'"'+(Math.abs(h-at)<1e-6?' selected':'')+'>'+wkClock(h)+'</option>').join('')
+  +'</select><span class="sp-wkfunit">to '+wkClock(at+it.hours)+', '+wkH(it.hours)+'</span></span>'}
+/* Extra attributes for a job's block or a scan's band, starting with a space. Hers can be taken (data-hgrab). A block that stands
+   alone keeps room beside it, where a new job can be pointed at; blocks that share hours share the lane as before. A conflict
+   with a scan that keeps trucks out is said in the block (data-hwarn, written by the style sheet). */
+function wkHandsAttrs(it){if(!wkHandsOn(wkHRun))return '';const block=it.kind==='job'||it.kind==='own',w=(it.conflicts||[]).filter(c=>c.kind==='closed');
+ return (it.isNew?'':it.kind==='own'?' data-hgrab="job"':it.kind==='myscan'?' data-hgrab="scan"':'')+(block&&it.n===1?' data-hlone':'')
+  +(block&&w.length?' data-hwarn="'+w.map(c=>'Trucks are kept out '+wkClock(c.from)+' to '+wkClock(c.to)+'.').join(' ')+'"':'')}
+/* Extra markup at the end of one lane of the grid: z is fwd, back or dock. A small "New job", shown with the keyboard's focus and
+   on screens that cannot hover */
+function wkHandsLane(R,i,z){if(!wkHandsOn(R))return '';
+ return '<button type="button" class="sp-wkhadd" data-hadd="'+z+'" data-hrow="'+i+'">'+WK_PLUS+'<span>New job</span><span class="sp-sr"> in '+wkLaneW(z)+'</span></button>'}
+/* The first quarter hour after the time line that nothing in the lane holds, with an hour left in the shift */
+function wkHandsFirst(ln,i){const lo=wkHandsMin(i),hi=WK_SH[i]+7,busy=ln?[...ln.querySelectorAll(':scope>.sp-wkhb,:scope>.sp-wkhscan')].map(e=>[+e.dataset.from,+e.dataset.to]):[];
+ for(let s=lo;s<=hi+1e-9;s+=WK_Q)if(!busy.some(([f,t])=>f<s+WK_Q-1e-9&&t>s+1e-9))return s;return lo}
+let wkHGhostEl=null,wkHPress=null,wkHDrag=null,wkHSwallow=0;
+/* Where a press in a lane would put a new job: lane, shift, start and the room beside what shares its hour. Null over a block or
+   a band, before the plan is sent only, and not while a new job is being added or something is dragged */
+function wkHandsSpot(e){if(!wk||!wk.hours||wk.sent||wkNew||wkHDrag||!root||wkLv())return null;const t0=e.target;
+ const ln=t0&&t0.closest&&t0.closest('#sp-wkdiary .sp-wkhgrid>.sp-wkhlane[data-lane]');if(!ln||!WK_LANE[ln.dataset.lane]||t0.closest('.sp-wkhb,.sp-wkhscan,.sp-wkhadd'))return null;
+ const g=ln.parentNode,i=+g.dataset.shift,a=WK_SH[i],lr=ln.getBoundingClientRect(),hh=lr.height/(+g.style.getPropertyValue('--wkhs')||8),t=a+(e.clientY-lr.top)/hh;
+ const over=(x,f,u)=>+x.dataset.from<u-1e-6&&+x.dataset.to>f+1e-6;
+ if([...ln.querySelectorAll(':scope>.sp-wkhscan')].some(x=>over(x,t,t+1e-3)))return null;
+ const s=Math.max(wkHandsMin(i),Math.min(a+7,Math.floor(t/WK_Q+1e-9)*WK_Q));let left=4;
+ for(const b of ln.querySelectorAll(':scope>.sp-wkhb'))if(over(b,s,s+1))left=Math.max(left,Math.round(b.getBoundingClientRect().right-lr.left)+8);
+ return lr.width-4-left<64?null:{ln,z:ln.dataset.lane,i,a,s,left}}
+/* The ghost: made when the pointer first needs it, moved by quarter hours, gone when it leaves */
+function wkGhostShow(sp){if(!sp){if(wkHGhostEl){wkHGhostEl.remove();wkHGhostEl=null}return}
+ if(!wkHGhostEl||wkHGhostEl.parentNode!==sp.ln){if(wkHGhostEl)wkHGhostEl.remove();wkHGhostEl=document.createElement('div');wkHGhostEl.className='sp-wkhghost';wkHGhostEl.setAttribute('aria-hidden','true');
+  wkHGhostEl.innerHTML='<span class="sp-wkhgw">'+WK_PLUS+'<span>New job</span></span><span class="sp-wkhgt"></span>';sp.ln.appendChild(wkHGhostEl)}
+ const v=wkHR(sp.s-sp.a),l=sp.left+'px',c=wkClock(sp.s),tx=wkHGhostEl.lastChild;if(wkHGhostEl.style.getPropertyValue('--a')!==v)wkHGhostEl.style.setProperty('--a',v);if(wkHGhostEl.style.left!==l)wkHGhostEl.style.left=l;if(tx.textContent!==c)tx.textContent=c}
+/* What she drags: her job by its block's key (j1:0), her scan by its band's (ms:s1) */
+const wkHandsOf=h=>{const kind=h.dataset.hgrab,key=kind==='scan'?h.dataset.scan:h.dataset.wk;return {kind,key,id:kind==='scan'?key.slice(3):key.split(':')[0]}};
+const wkHandsItem=d=>{const m=wkMineOf(wk,wk.mine);return m&&(m.add||[]).find(x=>x.id===d.id)||null};
+const wkHandsEl=d=>root.querySelector('#sp-wkdiary .sp-wkhgrid '+(d.kind==='scan'?'.sp-wkhscan[data-scan="'+d.key+'"]':'.sp-wkhb[data-wk="'+d.key+'"]'));
+function wkHandsPut(d,s){const it=wkHandsItem(d);if(!it)return;if(d.kind==='scan')it.from=s;else if(Number.isFinite(s))it.at=s;else delete it.at}
+/* Draws again and lets what changed place travel there: what she holds and its people quickly, the rest as the page's moves do
+   (the level movement's 520 ms and curve). mode: drag (it stays lifted), drop (it settles), back (Escape), step (Alt and an arrow) */
+const WK_HSEL='.sp-wkhb[data-wk],.sp-wkhscan,.sp-wkhp[data-for]';
+const wkHandsKey=e=>e.classList.contains('sp-wkhp')?'p:'+e.dataset.for:e.classList.contains('sp-wkhscan')?'s:'+(e.dataset.scan||'new'):'b:'+e.dataset.wk;
+function wkHandsFlip(update,d,mode){const g0=root.querySelector('#sp-wkdiary .sp-wkhgrid'),e0=g0&&wkHandsEl(d),sh0=e0?getComputedStyle(e0).boxShadow:'none';
+ const old=new Map(g0?[...g0.querySelectorAll(WK_HSEL)].map(e=>[wkHandsKey(e),e.getBoundingClientRect()]):[]);
+ update();const g=root.querySelector('#sp-wkdiary .sp-wkhgrid'),el=g&&wkHandsEl(d);if(el&&mode==='drag')el.classList.add('sp-wkhlift');if(!g||wkReduced())return;
+ const mine=(d.kind==='scan'?'s:':'b:')+d.key,ppl='p:'+d.key;
+ for(const e of g.querySelectorAll(WK_HSEL)){const k=wkHandsKey(e),a=old.get(k);if(!a)continue;const b=e.getBoundingClientRect();
+  if(k===mine){const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,f0={transform:'translate('+dx+'px,'+dy+'px)'},f1={transform:'none'};
+   if(mode==='drop'||mode==='back'){f0.scale='1.02';f1.scale='1';f0.boxShadow=sh0;f1.boxShadow=getComputedStyle(e).boxShadow}
+   e.animate([f0,f1],{duration:mode==='drag'?110:mode==='step'?160:220,easing:'cubic-bezier(.2,.8,.2,1)'});continue}
+  if(Math.abs(a.left-b.left)<.5&&Math.abs(a.top-b.top)<.5&&Math.abs(a.width-b.width)<.5&&Math.abs(a.height-b.height)<.5)continue;
+  const quick=k===ppl&&mode!=='back';
+  e.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',width:a.width+'px',height:a.height+'px'},{transform:'none',width:b.width+'px',height:b.height+'px'}],{duration:quick?110:520,easing:quick?'cubic-bezier(.2,.8,.2,1)':LVL_EASE})}}
+/* Only the grid is drawn again while she drags; the rest of the row follows when she lets go */
+function wkHandsGrid(d){const g=root.querySelector('#sp-wkdiary .sp-wkhgrid');if(!g)return;const box=document.createElement('div');box.innerHTML=wkHGrid(wkNow(),d.i);if(box.firstElementChild)g.replaceWith(box.firstElementChild)}
+/* A drag starts once the pointer has moved more than 4 px with the button down */
+function wkHandsBegin(d){const it=wkHandsItem(d),el=wkHandsEl(d);if(!it||!el||wkNew)return false;const g=el.closest('.sp-wkhgrid'),ln=el.parentNode,lr=ln.getBoundingClientRect(),hh=lr.height/(+g.style.getPropertyValue('--wkhs')||8);
+ d.i=+g.dataset.shift;d.z=ln.dataset.lane;d.from0=+el.dataset.from;d.s=d.from0;d.off=WK_SH[d.i]+(d.y0-lr.top)/hh-d.from0;d.orig=d.kind==='scan'?it.from:it.at;
+ d.froms=d.kind==='scan'?wkScanFroms(it.lane,it.i,it.id):null;d.snap=wkSnap();d.live=true;
+ if(wk.open)wkCloseDetail(false,true);wkGhostShow(null);try{root.setPointerCapture(d.pid)}catch(x){}
+ root.classList.add('sp-wkhgrab');const e2=wkHandsEl(d);if(e2)e2.classList.add('sp-wkhlift');return true}
+/* While she drags: the start under the pointer, by quarter hours or by the starts a scan allows; the plan answers at once */
+function wkHandsMove(d,e){if(!d.live){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<=4)return;if(!wkHandsBegin(d)){wkHDrag=null;return}}
+ e.preventDefault();const g=root.querySelector('#sp-wkdiary .sp-wkhgrid[data-shift="'+d.i+'"]'),ln=g&&g.querySelector(':scope>.sp-wkhlane[data-lane="'+d.z+'"]');if(!ln)return;
+ const lr=ln.getBoundingClientRect(),hh=lr.height/(+g.style.getPropertyValue('--wkhs')||8),t=WK_SH[d.i]+(e.clientY-lr.top)/hh-d.off;
+ const s=d.kind==='scan'?wkHandsNear(d.froms,t):Math.max(wkHandsMin(d.i),Math.min(WK_SH[d.i]+8-WK_Q,Math.round(t/WK_Q)*WK_Q));
+ if(s===null||Math.abs(s-d.s)<1e-9)return;d.s=s;wkHandsPut(d,s);wkHandsFlip(()=>wkHandsGrid(d),d,'drag')}
+/* Let go: it is kept, and the bar says where it went, with Undo. Let go where it was: nothing changed. */
+function wkHandsDrop(d){wkHDrag=null;wkHSwallow=performance.now()+400;root.classList.remove('sp-wkhgrab');
+ if(Math.abs(d.s-d.from0)<1e-9)wkHandsPut(d,d.orig);
+ else wkAnnounceUndo('Moved to '+wkClock(d.s)+'.',d.snap,(d.kind==='scan'?'Your robot scan':'Your job')+' is back at '+wkClock(d.from0)+'.',null);
+ wkHandsFlip(()=>wkUpdate(),d,'drop');if(d.kind==='job')wkHandsEl(d)?.focus({preventScroll:true})}
+/* Escape, or the pointer taken away: it goes back to where it was */
+function wkHandsCancel(d){wkHDrag=null;wkHSwallow=performance.now()+400;root.classList.remove('sp-wkhgrab');try{root.releasePointerCapture(d.pid)}catch(x){}
+ wkHandsPut(d,d.orig);wkHandsFlip(()=>wkUpdate(),d,'back');wkSay((d.kind==='scan'?'Your robot scan':'Your job')+' is back at '+wkClock(d.from0)+'.')}
+/* Alt with the up or down arrow on her focused block: a quarter hour earlier or later, or her scan's next start */
+function wkHandsStep(h,dir){const d=wkHandsOf(h),it=wkHandsItem(d);if(!it)return;const g=h.closest('.sp-wkhgrid'),i=+g.dataset.shift,from=+h.dataset.from;let s;
+ if(d.kind==='scan'){const f=wkScanFroms(it.lane,it.i,it.id);s=dir>0?f.find(x=>x>from+1e-9):[...f].reverse().find(x=>x<from-1e-9)}
+ else{s=from+dir*WK_Q;if(s<wkHandsMin(i)-1e-9||s>WK_SH[i]+8-WK_Q+1e-9)s=undefined}
+ const who=d.kind==='scan'?'Your robot scan':'Your job';if(s===undefined){wkSay(who+' cannot start '+(dir>0?'later':'earlier')+' on this shift.');return}
+ const snap=wkSnap();wkHandsPut(d,s);wkAnnounceUndo('Moved to '+wkClock(s)+'.',snap,who+' is back at '+wkClock(from)+'.',null);wkHandsFlip(()=>wkUpdate(),d,'step')}
+on('pointermove',e=>{const d=wkHDrag;if(d&&e.pointerId===d.pid){wkHandsMove(d,e);return}if(e.pointerType==='touch')return;wkGhostShow(wkHandsSpot(e))});
+on('pointerout',e=>{if(wkHGhostEl&&!(e.relatedTarget&&wkHGhostEl.parentNode&&wkHGhostEl.parentNode.contains(e.relatedTarget)))wkGhostShow(null)});
+on('pointerdown',e=>{wkHPress=null;if(!wk||!wk.hours||wk.sent||e.pointerType==='mouse'&&e.button!==0)return;
+ const h=e.target.closest&&e.target.closest('#sp-wkdiary .sp-wkhgrid [data-hgrab]');
+ if(h){if(!wkNew&&!wkHDrag)wkHDrag={...wkHandsOf(h),pid:e.pointerId,x0:e.clientX,y0:e.clientY,live:false};return}
+ const sp=wkHandsSpot(e);if(sp){wkHPress={z:sp.z,s:sp.s};if(e.pointerType!=='mouse')wkGhostShow(sp)}});
+on('pointerup',e=>{const d=wkHDrag;if(!d||e.pointerId!==d.pid)return;if(d.live)wkHandsDrop(d);else wkHDrag=null});
+on('pointercancel',e=>{const d=wkHDrag;if(!d||e.pointerId!==d.pid)return;if(d.live)wkHandsCancel(d);else wkHDrag=null});
+on('lostpointercapture',e=>{const d=wkHDrag;if(d&&d.live&&e.pointerId===d.pid&&e.target===root)wkHandsCancel(d)});
+/* A press: the lane's button opens the form at the first free quarter hour; her band, without a drag, opens its popover; an empty
+   place where the ghost is, the form with that start */
+on('click',e=>{if(!wk||wk.sent||!wk.hours)return;const t=e.target;if(!t.closest)return;const b=t.closest('#sp-wkdiary .sp-wkhadd');
+ if(b){e.stopPropagation();wkGhostShow(null);const i=+b.dataset.hrow;wkNewStart(b.dataset.hadd,i,b,wkHandsFirst(b.closest('.sp-wkhlane'),i));return}
+ const band=t.closest('#sp-wkdiary .sp-wkhscan[data-hgrab]');if(band){e.stopPropagation();wkOpenDetail(band.dataset.scan,band);return}
+ const p=wkHPress;wkHPress=null;if(!p)return;const sp=wkHandsSpot(e);if(!sp||sp.z!==p.z)return;e.stopPropagation();wkGhostShow(null);wkNewStart(sp.z,sp.i,null,sp.s)});
+/* The click that ends a drag is not a press; Escape during a drag puts it back; Alt with an arrow moves her focused block */
+addEventListener('click',e=>{if(wkHSwallow&&performance.now()<wkHSwallow&&e.detail>0){wkHSwallow=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener('keydown',e=>{if(!root||!root.isConnected||!wk)return;
+ if(e.key==='Escape'&&wkHDrag&&wkHDrag.live){e.preventDefault();e.stopImmediatePropagation();wkHandsCancel(wkHDrag);return}
+ if(!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.key!=='ArrowUp'&&e.key!=='ArrowDown'||wk.sent||!wk.hours||wkHDrag)return;
+ const a=document.activeElement,h=a&&a.closest&&a.closest('#sp-wkdiary .sp-wkhgrid [data-hgrab]');if(!h)return;e.preventDefault();e.stopImmediatePropagation();wkHandsStep(h,e.key==='ArrowDown'?1:-1)},true);
 /* ---- Step 30's part ends here ---- */
 /* The running shift's row is drawn by the hour; every other row, measuring and the levels stay as they were */
 const wkHOn=(R,i,free)=>!!(wk&&wk.hours&&!free&&!wkCtx&&i<9&&i===wkClockRow(R.t));
@@ -3171,7 +3288,7 @@ function wkScanFroms(lane,i,skip){const V=wk.V,dur=wkScanDur(V,lane),a=Math.max(
 /* A job or a scan kept inside what it may be */
 function wkFix(it){const sh=wkAddShifts();if(!sh.includes(it.i))it.i=sh[0];
  if(it.kind==='scan'){if(it.lane!=='fwd'&&it.lane!=='back')it.lane='fwd';const f=wkScanFroms(it.lane,it.i,it.id);if(!f.includes(it.from))it.from=f.length?f[0]:null}
- else{if(!WK_LANE[it.lane])it.lane='fwd';it.people=Math.max(1,Math.min(wkCrewAt(it.i),Math.round(it.people||1)));it.hours=Math.max(1,Math.min(wkJobCap(it.lane,it.i,it.id),Math.round(it.hours||1)))}
+ else{if(!WK_LANE[it.lane])it.lane='fwd';it.people=Math.max(1,Math.min(wkCrewAt(it.i),Math.round(it.people||1)));it.hours=Math.max(1,Math.min(wkJobCap(it.lane,it.i,it.id),Math.round(it.hours||1)));if(Number.isFinite(it.at))it.at=wkHandsIn(it.i,it.at)}
  it.name=String(it.name||'').replace(/\s+/g,' ').slice(0,40);return it}
 /* Her jobs are j1, j2, her scans s1, s2, in the order she adds them, across her plans */
 const wkNextId=kind=>{const k=kind==='job'?'j':'s';return k+(((wk.addSeq||{})[k]||0)+1)};
@@ -3226,7 +3343,7 @@ function wkForm(R,it,mine){const V=wk.V,job=it.kind==='job',id=mine?it.id:'new',
   +'<button type="button" data-act="wkfstep" data-f="'+f+'" data-d="1" data-id="'+id+'" aria-label="'+more+'"'+(v>=max?' disabled':'')+'>'+WK_PLUS+'</button></span><span class="sp-wkfunit" id="sp-wkf-'+f+'u">'+unit+'</span></span>';
  const shifts=sel('shift','On shift',sh.map(i=>[i,wkAt(WK_SH[i])]),it.i);let fields,line;
  if(job){fields='<label for="sp-wkf-name">Name</label><input type="text" id="sp-wkf-name" data-wkf="name" data-id="'+id+'" maxlength="40" value="'+wkEsc(it.name)+'" autocomplete="off" spellcheck="false">'
-   +sel('lane','Where',['fwd','back','dock'].map(l=>[l,WK_LANE[l]]),it.lane)+shifts
+   +sel('lane','Where',['fwd','back','dock'].map(l=>[l,WK_LANE[l]]),it.lane)+shifts+(wk.hours?wkHandsFrom(it,id):'')
    +step('people','People',it.people,wkCrewAt(it.i),'drivers','Fewer drivers','More drivers')+step('hours','For',it.hours,wkJobCap(it.lane,it.i,it.id),'hours each','Fewer hours','More hours');
   line=wkH(it.people*it.hours)+' of driver time, off the WMS queue.'}
  else{const fr=wkScanFroms(it.lane,it.i,it.id),w=it.from!==null?wkScanWords(V,it):null;
@@ -3282,14 +3399,14 @@ function wkMyScanDetail(R,c){const s=wkMyScanInfo(R,c),G=WK_GIVEN,V=R.P.V,dl=(t,
   +(s.st==='in'?dl('What it found',s.done+'. '+s.find[1]+'.'):'')+'</dl>')}
 
 /* Starting a new job: from the bar, on the running shift in forward pick; from a lane cell, there */
-function wkNewStart(lane,i,from){if(!wk||wk.sent)return;const d=$('wkdetail');
+function wkNewStart(lane,i,from,at){if(!wk||wk.sent)return;const d=$('wkdetail');
  if(wk.open==='new'){wk.open=null;wk.from=null;if(d&&d.open)d.close()}else if(wk.open)wkCloseDetail(false,true);
  wkPlansClose(false);wkLClose(false);wkRangeClose(false);
- wkNew=wkFix({kind:'job',name:'',lane:WK_LANE[lane]?lane:'fwd',i,people:1,hours:2,from:null});wkNewMore=false;
+ wkNew=wkFix({kind:'job',name:'',lane:WK_LANE[lane]?lane:'fwd',i,people:1,hours:2,from:null,...(wk.hours?{at:Number.isFinite(at)?at:wkHandsMin(i)}:{})});wkNewMore=false;
  /* The bar is drawn again, so its "New job" is found again to take the focus back */
  const bar=from&&from.dataset&&from.dataset.act==='wknew';wkMove(()=>{wkUpdate()},()=>wkGoJob('new',bar?$('wkcommit')?.querySelector('[data-act=wknew]'):from))}
 /* The switch keeps the shift. Dock has no scans, so a job started in Dock becomes a scan of forward pick. */
-function wkNewKind(k){if(!wkNew||wkNew.kind===k)return;const it={...wkNew,kind:k};if(k==='scan'&&it.lane==='dock')it.lane='fwd';wkNew=wkFix(it);
+function wkNewKind(k){if(!wkNew||wkNew.kind===k)return;const it={...wkNew,kind:k};if(k==='scan'&&it.lane==='dock')it.lane='fwd';if(k==='scan'&&Number.isFinite(it.at))it.from=wkHandsNear(wkScanFroms(it.lane,it.i,it.id),it.at);wkNew=wkFix(it);
  wkPopHold++;wkMove(()=>{wkUpdate();$(k==='scan'?'wkf-lane':'wkf-name')?.focus({preventScroll:true})},wkPopShow)}
 /* A field changed. On the new job the card follows; on hers the change is made at once, the bar says what changed, with Undo. */
 function wkFieldSet(id,f,v,btnEl){
@@ -3302,7 +3419,7 @@ function wkFieldSet(id,f,v,btnEl){
  if(JSON.stringify(it)===JSON.stringify(was)){focus();return}
  const snap=wkSnap(),job=it.kind==='job',who=job?'Your job':'Your robot scan',mv=it.lane!==was.lane||it.i!==was.i;
  const say=f==='name'?'Your job is now called '+it.name+'.':f==='lane'?who+' moved to '+wkLaneW(it.lane)+'.':f==='shift'?who+' moved to '+wkAt(WK_SH[it.i])+(job?'':', from '+wkClock(it.from))+'.'
-  :f==='people'?'Your job takes '+wkPl(it.people,'driver','drivers')+'.':f==='hours'?'Your job takes '+wkH(it.hours)+' each.':'Your robot scan starts at '+wkClock(it.from)+'.';
+  :f==='people'?'Your job takes '+wkPl(it.people,'driver','drivers')+'.':f==='hours'?'Your job takes '+wkH(it.hours)+' each.':f==='at'?'Your job starts at '+wkClock(it.at)+'.':'Your robot scan starts at '+wkClock(it.from)+'.';
  wkAnnounceUndo(say,snap,who+' is back as it was.',null);
  /* A new name keeps the field as she left it; anything else draws the form again */
  if(f==='name'){m.add[k]=it;wkNoPopFill=true;try{wkUpdate()}finally{wkNoPopFill=false}return}
@@ -3310,7 +3427,7 @@ function wkFieldSet(id,f,v,btnEl){
 /* Add to the plan: a change like a removal. On a proposed plan it makes her own plan first. */
 function wkNewAdd(){if(!wkNew||wk.sent)return;const it=wkFix({...wkNew});if(it.kind==='job'&&!it.name.trim())return;if(it.kind==='scan'&&it.from===null)return;
  const snap=wkSnap(),o=wkOwnPlan(),m=o.m;m.add=m.add||[];const id=wkNextId(it.kind);wk.addSeq={...(wk.addSeq||{}),[id[0]]:((wk.addSeq||{})[id[0]]||0)+1};
- const item=it.kind==='job'?{id,kind:'job',name:it.name.trim(),lane:it.lane,i:it.i,people:it.people,hours:it.hours}:{id,kind:'scan',lane:it.lane,i:it.i,from:it.from};
+ const item=it.kind==='job'?{id,kind:'job',name:it.name.trim(),lane:it.lane,i:it.i,people:it.people,hours:it.hours,...(wk.hours?{at:Number.isFinite(it.at)?it.at:wkHandsMin(it.i)}:{})}:{id,kind:'scan',lane:it.lane,i:it.i,from:it.from};
  m.add.push(item);wkOrderAdd(m,id);
  wkAnnounceUndo((it.kind==='job'?'Job added.':'Robot scan added.')+(o.made?' This is your own plan now.':''),snap,it.kind==='job'?'The job is out of the plan again.':'The robot scan is out of the plan again.',o.made?m.id:null);
  wkNew=null;wk.open=null;wk.from=null;wkPopMark();const d=$('wkdetail');if(d&&d.open)d.close();

@@ -1502,6 +1502,28 @@ html.sp-wkmove.sp-wkhmove::view-transition-group(*.wkrow){overflow:hidden}
    They keep the builders' styles
    from sitting on neighbouring lines. */
 /* ---- Step 30, hands on the hours: that builder's styles go between this line and the next ---- */
+/* Step 30 (17 December), in the draft's row by the hour only. A block that stands alone keeps room beside it for a new one (blocks
+   that share hours share the lane as before); the ghost under the pointer, dashed as a new job is; her job and her robot scan
+   taken by hand, lifted while held; the conflict with a scan in amber; each lane's small New job, shown with the keyboard's
+   focus and on screens that cannot hover. */
+.sp .sp-wkhlane>.sp-wkhb[data-hlone]{width:calc(56% - 8px)}
+.sp .sp-wkhlane>.sp-wkhghost{position:absolute;z-index:2;top:calc(var(--a) * var(--wkhh) + 2px);right:4px;height:calc(var(--wkhh) - 4px);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 6px;border:1.5px dashed var(--selection-outline);border-radius:8px;background:var(--selection-surface);color:var(--selection-text);font-size:.8125rem;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;pointer-events:none;animation:sp-wkhgin .12s ease-out both;transition:top .09s cubic-bezier(.2,.8,.2,1),left .14s cubic-bezier(.2,.8,.2,1)}
+.sp .sp-wkhghost .sp-wkhgw{display:inline-flex;align-items:center;gap:.3rem}
+.sp .sp-wkhghost svg,.sp .sp-wkhadd svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sp .sp-wkhghost .sp-wkhgt{font-size:.75rem;font-weight:500;font-variant-numeric:tabular-nums;opacity:.85}
+@keyframes sp-wkhgin{from{opacity:0}to{opacity:1}}
+.sp .sp-wkhlane>.sp-wkhb[data-hgrab]{cursor:grab;touch-action:none;transition:scale .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s cubic-bezier(.2,.8,.2,1)}
+.sp .sp-wkhlane>.sp-wkhscan[data-hgrab]{justify-content:flex-end;pointer-events:auto;cursor:grab;touch-action:none;transition:scale .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s cubic-bezier(.2,.8,.2,1)}
+.sp .sp-wkhlane>.sp-wkhscan[data-hgrab]>span{max-width:calc(44% - 14px);white-space:normal;line-height:1.2}
+.sp .sp-wkhlane>.sp-wkhb.sp-wkhlift{z-index:4;scale:1.02;border-color:var(--navy);box-shadow:0 2px 4px rgba(11,26,72,.1),0 16px 32px -10px rgba(11,26,72,.36)}
+.sp .sp-wkhlane>.sp-wkhscan.sp-wkhlift{scale:1.02;box-shadow:0 10px 24px -10px rgba(11,26,72,.4)}
+.sp.sp-wkhgrab,.sp.sp-wkhgrab *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.sp .sp-wkhlane>.sp-wkhb[data-hwarn]{z-index:3;padding-top:4px;padding-bottom:4px}
+.sp .sp-wkhlane>.sp-wkhb[data-hwarn]::after{content:attr(data-hwarn);display:block;margin-top:2px;font-size:.75rem;line-height:1.25;font-weight:600;color:var(--amber)}
+.sp .sp-wkhlane>.sp-wkhadd{position:absolute;z-index:3;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:.3rem;min-height:28px;padding:0 .65rem;border:1.5px dashed var(--selection-outline);border-radius:999px;background:var(--selection-surface);color:var(--selection-text);font:inherit;font-size:.75rem;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s ease-out}
+.sp .sp-wkhlane>.sp-wkhadd:focus-visible{opacity:1;pointer-events:auto;outline:2px solid var(--focus-ring);outline-offset:2px}
+@media (hover:none){.sp .sp-wkhlane>.sp-wkhadd{opacity:1;pointer-events:auto;min-height:36px}}
+@media (prefers-reduced-motion:reduce){.sp .sp-wkhlane>.sp-wkhghost,.sp .sp-wkhlane>.sp-wkhadd,.sp .sp-wkhlane>[data-hgrab]{animation:none;transition:none}}
 /* ---- Step 30's styles end here ---- */
 /* These three lines stay as they are.
    They keep the builders' styles
