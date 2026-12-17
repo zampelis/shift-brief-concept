@@ -3067,8 +3067,21 @@ function wkRuleSentence(r){const v=t=>'<span class="pl-val">'+t+'</span>';
   :'When a driver reports that a destination is not empty, look for another location the last scan saw empty within '+v(WK_REACH[r.reach])+'. If there is one, send the pallet there and tell the supervisor. If not, ask the shift supervisor, and above '+v(wkH(r.above))+' of Monday\'s saving ask the site manager.'}
 function wkRuleSyntax(r){const first='rule DestinationTaken(reach = '+(r.reach==='ask'?'none':WK_REACH[r.reach])+', ask_above = '+wkH(r.above)+', wait = '+r.wait+' min) on Move';
  return (wk.draft?'<mark>'+first+'</mark>':first)+'\n  when self.destination.found_full\n  if   free = nearest(empty by last scan, within: reach)\n  then send(self.pallet, to: free); tell(shift supervisor)\n  else ask(shift supervisor)\n       ask(site manager) if saving_at_risk &gt; ask_above\n  done wms confirms self and self.pallet observed by robot after the move\n  late wait: return(self.pallet); hold(self)'}
-function wkRuleBar(){const d=!!wk.draft;return '<span class="sp-vstate">'+(d?wkMark('m-plan','Draft'):'')+'</span><span class="sp-grow"></span>'
- +btn('wkrdiscard','Discard','btn',d?'':'disabled')+btn('wkrsave','Save for this plan','btn',d?'':'disabled')+btn('wkplan','Show on plan','btn go','data-row="'+wkShiftOf(WK_PL.report)+'"')}
+/* Step 24: the rule page has the plan's frame. Its bar at the foot of the window holds Discard and Save for this plan, and its
+   one message, which is the page's status; "Back to the plan" in the small line is the one way back. */
+let wkRuleSaid='';
+function wkRuleBar(){const d=!!wk.draft;return btn('wkrdiscard','Discard','btn',d?'':'disabled')+btn('wkrsave','Save for this plan',d?'btn go':'btn',d?'':'disabled')}
+function wkRuleMsg(){const m=wk.draft?'Changed, not saved yet. The plan still follows the saved values.':wkRuleSaid==='saved'?'Saved for this plan. The weekend follows these values.':wkRuleSaid==='discarded'?'The draft is discarded.':'No changes to save.',i=m.indexOf('. ');
+ return i>0?'<strong>'+m.slice(0,i+1)+'</strong> '+m.slice(i+2):'<strong>'+m+'</strong>'}
+const wkRuleChip=()=>wk.draft?'<span class="sp-wkchip sp-wkdraft"><i aria-hidden="true"></i>Draft</span>':'<span class="sp-wkchip sp-wksent"><i aria-hidden="true"></i>Set for this plan</span>';
+const wkRuleHead=()=>'<p class="meta num sp-wksmall" id="sp-wkrst"><button type="button" class="sp-wkrtoplan" data-act="wkplan">'+wkIco('M10 3.5L5.5 8l4.5 4.5')+'<span>Back to the plan</span></button><span class="sp-wkrkind">'+WK_RULEICO+'<span>Rule</span></span><span class="sp-wkrchip" id="sp-wkrchip">'+wkRuleChip()+'</span></p>'
+ +'<h1 class="sp-wktitle">A destination is not empty</h1><p class="sp-sentence sp-wkrsent" id="sp-wkrulesent">'+wkRuleSentence(wkRuleVals())+'</p>';
+const wkRuleCommit=()=>'<div class="sp-wkcommit sp-wkrcommit" id="sp-wkrcommit"><p class="sp-wkmsg" id="sp-wkrmsg" role="status">'+wkRuleMsg()+'</p><div class="sp-wkcommitr" id="sp-wkrulebar">'+wkRuleBar()+'</div></div>';
+/* The bar's place and the room under the page's last line, as the plan's (wkClockFit, wkBarRoom) */
+function wkRuleFit(){const v=root&&root.querySelector('.sp-wkrule'),m=root&&root.closest('main'),b=$('wkrcommit');if(!v||!m)return;const cs=getComputedStyle(m);
+ v.style.setProperty('--wkpadl',cs.paddingLeft);v.style.setProperty('--wkpadr',cs.paddingRight);v.style.setProperty('--wkbarl',Math.max(0,Math.round(m.getBoundingClientRect().left))+'px');
+ const h=b?Math.ceil(b.getBoundingClientRect().height):0;if(h&&m.style.getPropertyValue('--wkbarh')!==h+'px')m.style.setProperty('--wkbarh',h+'px')}
+const wkRuleBack=()=>$('wkrst')?.querySelector('[data-act=wkplan]')?.focus({preventScroll:true});
 function wkRuleBoard(r){const v=t=>'<span class="pl-val">'+t+'</span>';
  /* Step 19: the box that asks has the look of a question in the plan, with the mark "Asks you" before its label; the box that
     acts on its own has the mark of "Placed by the system" */
@@ -3092,19 +3105,18 @@ function wkRulePreview(r){const W={...wk,rule:r,sent:{at:WK_NOW,opt:wk.opt},ev:[
  try{const H=R.hh,s=r.reach==='ask'?'Nobody may look for another place, so the supervisor is asked where the pallet goes'+(R.Q.pal&&R.Q.pal.sm?', and the site manager too: one pallet\'s share of Monday\'s saving, '+wkH(R.Q.pal.stake)+', is above '+wkH(r.above)+'.':'. At stake is one pallet\'s share of Monday\'s saving, '+wkH(WK_GIVEN.saving/WK_GIVEN.pallets)+', so the site manager is not asked.'):H&&H.dest===WK_PL.alt?WK_PL.last5[0][2]+' was planned empty and a driver finds it full. The last scan saw '+WK_PL.alt+' empty, '+WK_PL.altWhy+', so the pallet goes there. Nobody is asked.':'';
   return '<h3 id="sp-wkrph">Sat 22:04, on this rule</h3><p class="meta">'+(wk.draft?'With the draft. ':'')+s+'</p>'+(H?wkScreens(R,true):'<p class="meta">No move reaches 22:04 in this plan.</p>')}finally{wkCtx=keep}}
 function wkRulePage(){const r=wkRuleVals();
- return '<div class="sp-wkrule"><div class="sp-titlerow"><i class="kind k-disp sp-kind16" aria-hidden="true"></i><h1>A destination is not empty</h1><span class="meta">Set for this plan</span><span id="sp-wkrulebar" class="sp-versionbar">'+wkRuleBar()+'</span></div>'
-  +'<p class="sp-sentence" id="sp-wkrulesent">'+wkRuleSentence(r)+'</p><div class="sp-bar"><p class="meta">The plan, folded to its moves. Every move into a location shares this rule.</p></div>'
+ return '<div class="sp-wkrule"><div class="sp-bar"><p class="meta">The plan, folded to its moves. Every move into a location shares this rule.</p></div>'
   +'<div id="sp-wkruleboard">'+wkRuleBoard(r)+'</div>'
   +'<div class="sp-panels"><section class="panel pad" id="sp-wkrvalues">'+wkRuleValues(r)+'</section><section class="panel pad sp-syntaxpanel" aria-labelledby="sp-wkrsh"><h3 id="sp-wkrsh">Syntax</h3><pre class="pl-code" id="sp-wkrsyntax">'+wkRuleSyntax(r)+'</pre></section></div>'
-  +'<section class="panel pad sp-wkrule2204" id="sp-wkrprev" aria-labelledby="sp-wkrph">'+wkRulePreview(r)+'</section></div>'}
-function wkRuleUpdate(values){const r=wkRuleVals();if(values)$('wkrvalues').innerHTML=wkRuleValues(r);$('wkrulebar').innerHTML=wkRuleBar();$('wkrulesent').innerHTML=wkRuleSentence(r);$('wkruleboard').innerHTML=wkRuleBoard(r);$('wkrsyntax').innerHTML=wkRuleSyntax(r);$('wkrprev').innerHTML=wkRulePreview(r);drawLinks()}
-const wkRuleTrail=()=>'<nav class="pl-crumb" aria-label="Where you are"><span>All sites</span><span aria-hidden="true">›</span><span>North</span><span aria-hidden="true">›</span>'+btn('wkplan','Shift plan','sp-crumbbtn')+'<span aria-hidden="true">›</span><strong>A destination is not empty</strong></nav>';
+  +'<section class="panel pad sp-wkrule2204" id="sp-wkrprev" aria-labelledby="sp-wkrph">'+wkRulePreview(r)+'</section>'+wkRuleCommit()+'</div>'}
+function wkRuleUpdate(values){const r=wkRuleVals(),set=(id,h)=>{const e=$(id);if(e&&e.innerHTML!==h)e.innerHTML=h};if(values)$('wkrvalues').innerHTML=wkRuleValues(r);set('wkrulebar',wkRuleBar());set('wkrmsg',wkRuleMsg());set('wkrchip',wkRuleChip());$('wkrulesent').innerHTML=wkRuleSentence(r);$('wkruleboard').innerHTML=wkRuleBoard(r);$('wkrsyntax').innerHTML=wkRuleSyntax(r);$('wkrprev').innerHTML=wkRulePreview(r);drawLinks()}
 /* Draw the weekend. The first time builds the view; after that only what is worked out changes, so fields keep their focus. */
 function wkRender(){
  if(view==='dest'){const fresh=root.dataset.view!=='dest'||!$('body').querySelector('.sp-wkrule');root.classList.add('sp-wk');syncPage();root.dataset.view='dest';$('livenote').hidden=S.sc!=='live';wkPersona();
-  if(barKey!=='wkrule'){barKey='wkrule';$('trail').innerHTML=wkRuleTrail();$('level').innerHTML=wkSegs(true).split('</div>')[0]+'</div><div class="sp-wkruleback"><span class="meta">Site time</span><strong class="sp-wktime">'+wkAt(wk.clock)+'</strong>'+btn('wkplan','Open the plan again','btn sm')+'</div>';$('back').innerHTML='';const c=$('wkclock');if(c)c.hidden=true}
+  if(fresh)wkRuleSaid='';
+  if(barKey!=='wkrule'){barKey='wkrule';$('trail').innerHTML=wkRuleHead();$('level').innerHTML='';$('back').innerHTML='';const c=$('wkclock');if(c)c.hidden=true}
   $('stats').innerHTML='';$('strip').innerHTML='';$('drawer').innerHTML='';
-  if(fresh){$('body').innerHTML=wkRulePage();drawLinks()}else wkRuleUpdate();$('notice').textContent=msg;return}
+  if(fresh){$('body').innerHTML=wkRulePage();drawLinks()}else wkRuleUpdate();wkRuleFit();$('notice').textContent=msg;return}
  const R=wkNow(),entering=root.dataset.view!=='lanes'||!root.classList.contains('sp-wk');
  root.classList.add('sp-wk');syncPage();root.dataset.view='lanes';$('livenote').hidden=S.sc!=='live';wkCals();if(entering)showCalsInMenu();wkPersona();
  if(barKey!=='wk'){barKey='wk';$('level').innerHTML=wkSegs();$('back').innerHTML=''}$('trail').innerHTML=wkHead(R);
@@ -3148,7 +3160,7 @@ function wkSlimSync(){wkSlimRaf=0;if(!wk||!root||!root.isConnected||caseName!=='
  if(inn){const shd=dy.querySelector('.sp-wksheet');inn.style.width=(shd?shd.offsetWidth:dy.clientWidth)+'px';inn.style.transform='translateX('+(-dy.scrollLeft)+'px)'}
  const lanes=shown&&tb<bb+1&&dr.bottom>bb+lh,under=lanes&&[...dy.querySelectorAll('.sp-wkopen>.sp-wkband')].some(e=>{const r=e.getBoundingClientRect();return r.top<bb+lh&&r.bottom>bb});
  c.classList.toggle('sp-wklanes',lanes&&!under)}
-addEventListener('scroll',wkSlimLater,{passive:true});addEventListener('resize',()=>{if(wk&&root&&root.isConnected)wkClockFit()});
+addEventListener('scroll',wkSlimLater,{passive:true});addEventListener('resize',()=>{if(wk&&root&&root.isConnected){wkClockFit();wkRuleFit()}});
 on('scroll',e=>{if(e.target&&e.target.id==='sp-wkdiary')wkSlimLater()},true);
 /* Step 14: the popover follows its job as the page or the plan scrolls, and as the window changes */
 const wkPopLive=()=>wk&&wk.open&&root&&root.isConnected;
@@ -3344,8 +3356,8 @@ on('click',e=>{const b=e.target.closest('button[data-act^="wk"]');if(!b||!wk||!r
  if(a==='wkrules'){if(wk.open)wkCloseDetail(false,true);wkPlansClose(false);wkLClose(false);levelMove(()=>{view='dest';barKey='';render();scrollTo({top:0,behavior:'instant'})},'fade');return}
  if(a==='wkplan'){const row=b.dataset.row===undefined?null:+b.dataset.row;if(row!==null)wkGrow(row);
   levelMove(()=>{view='lanes';barKey='';render();if(row!==null){const r=root.querySelector('.sp-wkrow[data-shift="'+row+'"]');if(r)scrollTo({top:Math.max(0,Math.round(r.getBoundingClientRect().top+scrollY-wkClockH())),behavior:'instant'})}},'fade');return}
- if(a==='wkrdiscard'){wk.draft=null;wkRuleUpdate(true);$('wkrulebar').querySelector('[data-act=wkplan]')?.focus({preventScroll:true});wkAnnounce('The draft is discarded.');return}
- if(a==='wkrsave'){wk.rule={...wk.draft};wk.draft=null;wk.friKey='';wkRuleUpdate();$('wkrulebar').querySelector('[data-act=wkplan]')?.focus({preventScroll:true});wkAnnounce('Saved for this plan. The weekend follows these values.');return}
+ if(a==='wkrdiscard'){wk.draft=null;wkRuleSaid='discarded';wkRuleUpdate(true);wkRuleBack();wkAnnounce('The draft is discarded.');return}
+ if(a==='wkrsave'){wk.rule={...wk.draft};wk.draft=null;wk.friKey='';wkRuleSaid='saved';wkRuleUpdate();wkRuleBack();wkAnnounce('Saved for this plan. The weekend follows these values.');return}
 },true);
 on('change',e=>{const f=e.target.closest?.('[data-wkv]');if(!f||!wk||wk.sent)return;const k=f.dataset.wkv;
  let v=f.tagName==='SELECT'?(k==='saving'||f.value==='end'?f.value:Number(f.value)):f.valueAsNumber;
@@ -3369,7 +3381,7 @@ on('change',e=>{if(e.target.id!=='sp-wkhand'||!wk)return;const v=Number(e.target
 on('change',e=>{if(e.target.id!=='sp-wkjump'||!wk)return;const t=Number(e.target.value);if(!Number.isFinite(t))return;const m=wkMoments().find(x=>Math.abs(x.t-t)<WK_EPS);wkGo(t,m?m.w:'')});
 on('change',e=>{const f=e.target.closest?.('[data-wkr]');if(!f||!wk)return;const k=f.dataset.wkr,cur=wkRuleVals();
  let v=k==='reach'?f.value:f.valueAsNumber;if(k!=='reach'&&(!f.validity.valid||!Number.isFinite(v))){f.value=cur[k];return}
- const d={...cur,[k]:v};wk.draft=JSON.stringify(d)===JSON.stringify(wk.rule)?null:d;
+ const d={...cur,[k]:v};wk.draft=JSON.stringify(d)===JSON.stringify(wk.rule)?null:d;wkRuleSaid='';
  const keep=f.id;wkRuleUpdate();const n=$(keep.replace('sp-',''));if(n)n.focus({preventScroll:true});wkAnnounce(wk.draft?'Draft: the screens at Sat 22:04 follow it.':'Back to the values saved for this plan.')});
 /* ---- In the page ---- */
 /* Step 23: the Shift plan opens on the weekend plan, Grocery site, Friday to Monday; the other three cases are chosen in the remote */

@@ -637,7 +637,6 @@ html.sp-wkmove .sp [data-wkvt]{view-transition-name:var(--vt)}
 .sp .sp-wktab .sp-wkans>div,.sp .sp-wkphone .sp-wkans>div{display:grid;grid-template-columns:8.75rem minmax(0,1fr);align-items:start;gap:.3rem .75rem}
 .sp .sp-wktab .sp-wkans .btn,.sp .sp-wkphone .sp-wkans .btn{width:100%;white-space:normal;line-height:1.3}
 .sp .sp-wktab .sp-wkans .meta,.sp .sp-wkphone .sp-wkans .meta{padding-top:.2rem}
-.sp .sp-wkruleback{display:flex;align-items:center;gap:.4rem .6rem;margin-left:auto}
 /* A lane top's count wraps rather than running into the next lane; the tops are measured with the rows, so this never moves them */
 .sp .sp-wktops .pl-top .mark{white-space:normal;max-width:100%}
 
@@ -646,7 +645,6 @@ html.sp-wkmove .sp [data-wkvt]{view-transition-name:var(--vt)}
    so on a narrow window the three screens stack inside the window */
 .sp .sp-wkcal{container-type:inline-size}
 /* The rule's crumb stays on one line where the bar has room for it */
-@media (min-width:700px){.sp.sp-wk[data-view="dest"] #sp-trail{flex:0 1 auto}.sp.sp-wk[data-view="dest"] #sp-trail .pl-crumb{white-space:nowrap}}
 /* Where the diary has the room, the tablet gets the widest column: it carries the most words */
 @container (min-width:62rem){.sp .sp-wkhoopen .sp-wkscreens{grid-template-columns:20rem minmax(0,1.6fr) minmax(0,1fr)}}
 
@@ -1095,10 +1093,10 @@ html.sp-wkmove::view-transition-new(*.wkd9),html.sp-wkmove::view-transition-old(
 .sp .sp-wkgoes{justify-content:space-between;padding-right:.6rem}
 /* The bar at the foot of the window, across the page's main area and not over the menu. Its sentence keeps to one line; where it
    and the buttons do not fit, the sentence goes above them. */
-.sp.sp-wk[data-view="lanes"] #sp-notice{display:none}
+.sp.sp-wk:is([data-view="lanes"],[data-view="dest"]) #sp-notice{display:none}
 /* Fixed to the foot of the window from the menu's edge to the window's, so it stays there to the end of the page; the page keeps
    room under its last line for it */
-.sp .sp-wkview>.sp-wkcommit{position:fixed;left:var(--wkbarl,0px);right:0;bottom:0;z-index:12;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.8rem var(--wkpadr,0px) .8rem var(--wkpadl,0px);background:var(--paper);box-shadow:0 -1px 0 var(--line),0 -12px 24px -20px rgba(11,26,72,.4)}
+.sp :is(.sp-wkview,.sp-wkrule)>.sp-wkcommit{position:fixed;left:var(--wkbarl,0px);right:0;bottom:0;z-index:12;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.8rem var(--wkpadr,0px) .8rem var(--wkpadl,0px);background:var(--paper);box-shadow:0 -1px 0 var(--line),0 -12px 24px -20px rgba(11,26,72,.4)}
 .sp .sp-wkmsg{flex:0 1 auto;min-width:0;margin:0;font-size:.875rem;line-height:1.4;color:var(--navy);white-space:nowrap}
 .sp .sp-wkmsg strong{font-weight:600}
 .sp .sp-wkcommitr{display:flex;align-items:center;gap:.5rem;margin-left:auto;white-space:nowrap}
@@ -1197,7 +1195,7 @@ html.sp-wkmove::view-transition-new(*.wkd9),html.sp-wkmove::view-transition-old(
 .sp .sp-wkshow{display:inline-block;margin-top:.75rem;font-size:.9375rem;text-decoration:underline;text-underline-offset:3px}
 .sp .sp-wksendname{margin:.2rem 0 0;font-size:.9375rem;font-weight:600;color:var(--navy)}
 @media (prefers-reduced-motion: reduce){.sp .sp-wkplans,.sp .sp-wkdrop{animation:none!important}.sp .sp-wkplanbtn .sp-wkchev,.sp .sp-wkqbtn .sp-wkchev,.sp .sp-wkpldiff .sp-wkchev{transition:none}}
-body:has(#sp-app:not(.sp-wkghosted) .sp-wkview>.sp-wkcommit) main{padding-bottom:calc(var(--wkbarh,4rem) + 2rem)}
+body:has(#sp-app:not(.sp-wkghosted) .sp-wkview>.sp-wkcommit) main,body:has(#sp-app .sp-wkrule>.sp-wkcommit) main{padding-bottom:calc(var(--wkbarh,4rem) + 2rem)}
 /* ===== Step 17: removing a job, and her own plan ===== */
 /* Part 0: the caption of the hours says what they are; the small lines go under the tiles when there is no room beside them */
 .sp .sp-wkcapl{display:block;margin-top:.1rem;font-size:.8125rem;line-height:1.4;color:var(--muted)}
@@ -1438,3 +1436,17 @@ html.sp-leveling.sp-wklvmove::view-transition-group(wk-lv-st),html.sp-leveling.s
 html.sp-leveling.sp-wklvmove::view-transition-old(wk-lv-st),html.sp-leveling.sp-wklvmove::view-transition-new(wk-lv-st),html.sp-leveling.sp-wklvmove::view-transition-old(wk-lv-lead),html.sp-leveling.sp-wklvmove::view-transition-new(wk-lv-lead),html.sp-leveling.sp-wklvmove::view-transition-old(wk-line),html.sp-leveling.sp-wklvmove::view-transition-new(wk-line){animation-duration:200ms}
 /* The level's card where it is not drawn: on the plain canvas, with room under it */
 .sp .sp-wkghost{min-height:24rem}
+/* ===== Step 24: the rule page of the weekend plan takes the plan's frame =====
+   The plan's head (a small line with Back to the plan, Rule and a chip; the title; the rule's sentence where the plan has its
+   lead) and the plan's bar at the foot of the window (.sp-wkrule>.sp-wkcommit, above), with Discard and Save for this plan. */
+.sp.sp-wk[data-view="dest"] .pl-bar{display:block}
+.sp.sp-wk[data-view="dest"] #sp-trail{margin:0}
+.sp .sp-wkrtoplan{display:inline-flex;align-items:center;gap:.3rem;padding:.12rem .7rem .12rem .5rem;border:1px solid var(--line-2);border-radius:8px;background:#fff;font:inherit;font-size:.8125rem;font-weight:600;line-height:1.45;color:var(--navy);white-space:nowrap;cursor:pointer}
+.sp .sp-wkrtoplan:hover{border-color:var(--navy)}
+.sp .sp-wkrtoplan:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.sp .sp-wkrtoplan .sp-wkchev{flex:none;width:13px;height:13px}
+.sp .sp-wkrkind{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;color:var(--navy);white-space:nowrap}
+.sp .sp-wkrkind .sp-wkrico{width:16px;height:16px;color:var(--muted)}
+.sp .sp-wkrchip{display:inline-flex}
+.sp .sp-wkrsent{max-width:980px;margin:0;color:var(--navy)}
+.sp .sp-wkrule>.sp-bar:first-child{margin-top:.5rem}
