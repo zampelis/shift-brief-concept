@@ -1,0 +1,1440 @@
+/* ===================== Shift plan and Rules: an idea of our own =====================
+   The page's own rules carry the menu, buttons, switch, pills, plates, status marks and panels. This file adds only
+   what the page lacked, then the plan's own rules. It is joined into the page but not into the design library. */
+
+/* 1. What the page lacked, from the reference stylesheet as it is: the planned mark, and the shift plan's components */
+.m-plan{color:var(--muted)}
+.m-plan i{border:1.5px dashed var(--muted);border-radius:50%}
+/* ---- The shift plan ---- */
+/* The kind of a piece of work: a small navy glyph, always beside its word in the calendars */
+.kind{flex:none;display:inline-block;width:12px;height:12px;color:var(--navy)}
+.k-stock{border:2px solid currentColor;border-radius:2px;background:linear-gradient(currentColor,currentColor) 0 2px/100% 2px no-repeat}
+.k-safety{background:currentColor;clip-path:polygon(50% 0,100% 18%,100% 58%,50% 100%,0 58%,0 18%)}
+.k-floor{background:currentColor;border-radius:0 50% 50% 50%;transform:rotate(45deg) scale(.8)}
+.k-disp{background:currentColor;clip-path:polygon(0 30%,55% 30%,55% 5%,100% 50%,55% 95%,55% 70%,0 70%)}
+.k-pass{height:6px;margin:3px 0;border-radius:3px;background:currentColor}
+.k-shift{border:2px solid currentColor;border-radius:50%;background:linear-gradient(currentColor,currentColor) 50% 1px/2px 4px no-repeat}
+.k-idea{background:linear-gradient(currentColor,currentColor) 50%/2px 100% no-repeat,linear-gradient(currentColor,currentColor) 50%/100% 2px no-repeat}
+
+/* Calendar row, in the navy menu */
+.pl-cals{display:flex;flex-direction:column;gap:2px}
+.pl-cals .pl-cal{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.75rem;padding:.3rem .625rem;border:0;border-radius:8px;background:none;color:#fff;font-size:.875rem;text-align:left;cursor:pointer}
+.pl-cals .pl-cal:hover{background:rgba(255,255,255,.07)}
+.pl-cal .bx{flex:none;position:relative;width:16px;height:16px;border-radius:4px;border:1.5px solid #C3C9DC}
+.pl-cal[aria-pressed="true"] .bx{background:var(--nav-marker);border-color:var(--nav-marker)}
+.pl-cal[aria-pressed="true"] .bx::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid var(--navy);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pl-cals .pl-cal[aria-pressed="false"]{color:#C3C9DC}
+.pl-cal .kind{color:currentColor}
+.pl-cal .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-cal .n{font-size:.8125rem;color:#C3C9DC;font-variant-numeric:tabular-nums}
+
+/* The bar over the plan: where you are, the level switch in the middle, the time on the right */
+.pl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem}
+.pl-bar>:first-child,.pl-bar>:last-child{flex:1 1 15rem}
+.pl-bar>:last-child{display:flex;align-items:center;justify-content:flex-end;gap:.75rem}
+.pl-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:1.0625rem;color:var(--muted)}
+.pl-crumb h1,.pl-crumb strong{font-size:inherit;line-height:inherit;letter-spacing:0;font-weight:600;color:var(--navy)}
+
+/* Lanes */
+.pl-lanes{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.pl-tops,.pl-grid{display:grid}
+.pl-tops{border-bottom:1px solid var(--line-2)}
+.pl-top{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;min-width:0;padding:.7rem .6rem .35rem;border-left:1px solid var(--line)}
+.pl-id{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .5rem}
+.pl-chip{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none}
+.pl-chip span{border:1px solid var(--line-2);background:#fff;border-radius:2rem;padding:.2rem .7rem;font-weight:600;font-size:.8125rem;color:var(--navy);white-space:nowrap}
+.pl-chip:hover span{border-color:var(--navy)}
+.pl-chip[aria-current="true"] span{background:var(--selection-surface);border-color:var(--selection-outline);color:var(--selection-text)}
+.pl-time{padding:.2rem .5rem 0 0;text-align:right;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pl-time.ln{border-top:1px solid var(--line)}
+.pl-ln{grid-column:1/-1;border-top:1px solid var(--line)}
+.pl-col{grid-row:1/-1;border-left:1px solid var(--line)}
+
+/* Task block */
+.pl-task{position:relative;align-self:start;margin:0 .3rem;padding:.35rem .5rem .4rem;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:.8125rem;line-height:1.35;overflow:hidden}
+.pl-task b{display:flex;align-items:center;gap:.4rem;font-weight:600;white-space:nowrap}
+.pl-task .meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-task .mark{font-size:.75rem}
+.pl-task.late{border-color:var(--red);background:var(--red-soft)}
+.pl-task.done{background:var(--canvas);border-color:var(--line)}
+.pl-task.plan{border-style:dashed}
+.pl-task.on{background:var(--selection-surface);border-color:var(--selection-outline);box-shadow:inset 3px 0 0 var(--selection-outline)}
+
+/* Pass marker */
+.pl-pass{position:relative;align-self:start;justify-self:start;display:inline-flex;align-items:center;gap:.35rem;margin:0 .3rem;padding:.05rem .5rem;border:1px solid var(--line-2);border-radius:2rem;background:#fff;font-size:.75rem;font-weight:600;color:var(--navy);white-space:nowrap}
+.pl-pass::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--navy)}
+.pl-pass.plan{border-style:dashed;color:var(--muted)}
+.pl-pass.plan::before{background:none;border:1.5px dashed var(--muted)}
+.pl-pass.extra{border-style:dashed;border-color:var(--amber);color:var(--amber-ink)}
+.pl-pass.extra::before{width:10px;height:10px;background:none;border:2.5px solid var(--amber)}
+
+/* Now line and deadline */
+.pl-now{position:relative;align-self:start;height:0;border-top:2px solid var(--navy)}
+.pl-now span{position:absolute;right:100%;top:-.65rem;margin-right:.3rem;padding:0 .4rem;border-radius:2rem;background:var(--navy);color:#fff;font-size:.75rem;font-weight:600;line-height:1.25rem;font-variant-numeric:tabular-nums}
+.pl-due{position:relative;align-self:start;margin:0 .3rem;padding-top:.15rem;border-top:2px dashed var(--muted);font-size:.75rem;font-weight:600;color:var(--muted)}
+.pl-due.late{border-color:var(--red);color:var(--red)}
+
+/* The key under a plan */
+.pl-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem}
+.pl-key .pl-pass{align-self:center;margin:0}
+
+/* Task marks: the plan from further away, one shape for each task and no names */
+.pl-cell{display:flex;flex-direction:column;gap:.45rem;min-width:0;padding:.6rem .75rem;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.pl-marks{display:flex;flex-wrap:wrap;gap:4px}
+.pl-marks i{flex:none;width:11px;height:11px}
+.pl-marks .ok{background:var(--ok);border-radius:50%}
+.pl-marks .wait{border:2px solid var(--muted);border-radius:50%}
+.pl-marks .new{background:var(--amber);border-radius:2px}
+.pl-marks .plan{border:1.5px dashed var(--muted);border-radius:50%}
+.pl-marks .red{background:var(--red);border-radius:2px;position:relative}
+.pl-marks .red::after{content:"";position:absolute;left:2px;right:2px;top:4.5px;height:2px;background:#fff}
+
+/* A rule: folded tops, steps, values */
+.pl-fold,.pl-step{display:flex;padding:.5rem .6rem;background:#fff;border:1px solid var(--line-2);border-radius:8px;color:var(--navy)}
+.pl-fold{align-items:flex-start;font-size:.8125rem;line-height:1.35}
+.pl-fold.draft{background:var(--amber-soft);border-color:var(--amber-line)}
+.pl-fold.more,.pl-step.late{border-style:dashed}
+.pl-step{align-items:center;padding:.5rem .75rem;font-size:.875rem;line-height:1.45}
+.pl-step .lb{color:var(--muted);font-size:.8125rem;font-weight:600}
+.pl-lbl{font-size:.8125rem;line-height:1rem;color:var(--muted);text-align:center}
+.pl-val{color:var(--violet-2);font-weight:600;border-bottom:2px dotted var(--violet)}
+.pl-field{display:flex;flex-direction:column;gap:.25rem}
+.pl-field label{font-size:.8125rem;font-weight:600;color:var(--muted)}
+.pl-field input{width:100%;min-height:2.75rem;padding:.5rem .7rem;border:1px solid var(--line-2);border-radius:8px;background:#fff}
+.pl-field small{font-size:.8125rem;color:var(--muted)}
+.pl-code{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.6;color:var(--navy);white-space:pre;overflow-x:auto}
+.pl-code mark{background:var(--amber-soft);color:inherit}
+
+/* 2. The plan inside this page */
+.sp{--font-sans:var(--font);display:flex;flex-direction:column;gap:1rem}
+/* the page sets margins on headings, paragraphs and .meta; the plan spaces its own parts */
+.sp :is(h1,h2,h3){margin:0}
+.sp p{margin:0;max-width:none}
+.sp .meta{margin:0}
+/* the reference's spacing inside a padded panel, the pressed look of a plain button, and its code mark */
+.sp .panel.pad>*+*{margin-top:.6rem}
+.sp .btn[aria-pressed="true"]{background:var(--selection-surface);border-color:var(--selection-outline);color:var(--selection-text)}
+.sp .pl-code mark{font-weight:inherit;padding:0;border-radius:0}
+/* the pills for the three views, and the sample case beside them */
+.sp .sp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.sp .sp-pills{margin:0}
+.sp .sp-livenote{padding:.6rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:.875rem;color:var(--muted)}
+/* the calendars: in the page's menu while the plan is open and the menu is full; above the lanes in the rail and the phone bar */
+#sp-cals{display:none;padding:0 0 .35rem}
+body:has(#sp-app[data-view="lanes"]) #sp-cals{display:block}
+html.rail #sp-cals{display:none!important}
+@media(max-width:699px){html:not(.rail) #sp-cals{display:none!important}}
+.sp .sp-calrow{display:none;margin:0}
+html.rail .sp .sp-calrow{display:flex}
+@media(max-width:699px){.sp .sp-calrow{display:flex}}
+.sp .sp-calrow button{display:inline-flex;align-items:center;gap:.45rem}
+.sp .sp-calrow .sp-n{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* 3. The plan's own rules, as in Shift-calendar-4. Every one sits under .sp, the plan's root, or under html.sp-folding while it folds. */
+.sp [hidden]{display:none!important}
+.sp .sp-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sp .sp-grow{flex:1 1 auto}
+.sp .sp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.sp .sp-bar>p{margin:0}
+.sp .sp-note{padding:.6rem .9rem;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.sp .sp-soft{color:var(--muted)}
+.sp #sp-body{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.sp .pl-val{white-space:nowrap}
+.sp :is(#sp-stats,#sp-strip,#sp-drawer,#sp-level,#sp-back):empty{display:none}
+.sp .acts{align-items:center}
+.sp .sp-inline{display:inline-flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:600}
+
+
+/* The bar over each view */
+.sp .pl-bar h1.sp-pagetitle{font-size:1.75rem}
+.sp .pl-bar>:first-child>.meta{margin:0 0 .15rem}
+.sp .sp-areah{display:inline-flex}
+.sp .sp-areah select{-webkit-appearance:none;appearance:none;min-height:0;margin:0 0 0 -.4rem;padding:.05rem 1.7rem .05rem .4rem;border:1px solid transparent;border-radius:6px;font:inherit;font-weight:600;color:var(--navy);cursor:pointer;background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,var(--navy) 50%),linear-gradient(135deg,var(--navy) 50%,transparent 50%);background-position:calc(100% - .95rem) 55%,calc(100% - .6rem) 55%;background-size:.35rem .35rem;background-repeat:no-repeat}
+.sp .sp-areah select:hover{border-color:var(--line-2);background-color:#fff}
+.sp .sp-crumbbtn{padding:0;border:0;background:none;color:var(--violet-2);text-decoration:underline;cursor:pointer}
+.sp .sp-clock{font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.sp .sp-playbtns{display:inline-flex;gap:.5rem}
+.sp .sp-transport{display:flex;align-items:center;gap:.75rem}
+.sp .sp-transport input{flex:1;min-width:140px;margin:0;accent-color:var(--violet)}
+.sp .sp-transport output{min-width:3rem;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sp:has(.sp-board) :is(.sp-transport,.sp-playbtns,#sp-strip),.sp:has(.sp-brpanel) :is(.sp-transport,.sp-playbtns,#sp-strip),.sp:has(.sp-mapscroll) :is(.sp-transport,.sp-playbtns){display:none}
+
+/* Shift overview */
+.sp .sp-statusrow{display:flex;flex-wrap:wrap;gap:.5rem 1.75rem;margin:0;padding:.8rem 1.1rem;list-style:none;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.sp .sp-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem;align-items:start}
+@container (max-width:900px){.sp .sp-two{grid-template-columns:minmax(0,1fr)}}
+.sp .sp-list{margin:0;padding:0;list-style:none}
+.sp .sp-list>li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;border-top:1px solid var(--line)}
+.sp .sp-list>li p{margin:0}
+.sp .sp-marks{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:.3rem!important}
+.sp .sp-risk>*+*{margin-top:.45rem}
+
+/* The plan */
+.sp .sp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.sp .sp-tools output{margin-left:auto}
+.sp .sp-sheet{min-width:max(100%,var(--min-sheet))}
+.sp .sp-heads,.sp .sp-body{grid-template-columns:64px repeat(var(--count),minmax(0,1fr))}
+.sp .sp-top{gap:.35rem}
+.sp .sp-topacts{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .5rem}
+.sp button.pl-chip{padding:0;border:0;background:none;cursor:pointer}
+.sp .sp-markbtn{min-height:2rem;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.sp .sp-markbtn:hover{text-decoration:underline}
+.sp .sp-body{position:relative;display:grid;height:520px;margin:.6rem 0 1.6rem}
+.sp .sp-tick{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+.sp .sp-tick .pl-time{position:absolute;top:0;left:0;width:64px}
+.sp .sp-elapsed{position:absolute;left:64px;right:0;top:0;background:rgba(11,26,72,.028);pointer-events:none}
+.sp .sp-col{position:relative;z-index:2;grid-row:auto}
+.sp .sp-col>.pl-task{position:absolute;z-index:2;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;color:var(--navy);text-align:left;cursor:pointer}
+.sp .sp-col>.pl-task>*{max-width:100%}
+.sp .sp-col>.pl-task:hover{border-color:var(--navy)}
+.sp .sp-col>.pl-task .mark{line-height:1.3}
+.sp .sp-draftline{font-weight:600;color:var(--amber-ink)!important}
+.sp .sp-tail{position:absolute;pointer-events:none}
+.sp .sp-tail::before{content:"";position:absolute;top:0;bottom:0;left:12px;border-left:1.5px solid var(--muted)}
+.sp .sp-tail>.pl-due{position:absolute;top:100%;left:0;right:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp .sp-grip{position:absolute;top:calc(100% - 9px);left:0;z-index:4;width:100%;height:18px;padding:0;border:0;background:transparent;cursor:ns-resize;pointer-events:auto;touch-action:none}
+.sp .sp-grip::after{content:"";position:absolute;top:6px;left:calc(50% - 14px);width:28px;height:6px;border:1px solid var(--muted);border-radius:999px;background:#fff}
+.sp .sp-grip:hover::after,.sp .sp-grip:focus-visible::after{border-color:var(--navy);background:var(--navy)}
+.sp .sp-pass{position:absolute;right:.3rem;z-index:5;margin:0;transform:translateY(-50%)}
+.sp .sp-move{z-index:6;font:inherit;font-size:.75rem;font-weight:600;border-radius:12px;cursor:ns-resize;touch-action:none}
+.sp .sp-mv{display:flex;flex-direction:column;line-height:1.25}
+.sp .sp-hint{font-size:.6875rem;font-weight:500;color:var(--muted)}
+.sp .sp-ghost{opacity:.6}
+.sp .sp-body>.pl-now{position:absolute;left:64px;right:0;z-index:1;pointer-events:none}
+/* Step 5, the plan keeps its place. The site line keeps its row: quiet text when nothing is late, the red button when checks
+   are; every lane top keeps a line for its late mark; the rows run across the sheet while the time column, its corner and
+   the now line's pill stay at the left edge on paper, with the lanes passing under them */
+.sp #sp-strip{display:flex;align-items:center}
+/* The quiet line has a small button's box, so the row is as tall as the red button's on the desktop and in tablet mode */
+.sp .btn.sp-quiet,.sp .btn.sp-quiet:hover{margin:0;padding-left:0;padding-right:0;border-color:transparent;background:none;color:var(--muted);font-weight:400;cursor:default}
+.sp .sp-quiet .mark{color:inherit;font-weight:400}
+.sp .sp-lateslot{display:flex;align-items:center;min-height:2rem}
+.sp .sp-heads>*,.sp .sp-body>:is(.sp-col,.sp-zcol,.sp-timecol){grid-row:1}
+.sp .sp-corner,.sp .sp-timecol{position:sticky;left:0;z-index:3;grid-column:1/-1;justify-self:start;width:64px;background:var(--paper)}
+.sp .sp-cal.sp-scrolled :is(.sp-corner,.sp-timecol){box-shadow:1px 0 0 var(--line)}
+.sp .sp-timecol>.pl-now{position:absolute;left:64px;width:0;border:0}
+.sp .sp-rowline{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+/* A draft's line under the lanes, above the key, kept in view at the bottom of the window; it may slide up as it appears */
+.sp .sp-drafts{position:sticky;bottom:0;z-index:8;display:grid;gap:.5rem}
+.sp .sp-rise{animation:sp-rise .2s ease-out}
+@keyframes sp-rise{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+.sp .sp-keydue{display:inline-block;margin:0}
+.sp .pl-key .pl-pass{position:relative}
+
+/* The rule view */
+.sp .sp-titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.sp .sp-versionbar{display:contents}
+/* While a request waits for the network, the bar keeps its state and its buttons together, on one line of their own if need be */
+.sp .sp-versionbar.sp-waiting{display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:.75rem}
+.sp .sp-kind16{width:16px;height:16px}
+.sp .sp-sentence{max-width:980px;font-size:1rem;line-height:1.6}
+.sp .sp-from{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.sp .sp-boardscroll{overflow-x:auto}
+.sp .sp-board{position:relative;min-width:960px;height:430px}
+.sp .sp-tops{display:flex;gap:12px;padding:2px 2px 14px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.sp .sp-tops:focus-visible{outline-offset:-2px}
+.sp .sp-fold{position:relative;flex:0 0 152px;flex-direction:column;justify-content:space-between;height:112px}
+.sp .sp-foldtext{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem}
+.sp .sp-foldnote{font-weight:600}
+.sp .sp-foldnote:empty{display:none}
+.sp .sp-foldpass{align-self:flex-start;padding:.05rem .55rem;border:1px solid var(--line-2);border-radius:2rem;background:#fff;color:var(--navy);font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.sp .sp-foldpass:hover{border-color:var(--navy)}
+.sp .sp-dot{position:absolute;left:calc(50% - 3px);bottom:-4px;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.sp .sp-node{position:absolute;min-height:84px;cursor:grab;user-select:none;touch-action:none}
+.sp .sp-node:active{cursor:grabbing}
+.sp .sp-node.sp-lit{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.sp .sp-g-six [data-node=when]{left:0;top:165px;width:15%}
+.sp .sp-g-six [data-node=if]{left:19.5%;top:195px;width:21%}
+.sp .sp-g-six [data-node=then]{left:47%;top:165px;width:19%}
+.sp .sp-g-six [data-node=otherwise]{left:47%;top:300px;width:19%}
+.sp .sp-g-six [data-node=done]{left:74.5%;top:165px;width:25.5%}
+.sp .sp-g-six [data-node=late]{left:74.5%;top:300px;width:25.5%}
+.sp .sp-g-four [data-node=when]{left:0;top:165px;width:17%}
+.sp .sp-g-four [data-node=then]{left:24%;top:165px;width:24%}
+.sp .sp-g-four [data-node=done]{left:56%;top:165px;width:26%}
+.sp .sp-g-four [data-node=late]{left:56%;top:300px;width:26%}
+.sp .sp-g-parcel [data-node=entrynode]{left:7%;top:185px;width:22%}
+.sp .sp-g-parcel [data-node=decision]{left:40%;top:265px;width:22%}
+.sp .sp-g-parcel [data-node=success]{left:74%;top:165px;width:24%}
+.sp .sp-g-parcel [data-node=pending]{left:74%;top:315px;width:24%}
+.sp .sp-board[data-step] [data-node=pending]{opacity:.55}
+.sp .sp-links{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sp .sp-links path{fill:none}
+.sp .sp-links .sp-binding{stroke:var(--line-2);stroke-width:1.5}
+.sp .sp-links .sp-wire{stroke:var(--muted);stroke-width:2}
+.sp .sp-links .sp-dash{stroke-dasharray:6 6}
+.sp .sp-links marker path{fill:var(--muted)}
+.sp .sp-linklabel{fill:var(--muted);font:600 13px var(--font-sans)}
+/* The links on the path a run took stay navy once passed, from the aisle's wire to the outcome (step 5) */
+.sp .sp-board[data-step] .sp-binding,.sp .sp-board:is([data-step="1"],[data-step="2"]) [data-e="entrynode-decision"],.sp .sp-board[data-step="2"] [data-e="decision-success"]{stroke:var(--navy);stroke-width:3}
+/* A box that lights in a run gets the diamond's ring, grown out of the box; a part the run has passed shows its time in a pill
+   at its top right corner, in the look of the now line's pill */
+.sp .sp-boxring{inset:-2px;border-radius:10px}
+.sp .sp-boxring.sp-ringing{animation:sp-boxring .4s ease-out}
+@keyframes sp-boxring{from{inset:-2px;border-radius:10px;opacity:.45}to{inset:-16px;border-radius:24px;opacity:0}}
+.sp .sp-at{position:absolute;z-index:3;top:-.65rem;right:.5rem;padding:0 .4rem;border-radius:2rem;background:var(--navy);color:#fff;font-size:.75rem;font-weight:600;line-height:1.25rem;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.sp .sp-cicon>.sp-at{top:auto;right:auto;bottom:25px;left:20px}
+/* A condition is an icon, not a box: a small navy diamond, its title under it and its label under the title. It fills navy
+   when its moment passes in a run, and a ring grows out of it and fades */
+.sp .sp-cond{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 .25rem;color:var(--navy);font-size:.875rem;line-height:1.4;text-align:center}
+.sp .sp-cond.sp-lit{box-shadow:none}
+.sp .sp-cond:focus-visible{outline:2px solid var(--violet);outline-offset:4px;border-radius:8px}
+.sp .sp-cicon{position:relative;display:grid;place-items:center;width:25px;height:25px}
+.sp .sp-diamond{width:17px;height:17px;border:2px solid var(--navy);border-radius:2px;background:var(--paper);transform:rotate(45deg)}
+.sp .sp-cond.sp-filled .sp-diamond{background:var(--navy)}
+.sp .sp-ring{position:absolute;inset:-2px;border:2px solid var(--navy);border-radius:50%;opacity:0;pointer-events:none}
+.sp .sp-ring.sp-ringing{animation:sp-ring .4s ease-out}
+@keyframes sp-ring{from{transform:scale(1);opacity:.45}to{transform:scale(2);opacity:0}}
+.sp .sp-cwords{display:flex;flex-direction:column;gap:.1rem}
+.sp .sp-cwords b{font-weight:600}
+.sp .sp-cond .lb{color:var(--muted);font-size:.8125rem;font-weight:600}
+/* The run reads downwards: a field at the left of the board, drawn like the plan's time column, in seconds after the scan */
+.sp .sp-runnable{display:flex;align-items:flex-start}
+.sp .sp-runnable>.sp-board{flex:1 1 auto;min-width:740px}
+.sp .sp-runfield{position:relative;flex:0 0 204px;height:440px;margin-right:16px;border-right:1px solid var(--line)}
+.sp .sp-runtitle{display:flex;flex-direction:column;margin:0;padding:.5rem 0 0 .75rem;color:var(--navy);font-size:.875rem;font-weight:600;line-height:1.45}
+.sp .sp-runtitle .meta{font-weight:400}
+.sp .sp-moments{margin:0;padding:0;list-style:none}
+.sp .sp-moments>li{position:absolute;left:72px;z-index:2;transform:translateY(-50%);background:var(--canvas);box-shadow:0 0 0 3px var(--canvas)}
+.sp .sp-mdia i{width:9px;height:9px;margin:0 1px;border-radius:0;transform:rotate(45deg)}
+.sp .sp-m-cond{color:var(--navy)}
+.sp .sp-m-cond i{background:var(--navy)}
+.sp .sp-runnow{position:absolute;left:64px;right:0;z-index:1;pointer-events:none}
+.sp .sp-runnow span{white-space:nowrap}
+/* Behaves like these: a dashed top at the end of the row of tops, standing apart and always in view, and its panel */
+.sp .sp-toprow{display:flex;align-items:flex-start;gap:20px}
+.sp .sp-toprow>.sp-tops{flex:1 1 auto;min-width:0}
+.sp .sp-like{flex:0 0 152px;flex-direction:column;height:112px;margin-top:2px;border-style:dashed;background:transparent;text-align:left;cursor:pointer}
+.sp .sp-like:hover,.sp .sp-like[aria-expanded="true"]{border-color:var(--navy)}
+.sp .sp-like .meta{font-size:.8125rem}
+.sp .sp-likein{animation:connect .35s ease .32s both}
+.sp .sp-likepanel{margin-bottom:20px}
+.sp .sp-likepanel h3{margin:0}
+.sp .sp-likeblock>p{margin:.6rem 0}
+.sp .sp-likewhy{margin:.4rem 0;padding-left:1.25rem}
+.sp .sp-likeline:empty{margin:0}
+.sp .sp-panels{display:flex;flex-wrap:wrap;gap:20px}
+.sp .sp-panels>.panel{flex:1 1 260px;min-width:0}
+.sp .sp-panels>.sp-wide{flex:1.2 1 300px}
+.sp .sp-panels>.sp-syntaxpanel{flex:1.9 1 440px}
+.sp #sp-tried>*+*,.sp #sp-triedText>*+*{margin-top:.6rem}
+.sp .sp-unit{display:flex;align-items:center;gap:.5rem}
+.sp .sp-unit input{max-width:8rem}
+.sp .pl-field select{width:100%;min-height:2.75rem}
+
+/* The timing editor with its brackets */
+.sp .sp-brpanel{overflow:hidden}
+.sp .sp-brcontrols{padding:1rem 1.1rem}
+.sp .sp-brcontrols>*+*{margin-top:.5rem}
+.sp .sp-brscroll{display:flex;overflow:auto;padding:0 0 1rem;border-top:1px solid var(--line)}
+.sp .sp-bay{flex:1 0 auto;min-width:0;border-left:1px solid var(--line)}
+.sp .sp-bay header{display:flex;align-items:center;gap:.5rem;height:44px;padding:0 .75rem;background:var(--canvas)}
+.sp .sp-baychecks{display:flex}
+.sp .sp-bay article{flex:1;min-width:190px}
+.sp .sp-checktitle{height:48px;padding:.3rem .75rem}
+.sp .sp-checktitle b,.sp .sp-effect{display:block}
+.sp .sp-effect{font-size:.8125rem;color:var(--muted)}
+.sp .sp-diff .sp-effect{font-weight:600;color:var(--amber-ink)}
+.sp .sp-brtrack,.sp .sp-brscale aside{position:relative;height:300px}
+.sp .sp-brtrack{background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--grid))}
+.sp .sp-brband{position:absolute;top:var(--due);left:8%;width:42%;border-top:2px solid var(--navy);border-left:1.5px solid var(--muted)}
+.sp .sp-brband span{position:absolute;bottom:100%;font-size:.75rem;font-weight:600;white-space:nowrap}
+.sp .sp-brgrip{position:absolute;top:100%;left:0;width:100%;min-height:22px;padding:0 .3rem;transform:translateY(-50%);border:1px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:ns-resize;touch-action:none}
+.sp .sp-brgrip:hover{background:var(--hover-surface)}
+.sp .sp-fixedpass{position:absolute;top:var(--pass);right:6px;max-width:calc(100% - 12px);margin:0;transform:translateY(-50%)}
+.sp .sp-brnow{position:absolute;top:var(--now);width:100%;border-top:2px solid var(--navy)}
+.sp .sp-brscale{position:sticky;left:0;z-index:2;min-width:64px;background:#fff;color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums}
+.sp .sp-brscale>div{height:44px;padding:.75rem .5rem}
+.sp .sp-brscale aside{margin-top:48px}
+.sp .sp-brscale span{position:absolute;left:8px;transform:translateY(-50%)}
+.sp .sp-brfoot{padding:.5rem 1.1rem}
+.sp .sp-why{max-width:32ch;margin:.5rem .75rem;font-size:.8125rem;color:var(--muted)}
+.sp .sp-why summary{color:var(--violet-2);font-weight:600;cursor:pointer}
+.sp .sp-why p{margin-top:.35rem;line-height:1.5}
+
+/* Simulation results and tables */
+.sp .sp-rowscroll{max-height:295px;overflow:auto}
+.sp .sp-table{width:100%;border-collapse:collapse;font-size:.875rem}
+.sp .sp-table :is(th,td){padding:.45rem .5rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.sp .sp-table thead th{color:var(--muted);font-size:.8125rem;font-weight:600}
+.sp .sp-table caption{padding:.3rem 0;color:var(--muted);font-size:.8125rem;text-align:left}
+
+/* Dialogs */
+.sp .sp-dialog{max-width:min(520px,94vw);padding:1.1rem 1.25rem;border:1px solid var(--line-2);border-radius:10px;background:var(--paper);color:var(--navy)}
+.sp .sp-dialog::backdrop{background:rgba(11,26,72,.35)}
+.sp .sp-dialog>*+*{margin-top:.8rem}
+.sp .sp-dhead{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.sp .sp-sheetdlg{position:fixed;inset:0 0 0 auto;width:min(415px,96vw);max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-left:1px solid var(--line-2);border-radius:0}
+.sp .sp-sgroup{display:grid;grid-template-columns:3.5rem 1fr;gap:.75rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.sp .sp-sgroup time{font-weight:600;font-variant-numeric:tabular-nums}
+.sp .sp-sgroup>div>div+div{margin-top:.6rem}
+.sp .sp-sgroup p{margin:0}
+
+/* The warehouse map */
+.sp .sp-mapinfo{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;min-height:44px}
+.sp .sp-mapinfo .mark{vertical-align:middle}
+.sp .sp-mapworkspace{display:grid;grid-template-columns:clamp(150px,17vw,210px) minmax(0,1fr);gap:12px;align-items:stretch}
+.sp .sp-mapclock{align-self:start;padding:.75rem}
+.sp .sp-mapclockhead{display:grid;gap:.45rem}
+.sp .sp-mapclockhead label{font-size:.875rem;font-weight:600}
+.sp .sp-mapclockhead b{font-variant-numeric:tabular-nums}
+.sp .sp-vclock{position:relative;height:clamp(270px,45vh,450px);margin:20px 0 16px}
+.sp .sp-vclock:has(input:focus-visible){outline:2px solid var(--focus-ring);outline-offset:4px}
+.sp .sp-clockticks{position:absolute;inset:0}
+.sp .sp-clockticks small{position:absolute;left:0;right:0;transform:translateY(-50%);color:var(--muted);font-size:.6875rem;font-variant-numeric:tabular-nums;background:linear-gradient(to right,transparent 42px,var(--line-2) 42px) center/100% 1px no-repeat}
+.sp .sp-markrail{position:absolute;inset:0 0 0 auto;z-index:3;width:22px}
+.sp .sp-eventmark{position:absolute;right:0;width:12px;height:12px;padding:0;border:0;background:none;color:var(--navy);font-size:10px;line-height:12px;transform:translateY(-50%);cursor:pointer}
+.sp .sp-eventmark:nth-child(even){right:10px}
+.sp .sp-clockcursor{position:absolute;left:0;right:22px;height:0;border-top:2px solid var(--navy);pointer-events:none}
+.sp .sp-clockcursor strong{position:absolute;right:0;top:-.65rem;padding:0 .4rem;border-radius:2rem;background:var(--navy);color:#fff;font-size:.75rem;line-height:1.25rem;font-variant-numeric:tabular-nums}
+.sp .sp-mapclock #sp-mapSlider{position:absolute;top:0;bottom:0;left:0;width:calc(100% - 22px);height:100%;margin:0;opacity:0;writing-mode:vertical-lr;cursor:ns-resize;touch-action:none}
+.sp .sp-mapevents{display:flex;flex-wrap:wrap;gap:.4rem}
+.sp .sp-mapshell{position:relative;min-width:0;min-height:0}
+.sp .sp-mapshell>.sp-maprules{position:absolute;inset:0 0 auto;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:4px;padding:4px;background:var(--canvas);border:1px solid var(--line);border-radius:10px 10px 0 0}
+.sp .sp-maprules .btn{display:flex;flex-direction:column;align-items:flex-start;padding:.3rem .55rem;font-size:.8125rem;line-height:1.2;text-align:left}
+.sp .sp-maprules small{color:var(--muted);font-size:.6875rem;font-weight:500}
+.sp .sp-mapshell>.sp-mapscroll{position:absolute;inset:var(--pinned-height,64px) 0 0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;contain:size;background:var(--paper);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
+.sp .sp-mapplane{position:relative;min-width:100%}
+.sp .sp-mapplane svg{display:block;width:100%;min-width:0}
+.sp .sp-mapnote{display:block}
+.sp .sp-mn{cursor:pointer}
+.sp .sp-mn:focus{outline:none}
+.sp .sp-mn rect{fill:#fff;stroke:var(--line-2)}
+.sp .sp-mn text{fill:var(--navy);font:600 13px var(--font-sans)}
+.sp .sp-mn .sp-sub,.sp .sp-passtime{fill:var(--muted);font:500 11px var(--font-sans)}
+.sp .sp-mn .sp-st{font:600 11px var(--font-sans)}
+.sp .sp-mn .sp-st-red{fill:var(--red)}
+.sp .sp-mn :is(.sp-st-bad,.sp-st-new){fill:var(--amber-ink)}
+.sp .sp-mn .sp-st-wait{fill:var(--muted)}
+.sp .sp-mn .sp-st-ok{fill:var(--ok)}
+.sp .sp-mn rect.sp-sh-red{fill:var(--red);stroke:none}
+.sp .sp-mn :is(rect,polygon).sp-sh-amber{fill:var(--amber);stroke:none}
+.sp .sp-mn .sp-sh-wait{fill:none;stroke:var(--muted);stroke-width:2}
+.sp .sp-mn .sp-sh-ok{fill:var(--ok)}
+.sp .sp-mn rect[fill]{stroke:none}
+.sp .sp-policynode rect{fill:var(--canvas);stroke:var(--navy)}
+.sp .sp-robotnode rect{stroke:var(--muted);stroke-dasharray:4 3}
+.sp .sp-mapwire,.sp .sp-robotwire{fill:none;stroke:var(--line-2);stroke-width:1.4}
+.sp .sp-robotwire{stroke:var(--muted);stroke-dasharray:4 4;opacity:.55}
+.sp .sp-mapscroll .sp-muted{opacity:.18}
+.sp .sp-mn:hover>rect:first-child{stroke:var(--navy)}
+.sp .sp-mn.sp-atmoment>rect:first-child{stroke:var(--navy);stroke-width:2}
+.sp .sp-changed>rect:first-child{fill:var(--amber-soft);stroke:var(--amber-line);stroke-width:2}
+.sp .sp-mn.sp-picked>rect:first-child{fill:var(--violet-soft);stroke:var(--violet);stroke-width:2}
+.sp .sp-mn:focus-visible>rect:first-child{stroke:var(--focus-ring);stroke-width:2}
+.sp .sp-passtime{pointer-events:none}
+
+/* Footer */
+.sp .sp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-top:auto;padding-top:.75rem;border-top:1px solid var(--line)}
+.sp #sp-notice{font-weight:600}
+
+/* Levels (step 3). Aisle, Area, Site and Network on one sheet. The Area level's tops, hidden, hold the row of tops at its height. */
+.sp .sp-platebtn{cursor:pointer}
+.sp .sp-platebtn:hover{border-color:var(--violet);color:var(--violet-2)}
+.sp .sp-sheet{position:relative}
+.sp .sp-zbox{position:absolute;top:0;bottom:0;left:64px;right:0;pointer-events:none}
+.sp .sp-lvl .sp-heads>*{grid-row:1}
+.sp .sp-frametops{grid-column:1/-1;min-width:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.sp .sp-framerow{display:flex;align-items:flex-start}
+.sp .sp-framerow>.sp-top{flex:0 0 220px}
+/* the Aisle level: the lane at its Area width up to 260 px, and the drawer over the rest of the sheet */
+.sp .sp-lvl-aisle{position:relative;--aisle-w:min(260px,max(220px,calc((100% - 64px) / var(--area-count))))}
+.sp .sp-lvl-aisle :is(.sp-heads,.sp-body){grid-template-columns:64px var(--aisle-w) minmax(0,1fr)}
+.sp .sp-aisledrawer{position:absolute;top:0;right:0;bottom:0;left:calc(64px + var(--aisle-w));z-index:7;display:flex;flex-direction:column;gap:10px;padding:16px 20px;overflow:auto;background:var(--paper);border-left:1px solid var(--line-2)}
+@media(max-width:759px){.sp .sp-aisledrawer{left:0;border-left:0}}
+.sp .sp-aisledrawer h2{font-size:1.0625rem}
+.sp .sp-aisledrawer .sp-dhead{align-items:flex-start}
+.sp .sp-aisledrawer .sp-dhead>div{display:flex;flex-direction:column;gap:4px}
+.sp .sp-face{position:relative;flex:none;display:grid;grid-template-columns:28px repeat(12,minmax(0,1fr));grid-template-rows:20px;grid-auto-rows:60px;gap:4px}
+.sp .sp-bayno{align-self:end;justify-self:center}
+.sp .sp-lvlno{align-self:center;justify-self:center}
+.sp .sp-cell{display:flex;align-items:center;justify-content:center;min-width:0;background:#fff;border:1px solid var(--line-2);border-radius:3px}
+.sp .sp-cell.sp-on{background:var(--selection-surface);border-color:var(--selection-outline);box-shadow:inset 0 0 0 1px var(--selection-outline)}
+.sp .sp-col>.pl-task.sp-hl{border-color:var(--selection-outline);box-shadow:0 0 0 1px var(--selection-outline)}
+.sp .pl-marks .bad{width:13px;height:12px;background:var(--amber);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sp .sp-sweeprow{position:absolute;top:24px;left:32px;right:0;bottom:0;pointer-events:none}
+.sp .sp-sweep{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--navy);opacity:0;animation:sp-sweep 1.4s linear}
+@keyframes sp-sweep{from{left:0;opacity:1}to{left:calc(100% - 2px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.sp .sp-sweep{display:none}}
+.sp .sp-facelist{display:flex;flex-direction:column;gap:.35rem;margin:0;padding:0;list-style:none}
+.sp .sp-facelist li{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .9rem}
+/* the Site and Network levels */
+.sp .sp-ztop{gap:.25rem}
+.sp .sp-zname{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .6rem}
+.sp .sp-zname :is(.sp-znamebtn,strong){font-size:1.0625rem;font-weight:600;line-height:1.3}
+.sp .sp-ztally{display:flex;flex-wrap:wrap;gap:.05rem .9rem}
+.sp .sp-zcol{position:relative;z-index:2;grid-row:auto}
+.sp .sp-zcol>.pl-cell{position:absolute;left:0;right:0;gap:.25rem;padding:.3rem .5rem;border:0}
+.sp :is(.sp-zcol,.sp-ztally) .mark{line-height:1.3}
+.sp .sp-nowcell>:is(.pl-marks,.mark){width:fit-content;background:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+#sp-cals .pl-cal[disabled],.sp .sp-calrow button[disabled]{opacity:.45;cursor:not-allowed}
+/* the rule at the Network level */
+.sp .sp-board.sp-g-net{height:268px}
+.sp .sp-g-net .sp-fold{flex:1 1 0;min-width:150px;height:96px}
+.sp .sp-g-net .sp-node{cursor:default}
+.sp .sp-g-net [data-node=standard]{left:13%;top:170px;width:43%}
+.sp .sp-g-net [data-node=change]{left:60.8%;top:170px;width:39.2%}
+.sp .sp-panels>.sp-netreq{flex:2 1 480px}
+
+/* Motion. The fold names, its 520 ms timing and the connect fades are as they were, held to the mock's own folds. */
+html.sp-folding::view-transition-group(*){animation-duration:520ms;animation-timing-function:cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wires{view-transition-name:scan-links}
+.sp .sp-nodes{view-transition-name:rule-nodes}
+html.sp-folding::view-transition-new(scan-links),html.sp-folding::view-transition-new(rule-nodes){animation:connect .38s ease-out .29s both}
+.sp .sp-board .sp-links{view-transition-name:rule-connectors}
+html.sp-folding::view-transition-new(rule-connectors){animation:connect .35s ease .32s both}
+@keyframes connect{from{opacity:0}to{opacity:1}}
+/* Moving between levels: 520 ms on the fold's curve. The lanes keep their size while they move; the names are given only while
+   a level changes, so the fold sees the page as before. */
+html.sp-leveling::view-transition-group(*){animation-duration:520ms;animation-timing-function:cubic-bezier(.22,.75,.2,1)}
+html.sp-aisling::view-transition-old(*),html.sp-aisling::view-transition-new(*){width:100%;height:100%;object-fit:none;object-position:left top}
+html.sp-leveling .sp .sp-aisledrawer{view-transition-name:sp-drawer}
+html.sp-leveling .sp .sp-novt{view-transition-name:none!important}
+html.sp-zooming .sp .sp-zbox{view-transition-name:var(--vt)}
+html.sp-zooming .sp :is(.sp-top,.sp-col,.sp-aisledrawer){view-transition-name:none!important}
+html.sp-plainfade .sp *{view-transition-name:none!important}
+@media(prefers-reduced-motion:reduce){.sp *,.sp *::before,.sp *::after{animation-duration:0s!important}}
+
+/* ===== Step 6: the plan one step out in time, Friday 06:00 to Monday 06:00 (11 December) =====
+   The same sheet at a second time scale: rows are the nine shifts, lanes are places, the fourth lane is People. Only our
+   classes; what follows places them. */
+.sp.sp-wk .sp-pills,.sp.sp-wk .sp-transport,.sp.sp-wk .sp-right,.sp.sp-wk #sp-stats,.sp.sp-wk #sp-strip,.sp.sp-wk #sp-drawer{display:none}
+.sp.sp-wk #sp-level{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;flex:2 1 28rem}
+.sp .kind.sp-kin,#sp-cals .kind.sp-kin{background:currentColor;clip-path:polygon(30% 0,70% 0,70% 55%,100% 55%,50% 100%,0 55%,30% 55%)}
+.sp .sp-wkview{display:flex;flex-direction:column;gap:1rem}
+.sp .sp-wkstatus{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.sp .sp-wkst{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;margin:0}
+/* The sheet */
+.sp .sp-wkcal{scroll-padding-left:84px}
+.sp .sp-wksheet{min-width:960px}
+.sp .sp-wktops,.sp .sp-wkrow{grid-template-columns:84px repeat(4,minmax(0,1fr))}
+.sp .sp-wktops .pl-top>strong{display:flex;align-items:center;min-height:44px;font-size:1.0625rem;font-weight:600}
+.sp .sp-wkrow{position:relative;grid-template-rows:auto 1fr;min-height:84px;border-top:1px solid var(--line)}
+.sp .sp-wktops+.sp-wkrow{border-top:0}
+.sp .sp-wkrow.sp-wkday{border-top:2px solid var(--line-2)}
+.sp .sp-wkcell{grid-row:2;display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0;padding:10px 0 12px}
+.sp .sp-wkcell>.pl-task{align-self:stretch;display:block;text-align:left;font-family:inherit;color:var(--navy);cursor:pointer}
+.sp .sp-wkcell>.pl-task:hover{border-color:var(--navy)}
+.sp .sp-wkcell>.pl-task .mark{display:flex;align-items:flex-start;white-space:normal}
+.sp .sp-wkcell>.pl-task .mark i{margin-top:.2em}
+.sp .sp-wkcell>.pl-task b,.sp .sp-wkcell>.pl-task .meta{white-space:normal}
+.sp .sp-wkcell>.pl-task b .kind{align-self:flex-start;margin-top:.2em}
+.sp .sp-wkcell>.pl-pass{font-family:inherit;cursor:pointer}
+.sp .sp-wkcell>.pl-pass:hover{border-color:currentColor}
+.sp .pl-pass.extra.sp-sent{border-style:solid}
+.sp .sp-wkcell>.mark{margin:0 .6rem}
+.sp .sp-wkcell>.pl-due{align-self:stretch;margin:0 .3rem}
+.sp .sp-wkclear{margin:4px .6rem 0;font-size:.75rem;line-height:1.35}
+.sp .sp-wknote{display:flex;flex-direction:column;align-items:flex-start;margin:2px .6rem 0;font-size:.8125rem;line-height:1.4}
+.sp .sp-wknote .mark{margin-top:8px;font-size:.75rem}
+.sp .sp-wkrow>.pl-now{position:absolute;left:84px;right:0;top:32px;margin:0}
+.sp .sp-wkrow>.pl-now span{white-space:nowrap}
+.sp .sp-wkend{min-height:44px}
+.sp .sp-wkend>.pl-due{grid-column:2/-1;grid-row:2;align-self:start;margin:8px .3rem 10px}
+.sp .sp-wkkey{display:flex;flex-direction:column;gap:.6rem}
+.sp .sp-wkkey .pl-key{align-items:center}
+/* Compare options: four columns, readable at 1440, in a box that scrolls sideways when the window is narrower */
+.sp .sp-wkcmpbox{overflow-x:auto;overscroll-behavior-x:contain}
+.sp .sp-wkcmpbox:focus-visible{outline:2px solid var(--selection-outline);outline-offset:2px}
+.sp .sp-wkcmpt{min-width:60rem}
+.sp .sp-wkcmpt thead th:nth-child(1){width:13rem}
+.sp .sp-wkcmpt thead th:nth-child(n+2){width:auto}
+.sp .sp-wkcmp .cmp thead th{vertical-align:bottom}
+.sp .sp-wkcmp .cmp thead th .btn{margin-top:.35rem;display:block}
+.sp .sp-wkopt{display:block;font-size:.9375rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkcmp tr.sp-wklean>td{border-top:0;padding-top:0}
+.sp .sp-wkcmp .btn[aria-pressed="true"]{background:var(--selection-surface);border-color:var(--selection-outline);color:var(--selection-text)}
+/* What this plan assumes */
+.sp .sp-wkassume h3{font-size:.9375rem;margin:.2rem 0 .35rem}
+.sp .sp-wkanote{display:block;margin-top:.1rem}
+.sp .sp-wkfield.sp-wkstate{display:block;padding:.65rem 0;font-size:.875rem;color:var(--navy)}
+.sp .sp-wkcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem 2.5rem}
+.sp .sp-wkgiven{margin:0}
+.sp .sp-wkgiven>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:1rem;padding:.45rem 0;border-top:1px solid var(--line);font-size:.875rem}
+.sp .sp-wkgiven dt{color:var(--muted)}
+.sp .sp-wkgiven dd{margin:0;font-weight:600;text-align:right;max-width:16rem}
+.sp .sp-wkfield{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.3rem 0;border-top:1px solid var(--line)}
+.sp .sp-wkfield label{font-size:.875rem;color:var(--navy)}
+.sp .sp-wkin{display:inline-flex;align-items:center;gap:.45rem;justify-self:end}
+.sp .sp-wkin input{width:4.5rem;min-height:2.75rem;padding:.4rem .6rem;border:1px solid var(--line-2);border-radius:8px;background:#fff;font:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.sp .sp-wkin select{min-height:2.75rem;padding:.4rem .6rem;border:1px solid var(--line-2);border-radius:8px;background:#fff;font:inherit;max-width:15rem}
+.sp .sp-wkin .meta{min-width:3.5rem}
+/* The detail of a block, and the questions */
+.sp .sp-wkdetail{overflow-y:auto;z-index:20}
+.sp .sp-wkdetail.sp-wkleft{inset:0 auto 0 0;border-left:0;border-right:1px solid var(--line-2)}
+.sp .sp-wkdetail h2:focus{outline:none}
+.sp .sp-wkdl{margin:0}
+.sp .sp-wkdl dt{margin-top:.9rem;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkdl dd{margin:.15rem 0 0}
+.sp .sp-wksee{display:block}
+.sp .sp-wksee+.sp-wksee{margin-top:.3rem}
+.sp .sp-wkstages{margin:.35rem 0 0;padding:0;list-style:none;display:grid;gap:.35rem}
+.sp .sp-wkq{padding:.75rem .85rem;border:1px solid var(--amber-line);border-radius:8px;background:var(--amber-soft)}
+.sp .sp-wkq>*+*{margin-top:.6rem}
+.sp .sp-wkans{display:grid;gap:.6rem}
+.sp .sp-wkans>div{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .75rem}
+.sp .sp-wkans .btn[aria-pressed="true"]{background:var(--selection-surface);border-color:var(--selection-outline);color:var(--selection-text)}
+.sp .sp-wksenddlg h3{font-size:.9375rem;margin-top:.9rem}
+.sp .sp-wklist{margin:.3rem 0 0;padding-left:1.1rem;font-size:.875rem}
+.sp .sp-wklist li+li{margin-top:.2rem}
+.sp .sp-wksendacts{justify-content:flex-end;margin-top:1.1rem}
+/* Step 12, part 2: Send to the floor opens at its top. The title takes the focus; the lists scroll between it and the buttons,
+   which stay at the foot of the sheet at any window height */
+.sp .sp-wksenddlg[open]{display:flex;flex-direction:column;overflow:hidden}
+.sp .sp-wksenddlg>.sp-dhead,.sp .sp-wksenddlg>.sp-wksendacts{flex:none}
+.sp .sp-wksendbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.sp .sp-wksendbody>*+*{margin-top:.8rem}
+.sp .sp-wksenddlg h2:focus{outline:none}
+.sp .sp-wkscrolls>.sp-wksendacts{margin-top:0;padding-top:.8rem;border-top:1px solid var(--line)}
+.sp .sp-wkst:focus{outline:none}
+/* A change moves the blocks to their new places with the level movement's timing (sp-leveling); names only while it runs */
+html.sp-wkmove .sp [data-wkvt]{view-transition-name:var(--vt)}
+
+/* ===== Step 7: the weekend runs, and Saturday 22:00 (12 December) ===== */
+/* The clock, by the site time: Back, Next and a list of moments, with fixed widths so that stepping it never moves what is
+   below. Not shown before the plan is sent; once sent it sticks to the top of the window, and what is brought to the top rests
+   under it */
+.sp .sp-wkview *{scroll-margin-top:calc(var(--wkclock,0px) + 8px)}
+.sp .sp-wktime{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy);min-width:5.4rem;margin-right:.2rem}
+.sp .sp-wkclock .sp-wknext{min-width:17.5rem}
+.sp .sp-wkclock select{width:8.5rem;min-height:2.25rem;padding:.25rem .5rem;border:1px solid var(--line-2);border-radius:8px;background:#fff;font:inherit;font-size:.875rem;font-weight:600;color:var(--navy)}
+@media (max-width:640px){.sp .sp-wkslimbar>.meta{display:none}.sp .sp-wkclock .sp-wknext{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* Handover bands: in full at the clock, elsewhere what starts and two counts, opening in full when pressed */
+/* The now line sits in the clock's row, as far through the shift as the clock is */
+.sp .sp-wknowbox{grid-column:2/-1;grid-row:2;position:relative;pointer-events:none}
+.sp .sp-wknowbox>.pl-now{position:absolute;left:0;right:0;margin:0}
+.sp .sp-wknowbox>.pl-now span{white-space:nowrap}
+.sp .sp-wknote,.sp .sp-wkcell>.mark,.sp .sp-wkcell>.pl-due,.sp .sp-wkclear{position:relative}
+/* Who sees what: three of other people's screens, side by side; narrower, they stack */
+.sp .sp-wkscreens{display:grid;grid-template-columns:repeat(auto-fit,minmax(19.75rem,1fr));gap:1.25rem 1.5rem;align-items:start;margin-top:.75rem}
+.sp .sp-wkslabel{margin:0 0 .45rem;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkscreen .hh{margin:0}
+.sp .sp-wkscreen .hh .scr{min-height:26rem}
+.sp .sp-wkscreen .hh h2{margin:.25rem 0 .4rem}
+.sp .sp-wkscreen .hh p{margin:.3rem 0}
+.sp .sp-wktab h3,.sp .sp-wkphone h3{font-size:.8125rem;color:var(--muted);margin:.1rem 0 .45rem}
+.sp .sp-wktab h3+*{margin-top:0}
+.sp .sp-wktab .sp-wkq,.sp .sp-wkphone .sp-wkq{margin-bottom:.4rem}
+.sp .sp-wknotes{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.55rem;font-size:.875rem;line-height:1.45}
+.sp .sp-wkphone p{margin:.2rem 0 .5rem}
+/* What happened on the floor, and the assumptions folded to one line */
+.sp .sp-wkfacts{margin:.5rem 0 0;padding-left:1.2rem;font-size:.875rem;display:grid;gap:.3rem}
+.sp .sp-wkassume>.sp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem}
+.sp .sp-wkassume>.sp-bar h2{margin:0}
+.sp .sp-wkmore{margin:.6rem 0 .2rem}
+.sp .sp-wkcame{margin-left:.3rem;font-size:.75rem}
+.sp .sp-wkin input:disabled,.sp .sp-wkin select:disabled{background:var(--canvas);color:var(--muted)}
+/* "A destination is not empty": built like the other rules, its steps where those of Verify by scan sit */
+.sp .sp-g-dest [data-node=dwhen]{left:0;top:165px;width:15%}
+.sp .sp-g-dest [data-node=dif]{left:19.5%;top:195px;width:21%}
+.sp .sp-g-dest [data-node=dthen]{left:47%;top:165px;width:19%}
+.sp .sp-g-dest [data-node=dother]{left:47%;top:300px;width:19%}
+.sp .sp-g-dest [data-node=ddone]{left:74.5%;top:165px;width:25.5%}
+.sp .sp-g-dest [data-node=dlate]{left:74.5%;top:300px;width:25.5%}
+.sp .sp-wkrule{display:flex;flex-direction:column;gap:1rem}
+.sp .sp-wkrule .sp-sentence{margin:0}
+.sp .sp-nw{white-space:nowrap}
+.sp .sp-wktab .sp-wkans>div,.sp .sp-wkphone .sp-wkans>div{display:grid;grid-template-columns:8.75rem minmax(0,1fr);align-items:start;gap:.3rem .75rem}
+.sp .sp-wktab .sp-wkans .btn,.sp .sp-wkphone .sp-wkans .btn{width:100%;white-space:normal;line-height:1.3}
+.sp .sp-wktab .sp-wkans .meta,.sp .sp-wkphone .sp-wkans .meta{padding-top:.2rem}
+.sp .sp-wkruleback{display:flex;align-items:center;gap:.4rem .6rem;margin-left:auto}
+/* A lane top's count wraps rather than running into the next lane; the tops are measured with the rows, so this never moves them */
+.sp .sp-wktops .pl-top .mark{white-space:normal;max-width:100%}
+
+/* ===== Step 7, four fixes (12 December) ===== */
+/* Who sees what, directly under the Sat 22:00 row. It keeps to the part of the diary in view when the diary scrolls sideways,
+   so on a narrow window the three screens stack inside the window */
+.sp .sp-wkcal{container-type:inline-size}
+/* The rule's crumb stays on one line where the bar has room for it */
+@media (min-width:700px){.sp.sp-wk[data-view="dest"] #sp-trail{flex:0 1 auto}.sp.sp-wk[data-view="dest"] #sp-trail .pl-crumb{white-space:nowrap}}
+/* Where the diary has the room, the tablet gets the widest column: it carries the most words */
+@container (min-width:62rem){.sp .sp-wkhoopen .sp-wkscreens{grid-template-columns:20rem minmax(0,1.6fr) minmax(0,1fr)}}
+
+/* Step 8. A block moved for lack of room, or held, says so on more than one line; the facts that do not apply to the plan
+   that was sent say why; the panel's lead keeps the room every press needs */
+.sp .pl-task .meta.sp-wkwrap{white-space:normal}
+.sp .sp-wkfacts .sp-wkoff{color:var(--muted)}
+
+/* Step 9. Her mark: a solid square, where the system's is dashed; never amber, which is for questions. The list in a block's
+   detail, Put it back, and what the move changes. Compare says which option carries moves. */
+.sp .m-hand{color:var(--navy)}
+.sp .m-hand i{background:var(--navy);border-radius:2px}
+.sp .sp-wkhand{margin:.6rem 0 .1rem}
+.sp .sp-wkhandrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.sp .sp-wkhandrow label{font-size:.9375rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkhandrow select{min-height:2.75rem;padding:.4rem 1.9rem .4rem .6rem;border:1px solid var(--line-2);border-radius:8px;font:inherit;color:var(--navy);min-width:12.5rem;max-width:100%;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230B1A48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .55rem center;background-size:14px}
+.sp .sp-wkhandwas{display:block;margin-top:.45rem}
+.sp .sp-wkchg{margin:.2rem 0 0;padding-left:1.1rem;display:grid;gap:.3rem}
+.sp .sp-wkbyyou{display:block;margin-top:.15rem;font-weight:400}
+/* Step 9, part 2: Inbound only's second warning at the top of the Dock lane sits tight under the first, so the lanes' tops keep the
+   height they have in every option (the two lines take the room of a mark that wraps once) */
+.sp .sp-wktops .pl-top .mark+.mark{margin-top:-.3rem}
+
+/* ===== Step 10: the look of the weekend plan, part 1 (15 December) =====
+   The sample case at the foot of the page's menu, with Demo scenario's look, while the Shift plan is open. The plan's own head
+   holds nothing in this case now. */
+.sp-sidecase{display:contents}
+.sp-sidecase[hidden]{display:none}
+.sp.sp-wk .sp-head{display:none}
+.sp .sp-wkview[hidden],.sp .sp-wkghost[hidden]{display:none}
+/* The plan line: the state as a chip, the option's name at 17 px, the questions as an amber chip, the plan's buttons at the right */
+.sp .sp-wkst{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .9rem;margin:0}
+.sp .sp-wkpbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.5rem .75rem;margin-left:auto}
+.sp .sp-wkoptn{font-size:1.0625rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkchip{display:inline-flex;align-items:center;gap:.45rem;padding:.2rem .8rem;border-radius:2rem;font-size:.875rem;font-weight:600;line-height:1.45;white-space:nowrap}
+.sp .sp-wkchip i{flex:none;width:9px;height:9px;border-radius:50%}
+.sp .sp-wkdraft{border:1.5px dashed var(--line-2);background:#fff;color:var(--navy)}
+.sp .sp-wkdraft i{border:1.5px dashed var(--muted)}
+.sp .sp-wksent{border:1.5px solid var(--navy);background:var(--navy);color:#fff}
+.sp .sp-wksent i{background:#fff}
+.sp .sp-wkqchip{display:inline-flex;align-items:center;gap:.45rem;max-width:22rem;padding:.2rem .8rem;border:1px solid var(--amber-line);border-radius:1rem;background:var(--amber-soft);color:var(--amber-ink);font-size:.875rem;font-weight:600;line-height:1.45}
+.sp .sp-wkqchip i{flex:none;width:9px;height:9px;border:2px solid var(--amber);border-radius:2px}
+/* Four figures: a number at 24 px, weight 600, with its caption under it at 13 px in the quiet grey; the ages at the right */
+.sp .sp-wkline{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem 2rem;margin:1rem 0 2.25rem}
+.sp .sp-wkfigs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem 2.75rem}
+.sp .sp-wkfig{display:flex;flex-direction:column;max-width:20rem}
+.sp .sp-wkfig>strong{font-size:1.5rem;font-weight:600;line-height:1.25;color:var(--navy);font-variant-numeric:tabular-nums}
+.sp .sp-wkcap,.sp .sp-wkcap2{font-size:.8125rem;line-height:1.4;color:var(--muted)}
+.sp .sp-wkcap{margin-top:.2rem}
+.sp .sp-wkages{display:flex;flex-direction:column;align-items:flex-end;margin:0 0 0 auto;padding-top:.55rem;font-size:.8125rem;line-height:1.5;color:var(--muted);text-align:right}
+/* The slim line. Draft: it floats at the top of the window and slides down once the figures have left the screen. Sent: it is the
+   clock, pinned at all times. Its white runs the width of the page's main area. */
+.sp .sp-wkview>.sp-wkclock{position:sticky;top:0;z-index:9;margin:0 calc(-1*var(--wkpadr,0px)) 0 calc(-1*var(--wkpadl,0px))}
+.sp .sp-wkview>.sp-wkclock.sp-wkfloat{height:0;margin-top:-1rem;margin-bottom:-1rem}
+.sp .sp-wkslimbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .75rem;min-height:3.5rem;box-sizing:border-box;padding:.5rem var(--wkpadr,0px) .5rem var(--wkpadl,0px);background:#fff;box-shadow:0 1px 0 var(--line);transition:background-color 150ms,box-shadow 150ms}
+.sp .sp-wkclock:not(.sp-wkfloat):not(.sp-wkstuck)>.sp-wkslimbar{background-color:transparent;box-shadow:none}
+.sp .sp-wkfloat>.sp-wkslimbar{position:absolute;top:0;left:0;right:0;transform:translateY(-105%);visibility:hidden;transition:transform 250ms cubic-bezier(.22,.75,.2,1),visibility 0s linear 250ms}
+.sp .sp-wkfloat.sp-wkgone>.sp-wkslimbar{transform:none;visibility:visible;transition:transform 250ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkslimopt{font-size:.9375rem;font-weight:600;color:var(--navy);margin-right:.35rem}
+.sp .sp-wkslimfigs{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;font-size:.9375rem;color:var(--muted)}
+.sp .sp-wkslimfigs strong,.sp .sp-wkslimxin strong{font-weight:600;color:var(--navy)}
+.sp .sp-wkslimbar .sp-wktime{margin-right:.35rem}
+.sp .sp-wkslimx{position:absolute;top:0;bottom:0;right:var(--wkpadr,0px);display:flex;align-items:center;overflow:hidden;pointer-events:none}
+.sp .sp-wkslimxin{display:flex;align-items:center;gap:1rem;font-size:.9375rem;color:var(--muted);white-space:nowrap;transform:translateX(105%);visibility:hidden;transition:transform 250ms cubic-bezier(.22,.75,.2,1),visibility 0s linear 250ms}
+.sp .sp-wkgone .sp-wkslimxin{transform:none;visibility:visible;transition:transform 250ms cubic-bezier(.22,.75,.2,1)}
+/* The four lane names, one more slim row under the line while table rows are under it */
+.sp .sp-wklanesrow{position:absolute;top:100%;height:2.6rem;box-sizing:border-box;overflow:hidden;background:#fff;border:1px solid var(--line);border-top:0;box-shadow:0 8px 14px -10px rgba(11,26,72,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 200ms ease,visibility 0s linear 200ms}
+.sp .sp-wkclock.sp-wklanes .sp-wklanesrow{opacity:1;visibility:visible;transition:opacity 200ms ease}
+.sp .sp-wklanesin{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));height:100%}
+.sp .sp-wklanesin>div{display:flex;align-items:center;min-width:0;padding:0 .6rem;border-left:1px solid var(--line);font-size:.9375rem;font-weight:600;color:var(--navy);white-space:nowrap}
+.sp .sp-wklanesin>div:first-child{border-left:0}
+@media (prefers-reduced-motion: reduce){.sp .sp-wkslimbar,.sp .sp-wkslimxin,.sp .sp-wklanesrow{transition:none!important}}
+/* Step 12, part 5: one Sent chip. After sending, the clock line's chip waits in a slot that opens once the figures, and the plan
+   line above them, have left the screen: it slides in with the hours saved so far and the questions, and what follows it moves
+   along in the same 250 ms. Where it would make the line taller it stays away, as the extras do */
+.sp .sp-wkchipslot{flex:none;display:inline-flex;overflow:hidden;width:0;margin-right:-.75rem;transition:width 250ms cubic-bezier(.22,.75,.2,1),margin-right 250ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkchipslot>.sp-wkchip{flex:none;transform:translateX(-105%);visibility:hidden;transition:transform 250ms cubic-bezier(.22,.75,.2,1),visibility 0s linear 250ms}
+.sp .sp-wkchipon .sp-wkchipslot{width:var(--wkchipw,8.5rem);margin-right:0}
+.sp .sp-wkchipon .sp-wkchipslot>.sp-wkchip{transform:none;visibility:visible;transition:transform 250ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wknotr .sp-wkchipslot,.sp .sp-wknotr .sp-wkchipslot>.sp-wkchip{transition:none!important}
+@media (prefers-reduced-motion: reduce){.sp .sp-wkchipslot,.sp .sp-wkchipslot>.sp-wkchip{transition:none!important}}
+/* The handover line: the time and the word Handover in navy, the rest at 13 px; 38 px high, the live shift's 44 px. The band takes
+   one colour with the time beside it: grey once the shift has ended, a soft blue while it is live, white before it starts. It
+   keeps to the part of the diary in view when the diary scrolls sideways. */
+.sp .sp-wkrow>.pl-col{grid-row:2}
+.sp .sp-wkband{grid-column:1/-1;grid-row:1;position:sticky;left:0;z-index:1;width:100cqw;box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line)}
+.sp .sp-wkdone>.sp-wkband{background:#F6F6F8}
+.sp .sp-wklive{background:#F3F7FE}
+.sp .sp-wklive>.sp-wkband{background:#E6F0FD}
+.sp .sp-wkbline{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:start;min-height:38px;box-sizing:border-box}
+.sp .sp-wklive .sp-wkbline{min-height:44px}
+.sp .sp-wkbline>.pl-time{margin:0;padding:9px .55rem 0 0;font-size:.8125rem;font-weight:600;line-height:20px;color:var(--navy);text-align:right;white-space:nowrap}
+.sp .sp-wkho{grid-column:2;margin:0;padding:9px .75rem;font-size:.8125rem;line-height:20px;color:var(--muted)}
+.sp .sp-wklive .sp-wkbline>.pl-time,.sp .sp-wklive .sp-wkho{padding-top:12px}
+.sp .sp-wklive .sp-wkho{padding-bottom:12px}
+.sp .sp-wkhow{font-size:.90625rem;font-weight:600;color:var(--navy);margin-right:.65rem}
+.sp .sp-wkhol{color:var(--muted)}
+.sp .sp-wklive .sp-wkhov{color:var(--navy)}
+.sp .sp-wkhoctl{grid-column:3;align-self:start;display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.sp .sp-wkhoctl.btn{margin:7px .6rem 0 0;min-height:30px;padding:.15rem .6rem .15rem .75rem;font-size:.8125rem;background:#fff}
+.sp .sp-wklink{margin:5px .45rem 0 0;padding:.2rem .4rem;border:0;border-radius:6px;background:none;font:inherit;font-size:.8125rem;font-weight:600;color:var(--navy);cursor:pointer}
+.sp .sp-wklink:hover{text-decoration:underline;text-underline-offset:2px}
+.sp .sp-wkchev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* Opened, the handover in full under its line, in columns; a faint shadow from its bottom edge across the full width */
+.sp .sp-wkopen>.sp-wkband{border-bottom-color:transparent}
+.sp .sp-wkhoopen{position:relative;padding:.2rem 1.25rem 1.35rem calc(84px + .75rem + 8px)}
+.sp .sp-wkhoopen::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(rgba(11,26,72,.16),rgba(11,26,72,0));pointer-events:none}
+.sp .sp-wkhocols{display:flex;flex-wrap:wrap;gap:1.1rem 2.5rem}
+.sp .sp-wkhocol{flex:1 1 11rem;min-width:0}
+.sp .sp-wkhocol.sp-wkwide{flex-grow:1.8}
+.sp .sp-wkhoh{margin:0 0 .3rem;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkhocol>p:not(.sp-wkhoh),.sp .sp-wkhocol>ul{margin:0 0 1rem;font-size:.90625rem;line-height:1.5;color:var(--navy)}
+.sp .sp-wkhocol>ul{padding-left:1.15rem}
+.sp .sp-wkhocol>ul li+li{margin-top:.15rem}
+.sp .sp-wkhocol>:last-child{margin-bottom:0}
+.sp .sp-wkwhoh{margin:1.6rem 0 0;font-size:1rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkhoopen .sp-wkscreens{margin-top:.6rem}
+/* The time line: directly under the live line when closed; 20 px under the opened handover, so its shadow shows, when open */
+.sp .sp-wknowbox{z-index:2}
+.sp .sp-wklive.sp-wkopen>.sp-wknowbox{margin-top:20px}
+.sp .sp-wklive.sp-wkopen>.sp-wkcell{padding-top:30px}
+.sp .sp-wkopen:not(.sp-wklive)>.sp-wkcell{padding-top:14px}
+/* Tasks get more air: 4 px between title and text, 8 px before the status lines, 3 px between them; the same in People and under
+   the scan pills */
+.sp .sp-wkcell>.pl-task{padding:9px 11px 10px}
+.sp .sp-wkcell>.pl-task>.meta{margin-top:4px}
+.sp .sp-wkcell>.pl-task>.mark{margin-top:3px}
+.sp .sp-wkcell>.pl-task>.meta+.mark{margin-top:8px}
+.sp .sp-wkcell>.sp-wknote>.meta{margin-top:3px}
+.sp .sp-wkcell>.sp-wknote>strong+.meta{margin-top:4px}
+/* A handover opens and closes in about 250 ms: the band grows from its line, the label changes at once */
+html.sp-wkmove .sp .sp-wkband{view-transition-class:wkband}
+html.sp-wkmove .sp .sp-wkrow{view-transition-class:wkrow}
+html.sp-wkmove.sp-wkfast::view-transition-group(*){animation-duration:250ms}
+html.sp-wkmove.sp-wkfast::view-transition-group(*.wkband),html.sp-wkmove.sp-wkfast::view-transition-group(*.wkrow){overflow:hidden}
+/* A level or time choice not built for this case: that view of the first case, blurred, faded and inert, fading to the page's
+   colour, under a white card; the cross-fade takes about 250 ms and the card fades in after it */
+.sp .sp-wkghost{position:relative;margin-top:2.25rem}
+.sp .sp-wkghostin{display:flex;flex-direction:column;gap:1rem;max-height:46rem;overflow:hidden;filter:blur(2.5px);opacity:.45;pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)}
+.sp.sp-wk .sp-wkghostin .sp-transport{display:flex}
+.sp .sp-wkghoststrip{align-self:flex-start;margin:0}
+.sp .sp-wkghostcard{position:absolute;top:9.5rem;left:50%;width:min(26rem,calc(100% - 2rem));box-sizing:border-box;transform:translateX(-50%);box-shadow:0 12px 32px -12px rgba(11,26,72,.35);animation:sp-wkcardin 200ms ease-out 250ms both}
+.sp .sp-wkghostcard h2{margin:0;font-size:1.125rem}
+@keyframes sp-wkcardin{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.sp .sp-wkghostcard{animation:none}}
+html.sp-leveling.sp-wkghosting::view-transition-group(root),html.sp-leveling.sp-wkghosting::view-transition-old(root),html.sp-leveling.sp-wkghosting::view-transition-new(root){animation-duration:250ms}
+
+/* ===== Step 11: the three devices at every live handover (15 December) =====
+   Who sees what ends the live shift's opened handover: the lead in navy, then the three screens. The phone lists the questions
+   that are hers, each with what happens if it is left open and an Answer that opens its sheet. */
+.sp .sp-wkwho .sp-wklead{margin:.3rem 0 0;font-size:.9375rem;line-height:1.5;color:var(--navy)}
+.sp .sp-wkphn{margin:0 0 .6rem;font-size:1rem}
+.sp .sp-wkphq{padding:.7rem 0 .8rem;border-top:1px solid var(--line)}
+.sp .sp-wkphq p{margin:0}
+.sp .sp-wkphq p+p{margin-top:.25rem}
+.sp .sp-wkphq .btn{margin-top:.6rem}
+.sp .sp-wkphq:last-child{padding-bottom:0}
+
+/* ===== Step 14: the second round on the look (15 December) ===== */
+/* Part 1. A job opens in a popover anchored to it, with a small arrow pointing at it, as an event does in a calendar app. Its
+   place is set by the script: beside the job, on the right or flipped to the left, or centred over the plan. The arrow points at
+   the job; the popover grows out of it in about 160 ms and closes the same way. */
+.sp .sp-wkpop{position:fixed;inset:auto;left:0;top:0;z-index:30;box-sizing:border-box;width:372px;max-width:calc(100vw - 16px);height:auto;max-height:none;margin:0;padding:0;border:1px solid var(--line-2);border-radius:12px;background:var(--paper);color:var(--navy);box-shadow:0 18px 40px -16px rgba(11,26,72,.36),0 2px 6px rgba(11,26,72,.08);overflow:visible;transform-origin:50% 50%}
+.sp .sp-wkpop:not([open]){display:none}
+.sp .sp-wkpop[data-side="r"]{transform-origin:-11px var(--ay,50%)}
+.sp .sp-wkpop[data-side="l"]{transform-origin:calc(100% + 11px) var(--ay,50%)}
+.sp .sp-wkpopin{max-height:var(--mh,80vh);overflow:auto;overscroll-behavior:contain;border-radius:11px}
+.sp .sp-wkarrow{position:absolute;top:calc(var(--ay,50%) - 7px);z-index:1;width:14px;height:14px;box-sizing:border-box;background:var(--paper);border:1px solid var(--line-2);transform:rotate(45deg);pointer-events:none}
+.sp .sp-wkpop[data-side="r"] .sp-wkarrow{left:-8px;border-top-color:transparent;border-right-color:transparent}
+.sp .sp-wkpop[data-side="l"] .sp-wkarrow{right:-8px;border-bottom-color:transparent;border-left-color:transparent}
+.sp .sp-wkpop[data-side="c"] .sp-wkarrow{display:none}
+/* When a change made inside it moves its job, the popover travels with the job and shows its new words at once */
+html.sp-wkmove::view-transition-old(wk-pop){display:none}
+html.sp-wkmove::view-transition-new(wk-pop){animation:none}
+@keyframes sp-wkgrow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes sp-wkshrink{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
+.sp .sp-wkpop.sp-wkgrow{animation:sp-wkgrow 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkpop.sp-wkclosing{animation:sp-wkshrink 160ms cubic-bezier(.4,0,.7,.2) both;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.sp .sp-wkpop{animation:none!important}}
+/* Its parts, each a band of its own, with a hairline between */
+.sp .sp-wkpsec{padding:13px 20px 14px}
+.sp .sp-wkpsec+.sp-wkpsec{border-top:1px solid var(--line)}
+.sp .sp-wkptitle{display:flex;align-items:flex-start;gap:.5rem}
+.sp .sp-wkptitle h2{flex:1;display:flex;align-items:flex-start;gap:.55rem;min-width:0;margin:0;font-size:1.0625rem;line-height:1.35}
+.sp .sp-wkptitle h2 .kind{flex:none;margin-top:.28em}
+.sp .sp-wkptitle h2:focus{outline:none}
+.sp .sp-wkx{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;margin:-5px -9px -4px 0;padding:0;border:0;border-radius:8px;background:none;color:var(--navy);cursor:pointer}
+.sp .sp-wkx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.sp .sp-wkx:hover{background:var(--hover-surface)}
+.sp .sp-wkpmarks{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.55rem 0 0}
+.sp .sp-wkpmarks .mark{white-space:normal;align-items:flex-start}
+.sp .sp-wkpmarks .mark i{margin-top:.2em}
+.sp .sp-wkpsay{margin:.6rem 0 0;font-size:.9375rem;line-height:1.45;color:var(--navy)}
+.sp .sp-wkpline{margin:.55rem 0 0;font-size:.875rem;line-height:1.45;color:var(--muted)}
+.sp .sp-wkprow{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
+.sp .sp-wkplab{font-size:.875rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkpstate{font-size:.875rem;color:var(--muted);text-align:right}
+.sp .sp-wkpstate.sp-wkamb{color:var(--amber-ink);font-weight:600}
+.sp .sp-wkpop .sp-wkhandrow{flex-wrap:nowrap;gap:.75rem}
+.sp .sp-wkpop .sp-wkhandrow select{flex:1 1 9rem;min-width:0}
+.sp .sp-wkpop .sp-wkhandrow .btn{flex:none}
+.sp .sp-wkpop .sp-wkchg{margin:.45rem 0 0;font-size:.9375rem;line-height:1.45}
+.sp .sp-wkpop .sp-wkdl{margin:.4rem 0 0}
+.sp .sp-wkpop .sp-wkdl dt:first-child{margin-top:.5rem}
+/* The scan a re-slot rests on: a bar that fills with its age against the limit, amber with 2 h or less left */
+.sp .sp-wkrests{margin-top:1rem}
+.sp .sp-wkpsec>.sp-wkrests:first-child{margin-top:0}
+.sp .sp-wkage{display:block;position:relative;height:6px;margin:.55rem 0 0;border-radius:3px;background:var(--line)}
+.sp .sp-wkage>i{position:absolute;left:0;top:0;bottom:0;width:var(--f);border-radius:3px;background:var(--navy)}
+.sp .sp-wkage.sp-wkamb>i{background:var(--amber)}
+.sp .sp-wkage::after{content:"";position:absolute;right:0;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--navy)}
+/* A question: the question, then two tiles side by side */
+.sp .sp-wkpop .sp-wkq{margin-top:.75rem;padding:12px 12px 11px;border-radius:10px}
+.sp .sp-wkqq{margin:0;font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--navy)}
+.sp .sp-wkpop .sp-wkans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:.7rem}
+.sp .sp-wktile{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;min-width:0;padding:9px 10px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--paper);font:inherit;text-align:left;color:var(--navy);cursor:pointer}
+.sp .sp-wktile:hover:not(:disabled){border-color:var(--navy)}
+.sp .sp-wktile[aria-pressed="true"]{background:var(--selection-surface);border-color:var(--selection-outline);box-shadow:inset 0 0 0 1px var(--selection-outline)}
+.sp .sp-wktile:disabled{cursor:default}
+.sp .sp-wktile:disabled:not([aria-pressed="true"]){opacity:.6}
+.sp .sp-wktl{font-size:.875rem;font-weight:600;line-height:1.3}
+.sp .sp-wkth{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.25rem;font-size:.8125rem;line-height:1.3;color:var(--muted)}
+.sp .sp-wkth strong{white-space:nowrap}
+.sp .sp-wkth strong{font-size:1.1875rem;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.sp .sp-wkts{font-size:.8125rem;line-height:1.35;color:var(--muted)}
+.sp .sp-wkqleft{margin:.7rem 0 0}
+/* Done in three stages: across the full width, the first stage at the left edge, the second in the middle, the third at the right */
+.sp .sp-wkstg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.8rem 0 0;padding:0;list-style:none}
+.sp .sp-wkstg::before,.sp .sp-wkstg::after{content:"";position:absolute;top:5px;height:2px;border-radius:1px;background:var(--line)}
+.sp .sp-wkstg::before{left:6px;right:50%}
+.sp .sp-wkstg::after{left:50%;right:6px}
+.sp .sp-wkstg.sp-wkg2::before,.sp .sp-wkstg.sp-wkg3::after{background:var(--navy)}
+.sp .sp-wkstg>li{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;font-size:.8125rem;line-height:1.35;color:var(--muted)}
+.sp .sp-wkstg>li:nth-child(2){align-items:center;text-align:center}
+.sp .sp-wkstg>li:nth-child(3){align-items:flex-end;text-align:right}
+.sp .sp-wkstg>li>.mark{display:flex;align-items:center;justify-content:center;width:12px;height:12px;background:var(--paper);box-shadow:0 0 0 3px var(--paper)}
+.sp .sp-wkring{display:block;width:12px;height:12px;box-sizing:border-box;border:1.5px solid var(--line-2);border-radius:50%;background:var(--paper);box-shadow:0 0 0 3px var(--paper)}
+.sp .sp-wkstg>li>b{margin-top:.55rem;font-size:.875rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkcnt{margin-top:.3rem;font-size:.875rem;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.sp .sp-wkcnt.sp-wkdue{font-weight:400;color:var(--muted)}
+.sp .sp-wkcnt.sp-wkamb{color:var(--amber-ink)}
+.sp .sp-wkpwarn{margin:.85rem 0 0;padding:9px 12px;border:1px solid var(--amber-line);border-radius:8px;background:var(--amber-soft);font-size:.875rem;line-height:1.45;color:var(--navy)}
+.sp .sp-wkpafter{margin:.6rem 0 0}
+/* The rule its moves follow, opened as Rules for this plan opens it */
+.sp .sp-wkprule{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;padding:12px 16px 13px 20px;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;color:var(--navy);cursor:pointer}
+.sp .sp-wkprule:hover{background:var(--hover-surface)}
+.sp .sp-wkprule strong{display:block;margin-top:.15rem;font-size:.9375rem;font-weight:600}
+.sp .sp-wkprule .sp-wkchev{flex:none;width:16px;height:16px}
+/* The chosen job keeps the selection outline while its popover is open */
+.sp .sp-wkrow>.sp-wkcell>.pl-task.sp-wkchosen{border-color:var(--selection-outline);box-shadow:0 0 0 1px var(--selection-outline)}
+.sp .sp-wkrow>.sp-wkcell>.sp-wkscan.sp-wkchosen{box-shadow:0 0 0 2px var(--selection-outline)}
+
+/* Part 2. A calmer page. Jobs by time: in a shift that is over, flat on the canvas grey with no outline, the title in the quiet ink;
+   in the running shift, white and raised; in a shift to come, white with a hairline. Never a dashed outline: the Draft chip says
+   it is a draft. */
+.sp .sp-wkcell>.pl-task{border:1px solid var(--line);background:var(--paper)}
+.sp .sp-wkdone>.sp-wkcell>.pl-task{border-color:transparent;background:var(--canvas)}
+.sp .sp-wkdone>.sp-wkcell>.pl-task>b{color:var(--text-finished)}
+.sp .sp-wklive>.sp-wkcell>.pl-task{border-color:transparent;box-shadow:0 1px 2px rgba(11,26,72,.08),0 4px 12px -4px rgba(11,26,72,.16)}
+.sp .sp-wkrow>.sp-wkcell>.pl-task:hover{border-color:var(--navy)}
+.sp .sp-wklive>.sp-wkcell>.pl-task.sp-wkchosen{border-color:var(--selection-outline);box-shadow:0 0 0 1px var(--selection-outline),0 4px 12px -4px rgba(11,26,72,.16)}
+/* Lines: one between rows, the handover line keeping its tint and losing its rule; the lines between lanes much fainter; a new
+   day a slightly stronger line, 1 px */
+.sp .sp-wkband{border-bottom:0}
+.sp .sp-wkrow.sp-wkday{border-top-width:1px}
+.sp .sp-wkrow>.pl-col,.sp .sp-wktops>.pl-top{border-left-color:rgba(11,26,72,.055)}
+.sp .sp-wklanesin>div{border-left-color:rgba(11,26,72,.055)}
+/* Weight: on every row that is not running, its time, Handover, More details and the people step down to medium, in the muted ink */
+.sp .sp-wkrow:not(.sp-wklive) .sp-wkbline>.pl-time,.sp .sp-wkrow:not(.sp-wklive) .sp-wkhow,.sp .sp-wkrow:not(.sp-wklive) .sp-wklink,.sp .sp-wkrow:not(.sp-wklive)>.sp-wkcell>.sp-wknote>strong{font-weight:500;color:var(--muted)}
+/* The time line and its pill take the running-time blue */
+.sp .sp-wknowbox>.pl-now{top:0;border-top-color:var(--time-running);transition:top 250ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wknowbox>.pl-now span{background:var(--time-running)}
+@media (prefers-reduced-motion: reduce){.sp .sp-wknowbox>.pl-now{transition:none}}
+
+/* Part 3. The robot's scan is a line, first in its cell, with the people beside it and the jobs under it */
+.sp .sp-wkscanrow{grid-template-rows:auto auto 1fr}
+.sp .sp-wkscanrow>.pl-col{grid-row:2/span 2}
+.sp .sp-wkscanrow>.sp-wkstrip{padding-bottom:10px}
+.sp .sp-wkscanrow>.sp-wkjobs{grid-row:3;padding-top:10px}
+.sp .sp-wkscanrow.sp-wkopen>.sp-wkjobs{padding-top:10px}
+.sp .sp-wkscan{position:relative;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;margin:0 .3rem;padding:2px 0 3px;border:0;border-radius:6px;background:none;font:inherit;font-size:.8125rem;line-height:1.35;text-align:left;color:var(--navy);cursor:pointer}
+.sp .sp-wkscan:hover .sp-wkscant{text-decoration:underline;text-underline-offset:2px}
+.sp .sp-wkscant{font-weight:600;color:var(--navy)}
+.sp .sp-wkown .sp-wkscant{font-weight:500;color:var(--muted)}
+.sp .sp-wkbar{position:relative;display:block;height:16px;margin:7px 0 0}
+.sp .sp-wkbar>.sp-wkticks{position:absolute;left:0;top:0;width:100%;height:16px;overflow:visible;clip-path:inset(-2px calc(100% - var(--p,0%)) -2px 0)}
+.sp .sp-wkticks line{stroke-width:1px;shape-rendering:crispEdges}
+.sp .sp-wktg line{stroke:rgba(11,26,72,.3)}
+.sp :is(.sp-wks-not,.sp-wks-run,.sp-wks-wait) .sp-wktc{display:none}
+.sp .sp-wktm line{stroke:rgba(28,116,72,.5)}
+.sp .sp-wktx line{stroke:var(--amber);stroke-width:1.5px}
+.sp .sp-wkrest{position:absolute;left:var(--p,0%);right:0;top:7px;height:2px;background:var(--navy)}
+.sp .sp-wkown .sp-wkrest{background:var(--muted)}
+.sp .sp-wkcur{display:none;position:absolute;left:var(--p,0%);top:-1px;width:2px;height:18px;margin-left:-1px;border-radius:1px;background:var(--time-running)}
+.sp .sp-wks-run .sp-wkcur{display:block;animation:sp-wkblink 420ms ease-in-out infinite alternate}
+@keyframes sp-wkblink{from{opacity:1}to{opacity:.25}}
+.sp .sp-wkfade .sp-wktc,.sp .sp-wkfade .sp-wkscanw{animation:sp-wkfadein 260ms ease-out both}
+@keyframes sp-wkfadein{from{opacity:0}to{opacity:1}}
+.sp .sp-wkscanw{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:6px;font-size:.75rem;color:var(--muted)}
+.sp .sp-wkscanw[hidden]{display:none}
+.sp .sp-wkscanw strong{font-weight:600;color:var(--navy)}
+.sp .sp-wkfound{margin-top:3px;font-size:.75rem;font-weight:500;color:var(--muted)}
+.sp .sp-wkscanw .mark{margin-top:3px;font-size:.75rem;white-space:normal;align-items:flex-start}
+.sp .sp-wkscanw .mark i{margin-top:.15em}
+@media (prefers-reduced-motion: reduce){.sp .sp-wks-run .sp-wkcur,.sp .sp-wkfade .sp-wktc,.sp .sp-wkfade .sp-wkscanw{animation:none}}
+
+/* Part 4. The time line in the running shift: above the scans until their results are in, then below them */
+.sp .sp-wkscanrow>.sp-wknowbox{grid-row:2}
+.sp .sp-wknowbox.sp-wkbelow>.pl-now{top:100%}
+
+/* ===== Step 15: one control for how much time the plan shows =====
+   Closed, a select-like button that shows the choice; open, a short list of ends, or a small calendar inside the same dropdown.
+   Same paper, hairline and shadow as the job popover. */
+.sp .sp-wkrange{position:relative;display:inline-flex}
+.sp .sp-wkrangebtn{display:inline-flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:9.25rem;min-height:2.25rem;padding:.3rem .6rem .3rem .8rem;border:1px solid var(--line-2);border-radius:8px;background:var(--paper);font:inherit;font-size:.875rem;font-weight:600;line-height:1.3;color:var(--navy);white-space:nowrap;cursor:pointer}
+.sp .sp-wkrangebtn:hover{background:var(--hover-surface)}
+.sp .sp-wkrangebtn[aria-expanded="true"]{border-color:var(--navy)}
+.sp .sp-wkrangebtn .sp-wkchev{flex:none;transition:transform 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkrangebtn[aria-expanded="true"] .sp-wkchev{transform:rotate(180deg)}
+.sp .sp-wkrangepop{position:absolute;top:calc(100% + 6px);right:0;z-index:40;box-sizing:border-box;width:296px;max-width:calc(100vw - 16px);padding:6px;border:1px solid var(--line-2);border-radius:12px;background:var(--paper);color:var(--navy);box-shadow:0 18px 40px -16px rgba(11,26,72,.36),0 2px 6px rgba(11,26,72,.08);transform-origin:calc(100% - 28px) 0}
+.sp .sp-wkrangepop[hidden]{display:none}
+@keyframes sp-wkrgrow{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+.sp .sp-wkrangepop.sp-wkrgrow{animation:sp-wkrgrow 150ms cubic-bezier(.22,.75,.2,1)}
+/* The list: every line an end, and on its right where that end is. The chosen line carries a check mark. */
+.sp .sp-wkrlist{margin:0;padding:0;list-style:none}
+.sp .sp-wkropt{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:.45rem;min-height:36px;padding:5px 10px 5px 6px;border-radius:8px;font-size:.875rem;line-height:1.3;color:var(--navy);cursor:pointer}
+.sp .sp-wkropt:hover{background:var(--hover-surface)}
+.sp .sp-wkropt:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.sp .sp-wkropt[aria-selected="true"]{font-weight:600;color:var(--selection-text)}
+.sp .sp-wkrchk{display:flex;color:var(--selection-outline)}
+.sp .sp-wkrchk .sp-wkchev{width:16px;height:16px;stroke-width:2.1}
+.sp .sp-wkre{display:inline-flex;align-items:center;gap:.3rem;font-size:.8125rem;font-weight:500;color:var(--muted);white-space:nowrap}
+.sp .sp-wkropt[data-end="pick"]{margin-top:7px}
+.sp .sp-wkropt[data-end="pick"]::before{content:"";position:absolute;left:6px;right:6px;top:-4px;border-top:1px solid var(--line)}
+/* The calendar */
+.sp .sp-wkrcal{padding:2px 4px 4px}
+.sp .sp-wkrcalh{display:flex;align-items:center;gap:.3rem}
+.sp .sp-wkrback{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;color:var(--navy);cursor:pointer}
+.sp .sp-wkrback:hover{background:var(--hover-surface)}
+.sp .sp-wkrback .sp-wkchev{width:16px;height:16px}
+.sp .sp-wkrcalh h3{margin:0;font-size:.9375rem;font-weight:600;line-height:1.3}
+.sp .sp-wkrmonth{margin:8px 0 2px 6px;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkrgrid{width:100%;border-collapse:separate;border-spacing:0 3px;table-layout:fixed}
+.sp .sp-wkrgrid th{padding:2px 0 3px;font-size:.6875rem;font-weight:600;color:var(--muted);text-align:center}
+.sp .sp-wkrgrid td{padding:0;text-align:center}
+.sp .sp-wkrd{position:relative;display:block;width:100%;height:34px;padding:0;border:0;border-radius:0;background:none;font:inherit;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--navy);cursor:pointer}
+.sp .sp-wkrd:hover:not([aria-disabled="true"]):not(.sp-wkrin){background:var(--hover-surface);border-radius:17px}
+.sp .sp-wkrd[aria-disabled="true"]{color:var(--unk);cursor:default}
+.sp .sp-wkrd:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;border-radius:17px}
+/* The range from today to the day pointed at: pale violet, the end day with the violet edge */
+.sp .sp-wkrd.sp-wkrin{background:var(--selection-surface)}
+.sp .sp-wkrd.sp-wkrfrom{border-radius:17px 0 0 17px}
+.sp .sp-wkrd.sp-wkrto{border-radius:0 17px 17px 0;box-shadow:inset 0 0 0 1.5px var(--selection-outline);font-weight:600;color:var(--selection-text)}
+.sp .sp-wkrd.sp-wkrfrom.sp-wkrto{border-radius:17px}
+/* Today: a dot in the running time's blue. The deadline: the plan's dashed mark, as on its last row. */
+.sp .sp-wkrd.sp-wkrtoday::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--time-running)}
+.sp .sp-wkrd.sp-wkrdue::before{content:"";position:absolute;top:4px;bottom:4px;left:50%;width:26px;margin-left:-13px;box-sizing:border-box;border:1.5px dashed var(--muted);border-radius:50%}
+.sp .sp-wkrupto{display:flex;align-items:center;gap:6px;margin:8px 2px 0;padding-top:10px;border-top:1px solid var(--line)}
+.sp .sp-wkrul{margin-right:auto;font-size:.8125rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkrh{min-width:4rem;min-height:2rem;padding:.25rem .55rem;border:1px solid var(--line-2);border-radius:8px;background:var(--paper);font:inherit;font-size:.8125rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--navy);cursor:pointer}
+.sp .sp-wkrh:hover:not(:disabled){background:var(--hover-surface)}
+.sp .sp-wkrh[aria-pressed="true"]{background:var(--selection-surface);border-color:var(--selection-outline);color:var(--selection-text)}
+.sp .sp-wkrh:disabled{border-color:var(--line);color:var(--unk);cursor:default}
+.sp .sp-wkrnote{margin:10px 2px 2px;font-size:.75rem;line-height:1.45;color:var(--muted)}
+/* The rows to the chosen end. A row past it is drawn hidden, so what leads to it can find it. One quiet line closes the plan. */
+.sp .sp-wkrow[hidden]{display:none}
+.sp .sp-wkgoes{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;width:100cqw;box-sizing:border-box;padding:12px 16px 14px 96px;border-top:1px solid var(--line);background:var(--paper)}
+.sp .sp-wkgoes p{margin:0;font-size:.8125rem;line-height:20px;color:var(--muted)}
+/* When the end moves later the new rows unfold downward, about 200 ms each and 40 ms apart; when it moves earlier they fold back up */
+@keyframes sp-wkunfold{from{max-height:0;opacity:0}to{max-height:var(--h);opacity:1}}
+@keyframes sp-wkfold{from{max-height:var(--h);opacity:1}to{max-height:0;opacity:0}}
+.sp .sp-wkunfold{min-height:0!important;overflow:clip;animation:sp-wkunfold 200ms cubic-bezier(.22,.75,.2,1) calc(var(--k,0)*40ms) both}
+.sp .sp-wkfold{min-height:0!important;overflow:clip;animation:sp-wkfold 200ms cubic-bezier(.4,0,.7,.2) calc(var(--k,0)*40ms) both}
+/* The same within a move of the clock: each row that comes or goes is one picture, its time pill apart */
+@keyframes sp-wkopen{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sp-wkshut{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
+html.sp-wkmove .sp .sp-wkrow:is([data-vin],[data-vout]) [data-wkvt]:not(.pl-now){view-transition-name:none}
+html.sp-wkmove .sp .sp-wkrow[data-vin="0"]{view-transition-class:wkrow wkin}
+html.sp-wkmove .sp .sp-wkrow[data-vin="1"]{view-transition-class:wkrow wkin wkd1}
+html.sp-wkmove .sp .sp-wkrow[data-vin="2"]{view-transition-class:wkrow wkin wkd2}
+html.sp-wkmove .sp .sp-wkrow[data-vin="3"]{view-transition-class:wkrow wkin wkd3}
+html.sp-wkmove .sp .sp-wkrow[data-vin="4"]{view-transition-class:wkrow wkin wkd4}
+html.sp-wkmove .sp .sp-wkrow[data-vin="5"]{view-transition-class:wkrow wkin wkd5}
+html.sp-wkmove .sp .sp-wkrow[data-vin="6"]{view-transition-class:wkrow wkin wkd6}
+html.sp-wkmove .sp .sp-wkrow[data-vin="7"]{view-transition-class:wkrow wkin wkd7}
+html.sp-wkmove .sp .sp-wkrow[data-vin="8"]{view-transition-class:wkrow wkin wkd8}
+html.sp-wkmove .sp .sp-wkrow[data-vin="9"]{view-transition-class:wkrow wkin wkd9}
+html.sp-wkmove .sp .sp-wkrow[data-vout="0"]{view-transition-class:wkrow wkout}
+html.sp-wkmove .sp .sp-wkrow[data-vout="1"]{view-transition-class:wkrow wkout wkd1}
+html.sp-wkmove .sp .sp-wkrow[data-vout="2"]{view-transition-class:wkrow wkout wkd2}
+html.sp-wkmove .sp .sp-wkrow[data-vout="3"]{view-transition-class:wkrow wkout wkd3}
+html.sp-wkmove .sp .sp-wkrow[data-vout="4"]{view-transition-class:wkrow wkout wkd4}
+html.sp-wkmove .sp .sp-wkrow[data-vout="5"]{view-transition-class:wkrow wkout wkd5}
+html.sp-wkmove .sp .sp-wkrow[data-vout="6"]{view-transition-class:wkrow wkout wkd6}
+html.sp-wkmove .sp .sp-wkrow[data-vout="7"]{view-transition-class:wkrow wkout wkd7}
+html.sp-wkmove .sp .sp-wkrow[data-vout="8"]{view-transition-class:wkrow wkout wkd8}
+html.sp-wkmove .sp .sp-wkrow[data-vout="9"]{view-transition-class:wkrow wkout wkd9}
+html.sp-wkmove::view-transition-new(*.wkin){animation:sp-wkopen 200ms cubic-bezier(.22,.75,.2,1) both}
+html.sp-wkmove::view-transition-old(*.wkout){animation:sp-wkshut 200ms cubic-bezier(.4,0,.7,.2) both}
+html.sp-wkmove::view-transition-new(*.wkd1),html.sp-wkmove::view-transition-old(*.wkd1){animation-delay:40ms}
+html.sp-wkmove::view-transition-new(*.wkd2),html.sp-wkmove::view-transition-old(*.wkd2){animation-delay:80ms}
+html.sp-wkmove::view-transition-new(*.wkd3),html.sp-wkmove::view-transition-old(*.wkd3){animation-delay:120ms}
+html.sp-wkmove::view-transition-new(*.wkd4),html.sp-wkmove::view-transition-old(*.wkd4){animation-delay:160ms}
+html.sp-wkmove::view-transition-new(*.wkd5),html.sp-wkmove::view-transition-old(*.wkd5){animation-delay:200ms}
+html.sp-wkmove::view-transition-new(*.wkd6),html.sp-wkmove::view-transition-old(*.wkd6){animation-delay:240ms}
+html.sp-wkmove::view-transition-new(*.wkd7),html.sp-wkmove::view-transition-old(*.wkd7){animation-delay:280ms}
+html.sp-wkmove::view-transition-new(*.wkd8),html.sp-wkmove::view-transition-old(*.wkd8){animation-delay:320ms}
+html.sp-wkmove::view-transition-new(*.wkd9),html.sp-wkmove::view-transition-old(*.wkd9){animation-delay:360ms}
+@media (prefers-reduced-motion: reduce){.sp .sp-wkrangepop,.sp .sp-wkunfold,.sp .sp-wkfold{animation:none!important}.sp .sp-wkrangebtn .sp-wkchev{transition:none}}
+
+/* ===== Step 16: the frame of the plan page =====
+   The head in the Morning brief's style (small line, title, lead, one row of controls, the card with the figures as tiles), the
+   plan picker's sheet, the bar at the foot of the window and the two short lists. */
+.sp.sp-wk[data-view="lanes"] .pl-bar{display:block}
+.sp.sp-wk[data-view="lanes"] #sp-trail{margin:0}
+.sp .sp-wksmall{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;margin:0 0 .45rem}
+.sp .sp-wksmall:focus{outline:none}
+.sp .sp-wksmall .sp-wkchip{font-size:.8125rem;padding:.12rem .7rem}
+.sp h1.sp-wktitle{margin:0 0 .5rem}
+.sp .sp-wkintro{margin:0;max-width:47.5rem}
+.sp .sp-wkintro .sp-wkll{font:inherit;color:var(--violet);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.sp.sp-wkghosted .sp-wkintro{display:none}
+/* One row of controls: the level on the left, the plan picker and the time control on the right */
+.sp.sp-wk[data-view="lanes"] #sp-level{margin-top:1.25rem}
+.sp .sp-wkctls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.6rem;margin-left:auto}
+.sp .sp-wkplanbtn{display:inline-flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:.3rem .6rem .3rem .8rem;border:1px solid var(--line-2);border-radius:8px;background:var(--paper);font:inherit;font-size:.875rem;line-height:1.3;color:var(--navy);white-space:nowrap;cursor:pointer}
+.sp .sp-wkplanbtn:hover{background:var(--hover-surface)}
+.sp .sp-wkplanbtn[aria-expanded="true"]{border-color:var(--navy)}
+.sp .sp-wkplanl{color:var(--muted)}
+.sp .sp-wkplanv{font-weight:600}
+.sp .sp-wkplanbtn .sp-wkchev{flex:none;margin-left:.15rem;transition:transform 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkplanbtn[aria-expanded="true"] .sp-wkchev{transform:rotate(180deg)}
+/* The card: the figures as tiles in the Morning brief's style, not buttons here; the ages of the scan and the feed on the right */
+.sp .sp-wkview>.sp-wkline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1rem;margin:0 0 1.0625rem;padding:1rem}
+.sp .sp-wkline .sp-wkfigs{display:flex;flex-wrap:wrap;gap:0;background:#fff;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.sp .sp-wkline .sp-wkfig{max-width:none;padding:.55rem .9rem .6rem;border-left:1px solid var(--line-2);border-top:1px solid var(--line-2);margin:-1px 0 0 -1px}
+.sp .sp-wkline .sp-wkfig>strong{font-size:1.5rem;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.sp .sp-wkline .sp-wkcap{margin-top:.1rem;font-size:.8125rem}
+.sp .sp-wkline .sp-wkcap::first-letter{text-transform:lowercase}
+.sp .sp-wkline .sp-wkages{padding-top:0}
+/* The pinned line: the chip, after sending the site time, the plan picker and the figures in short */
+.sp .sp-wkslimbar .sp-wkplanbtn{min-height:2rem;padding:.2rem .55rem .2rem .7rem}
+.sp .sp-wkslimbar .sp-wktime{font-size:.9375rem;font-weight:600;color:var(--navy);margin:0}
+.sp .sp-wkslimbar .sp-wkslimfigs{margin-left:.5rem}
+/* The closing line: its words start where "Handover" starts, its button sits at the right, under "More details" */
+.sp .sp-wkgoes{justify-content:space-between;padding-right:.6rem}
+/* The bar at the foot of the window, across the page's main area and not over the menu. Its sentence keeps to one line; where it
+   and the buttons do not fit, the sentence goes above them. */
+.sp.sp-wk[data-view="lanes"] #sp-notice{display:none}
+/* Fixed to the foot of the window from the menu's edge to the window's, so it stays there to the end of the page; the page keeps
+   room under its last line for it */
+.sp .sp-wkview>.sp-wkcommit{position:fixed;left:var(--wkbarl,0px);right:0;bottom:0;z-index:12;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.8rem var(--wkpadr,0px) .8rem var(--wkpadl,0px);background:var(--paper);box-shadow:0 -1px 0 var(--line),0 -12px 24px -20px rgba(11,26,72,.4)}
+.sp .sp-wkmsg{flex:0 1 auto;min-width:0;margin:0;font-size:.875rem;line-height:1.4;color:var(--navy);white-space:nowrap}
+.sp .sp-wkmsg strong{font-weight:600}
+.sp .sp-wkcommitr{display:flex;align-items:center;gap:.5rem;margin-left:auto;white-space:nowrap}
+.sp .sp-wkcommit .btn{min-height:2.25rem;padding:.4rem .9rem;font-size:.875rem}
+.sp .sp-wkcommit select{width:9.5rem;min-height:2.25rem;padding:.35rem 2rem .35rem .8rem;font:inherit;font-size:.875rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkqbtn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.25rem;padding:.3rem .8rem .3rem .95rem;border:1px solid var(--amber-line);border-radius:2rem;background:var(--amber-soft);color:var(--amber-ink);font:inherit;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer}
+.sp .sp-wkqbtn>i{flex:none;width:10px;height:10px;box-sizing:border-box;border:2px solid var(--amber);border-radius:2px}
+.sp .sp-wkqbtn[aria-expanded="true"]{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.sp .sp-wkqbtn .sp-wkchev{flex:none;transition:transform 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkqbtn[aria-expanded="true"] .sp-wkchev{transform:rotate(180deg)}
+/* The plan picker's sheet: over the page, hanging from its control; the paper, hairline and shadow of the job popover, and its
+   motion */
+.sp .sp-wkplans{position:fixed;z-index:31;box-sizing:border-box;max-width:calc(100vw - 16px);border:1px solid var(--line-2);border-radius:12px;background:var(--paper);color:var(--navy);box-shadow:0 18px 40px -16px rgba(11,26,72,.36),0 2px 6px rgba(11,26,72,.08)}
+.sp .sp-wkplans[hidden]{display:none}
+.sp .sp-wkplin{max-height:var(--mh,70vh);overflow:auto;overscroll-behavior:contain;border-radius:11px}
+.sp .sp-wkplans.sp-wkgrow,.sp .sp-wkdrop.sp-wkgrow{animation:sp-wkgrow 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkplans.sp-wkclosing,.sp .sp-wkdrop.sp-wkclosing{animation:sp-wkshrink 160ms cubic-bezier(.4,0,.7,.2) both;pointer-events:none}
+.sp .sp-wkplsent{margin:0;padding:.8rem 1.25rem;border-bottom:1px solid var(--line);font-size:.875rem;color:var(--muted)}
+.sp .sp-wkplt{width:100%;border-collapse:collapse;font-size:.9375rem}
+.sp .sp-wkplt th,.sp .sp-wkplt td{padding:.5rem .75rem;text-align:left;vertical-align:middle;font-weight:600;white-space:nowrap}
+.sp .sp-wkplt thead th{padding-top:.8rem;padding-bottom:.5rem;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkplt thead th:first-child{padding-left:2.75rem}
+.sp .sp-wkplt tbody tr{border-top:1px solid var(--line)}
+.sp .sp-wkplr{cursor:pointer}
+.sp .sp-wkplr:hover{background:var(--hover-surface)}
+.sp .sp-wkplr.sp-wkplon{background:var(--selection-surface);cursor:default}
+.sp .sp-wkplans[data-sent] .sp-wkplr{cursor:default}
+.sp .sp-wkplr>th{display:flex;align-items:flex-start;gap:.5rem;padding-left:1rem;white-space:normal}
+.sp .sp-wkplchk{flex:none;display:flex;width:18px;padding-top:.15rem;color:var(--selection-outline)}
+.sp .sp-wkplchk .sp-wkchev{width:16px;height:16px;stroke-width:2.1}
+.sp .sp-wkplname{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;min-width:0}
+.sp .sp-wkplpick{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--navy);text-align:left;cursor:inherit}
+.sp .sp-wkplpick:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px;border-radius:4px}
+.sp .sp-wkplsub{display:inline-flex;align-items:center;gap:.25rem;padding:0;border:0;background:none;font:inherit;font-size:.8125rem;font-weight:500;color:var(--muted)}
+.sp .sp-wkpldiff{cursor:pointer}
+.sp .sp-wkpldiff:hover{color:var(--navy);text-decoration:underline}
+.sp .sp-wkpldiff .sp-wkchev{width:12px;height:12px;transition:transform 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkpldiff[aria-expanded="true"] .sp-wkchev{transform:rotate(180deg)}
+.sp .sp-wkdoes{display:inline-flex;align-items:center;gap:.55rem;color:var(--navy)}
+.sp .sp-wkdoes .kind{width:15px;height:15px}
+.sp .sp-wkdoes .sp-wkfaint{opacity:.22}
+.sp .sp-wkpd{display:inline-flex;align-items:center;gap:.3rem}
+.sp .sp-wkbetter{color:var(--ok)}
+.sp .sp-wkworse{color:var(--amber-ink)}
+.sp .sp-wkarr{flex:none;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sp .sp-wkpldet{border-top:0!important}
+.sp .sp-wkpldet>td{padding:0 1rem .85rem 2.75rem;font-weight:400;white-space:normal}
+.sp .sp-wkpldet dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.35rem 1.5rem;margin:0}
+.sp .sp-wkpldet dl>div{display:flex;flex-direction:column}
+.sp .sp-wkpldet dt{font-size:.8125rem;color:var(--muted)}
+.sp .sp-wkpldet dd{margin:0;font-size:.875rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkplfoot{padding:.3rem 1.25rem .85rem;border-top:1px solid var(--line);background:var(--surface-2,#FAFBFC)}
+.sp .sp-wkplrow{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .85rem;padding-top:.6rem}
+.sp .sp-wkplh{margin:0;font-size:.9375rem;font-weight:600;min-width:8rem}
+.sp .sp-wkshort{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .85rem;margin:0}
+.sp .sp-wkshort .sp-wkfshort{display:inline-flex;align-items:center;gap:.5rem;margin:0;padding:0;border:0}
+.sp .sp-wkshort .sp-wkfshort label{font-size:.875rem;color:var(--muted);white-space:nowrap}
+.sp .sp-wkshort .sp-wkin{display:inline-flex;align-items:center;gap:.4rem}
+.sp .sp-wkshort input{width:3rem;min-height:2rem;padding:.25rem .45rem;border:1px solid var(--line-2);border-radius:8px;font:inherit;font-size:.9375rem;font-weight:600;text-align:center;color:var(--navy)}
+.sp .sp-wkshort .meta{min-width:0;margin:0;font-size:.875rem;white-space:nowrap}
+.sp .sp-wkplmore{display:inline-flex;align-items:center;gap:.3rem;margin-left:auto;padding:.3rem .2rem;border:0;background:none;font:inherit;font-size:.875rem;font-weight:600;color:var(--navy);cursor:pointer}
+.sp .sp-wkplmore:hover{text-decoration:underline}
+.sp .sp-wkplmore .sp-wkchev{width:13px;height:13px}
+.sp .sp-wkplmorebox{padding:.75rem 0 .25rem}
+.sp .sp-wkplmorebox[hidden]{display:none}
+.sp .sp-wkplmorebox>.meta{margin:0 0 .6rem}
+.sp .sp-wkplmorebox .sp-wkfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:.5rem 1.5rem;margin:0 0 1rem}
+.sp .sp-wkplmorebox .sp-wkgiven{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:.3rem 1.5rem;margin:0}
+.sp .sp-wkplrule{display:inline-flex;align-items:center;gap:.5rem;min-height:2.25rem;padding:.3rem .65rem .3rem .7rem;border:1px solid var(--line-2);border-radius:8px;background:var(--paper);font:inherit;font-size:.9375rem;font-weight:600;color:var(--navy);cursor:pointer}
+.sp .sp-wkplrule:hover{background:var(--hover-surface)}
+.sp .sp-wkrico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sp .sp-wkplrule .sp-wkchev{width:13px;height:13px}
+/* The two lists, in the look of a job's popover */
+.sp .sp-wkdrop{position:fixed;z-index:31;box-sizing:border-box;max-width:calc(100vw - 16px);border:1px solid var(--line-2);border-radius:12px;background:var(--paper);color:var(--navy);box-shadow:0 18px 40px -16px rgba(11,26,72,.36),0 2px 6px rgba(11,26,72,.08)}
+.sp .sp-wkdrop[hidden]{display:none}
+.sp .sp-wklin{max-height:var(--mh,70vh);overflow:auto;overscroll-behavior:contain;border-radius:11px}
+.sp .sp-wklhead{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;padding:1rem 1rem 0 1.25rem}
+.sp .sp-wklhead h2{margin:0;font-size:1.0625rem;font-weight:600;line-height:1.35}
+.sp .sp-wklx{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-.25rem -.25rem 0 0;padding:0;border:0;border-radius:8px;background:none;color:var(--navy);cursor:pointer}
+.sp .sp-wklx:hover{background:var(--hover-surface)}
+.sp .sp-wklx .sp-wkchev{width:15px;height:15px;stroke-width:2}
+.sp .sp-wklsub{margin:.3rem 0 0;padding:0 1.25rem .8rem;font-size:.9375rem;color:var(--navy)}
+.sp .sp-wklines{margin:.2rem 0 0;padding:0;list-style:none}
+.sp .sp-wklines>li{border-top:1px solid var(--line)}
+.sp .sp-wklitem{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:start;gap:.6rem;width:100%;padding:.75rem 1rem .8rem 1.25rem;border:0;background:none;font:inherit;color:var(--navy);text-align:left;cursor:pointer}
+.sp .sp-wklitem:hover{background:var(--hover-surface)}
+.sp .sp-wklitem:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.sp .sp-wklitem .kind{margin-top:.2rem;width:15px;height:15px}
+.sp .sp-wklitem>.sp-wkchev{margin-top:.25rem;width:14px;height:14px}
+.sp .sp-wkltxt{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.sp .sp-wkltxt strong{font-size:.9375rem;font-weight:600;line-height:1.35}
+.sp .sp-wkltxt .meta{margin:0;font-size:.875rem;line-height:1.4}
+.sp .sp-wkqmk{width:11px;height:11px;margin-top:.3rem;box-sizing:border-box;border:2px solid var(--amber);border-radius:2px}
+.sp .sp-wkqbody{padding:0 1rem 1rem 3.1rem}
+.sp .sp-wkqbody .sp-wkans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sp .sp-wkshow{display:inline-block;margin-top:.75rem;font-size:.9375rem;text-decoration:underline;text-underline-offset:3px}
+.sp .sp-wksendname{margin:.2rem 0 0;font-size:.9375rem;font-weight:600;color:var(--navy)}
+@media (prefers-reduced-motion: reduce){.sp .sp-wkplans,.sp .sp-wkdrop{animation:none!important}.sp .sp-wkplanbtn .sp-wkchev,.sp .sp-wkqbtn .sp-wkchev,.sp .sp-wkpldiff .sp-wkchev{transition:none}}
+body:has(#sp-app:not(.sp-wkghosted) .sp-wkview>.sp-wkcommit) main{padding-bottom:calc(var(--wkbarh,4rem) + 2rem)}
+/* ===== Step 17: removing a job, and her own plan ===== */
+/* Part 0: the caption of the hours says what they are; the small lines go under the tiles when there is no room beside them */
+.sp .sp-wkcapl{display:block;margin-top:.1rem;font-size:.8125rem;line-height:1.4;color:var(--muted)}
+.sp .sp-wkline .sp-wkcapl::first-letter{text-transform:lowercase}
+.sp .sp-wkview>.sp-wkline .sp-wkfigs{flex:0 1 auto;max-width:100%}
+/* Step 19: the small lines take the room the tiles leave, at least 7rem, their words wrapping there in even lines before they go
+   under the tiles */
+.sp .sp-wkview>.sp-wkline .sp-wkages{flex:1 1 7rem;min-width:7rem}
+.sp .sp-wkview>.sp-wkline .sp-wkages>span{text-wrap:balance}
+.sp .sp-wkview>.sp-wkline.sp-wkunder .sp-wkages{margin-left:0;align-items:flex-start;text-align:left}
+.sp .sp-wkplans[data-sent] .sp-wkplr:not(.sp-wkplon):hover{background:none}
+.sp .sp-wkplans[data-sent] .sp-wkplpick{cursor:default}
+/* Part 4: what is left undone, a door when it is not nothing: the number in amber and a small chevron */
+.sp .sp-wkline button.sp-wkdoor{position:relative;align-items:flex-start;padding-right:2.4rem;border:0;border-left:1px solid var(--line-2);border-top:1px solid var(--line-2);border-radius:0;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.sp .sp-wkline .sp-wkdoor>strong{color:var(--amber-ink)}
+.sp .sp-wkline .sp-wkdoor:hover{background:var(--hover-surface)}
+.sp .sp-wkline .sp-wkdoor[aria-expanded="true"]{background:var(--selection-surface);box-shadow:inset 0 0 0 2px var(--selection-outline)}
+.sp .sp-wkline .sp-wkdoor:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-3px}
+.sp .sp-wkdoor>.sp-wkchev{position:absolute;right:.85rem;top:50%;margin-top:-7px;transition:transform 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkdoor[aria-expanded="true"]>.sp-wkchev{transform:rotate(180deg)}
+.sp .sp-wkslimdoor{display:inline-flex;align-items:center;gap:.3rem;margin:-.25rem -.45rem;padding:.25rem .45rem;border:1px solid transparent;border-radius:8px;background:none;font:inherit;color:inherit;white-space:nowrap;cursor:pointer}
+.sp .sp-wkslimdoor>strong{color:var(--amber-ink)}
+.sp .sp-wkslimdoor:hover{background:var(--hover-surface)}
+.sp .sp-wkslimdoor[aria-expanded="true"]{border-color:var(--selection-outline);box-shadow:0 0 0 1px var(--selection-outline)}
+.sp .sp-wkslimdoor .sp-wkchev{flex:none;width:13px;height:13px;transition:transform 160ms cubic-bezier(.22,.75,.2,1)}
+.sp .sp-wkslimdoor[aria-expanded="true"] .sp-wkchev{transform:rotate(180deg)}
+/* Part 1: the bin, with its name as a tooltip */
+.sp .sp-wkbin{position:relative;flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--navy);cursor:pointer}
+.sp .sp-wkbin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sp .sp-wkbin:hover{background:var(--hover-surface)}
+.sp .sp-wkbin:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
+.sp .sp-wkphead .sp-wkbin{margin:-5px 0 -4px}
+.sp .sp-wktipb::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);right:-2px;z-index:6;padding:.3rem .55rem;border-radius:6px;background:var(--navy);color:#fff;font-size:.8125rem;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-2px);transition:opacity 120ms ease,transform 120ms ease}
+.sp .sp-wktipb:hover::after,.sp .sp-wktipb:focus-visible::after{opacity:1;transform:none;transition-delay:300ms}
+/* In a job's popover the bin's name sits centred under it */
+.sp .sp-wkphead .sp-wktipb::after{top:calc(100% + 8px);right:auto;left:50%;transform:translate(-50%,-2px)}
+.sp .sp-wkphead .sp-wktipb:hover::after,.sp .sp-wkphead .sp-wktipb:focus-visible::after{transform:translateX(-50%)}
+/* Part 3 and 5: Rename and Undo in the status sentence */
+.sp .sp-wkmsg .sp-wkmlink{margin-left:.85rem;font:inherit;font-weight:600;color:var(--violet)}
+.sp .sp-wkmsg .sp-wkmlink:hover{text-decoration:underline;text-underline-offset:3px}
+.sp .sp-wkmsg .sp-wkmlink:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:3px}
+/* Part 5: her plans first under "Yours", the four under "Proposed"; her row's links and its bin */
+.sp .sp-wkplt .sp-wkplgrp>th{padding:.6rem .75rem .35rem 2.75rem;font-size:.8125rem;font-weight:600;color:var(--muted);background:var(--surface-2,#FAFBFC)}
+.sp .sp-wkplt tbody+tbody{border-top:1px solid var(--line)}
+.sp .sp-wkplt tbody>tr.sp-wkplgrp{border-top:0}
+.sp .sp-wkplt .sp-wkplend{width:2.5rem;padding-left:0;padding-right:.65rem;text-align:right}
+.sp .sp-wkpllinks{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem 1rem}
+.sp .sp-wkplmine .sp-wkpllinks .sp-wkplsub{color:var(--navy)}
+.sp .sp-wkplmine .sp-wkpldiff,.sp .sp-wkplren{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.sp .sp-wkplren:hover{color:var(--violet)}
+.sp .sp-wkrename{box-sizing:border-box;width:16rem;max-width:100%;min-height:2rem;padding:.2rem .5rem;border:1px solid var(--selection-outline);border-radius:6px;background:#fff;font:inherit;font-weight:600;color:var(--navy)}
+.sp .sp-wkrename:focus{outline:2px solid var(--focus-ring);outline-offset:1px}
+.sp .sp-wkplchg{margin:0;padding:0 0 0 1.1rem;font-size:.875rem;font-weight:500;color:var(--navy)}
+.sp .sp-wkplchg li+li{margin-top:.15rem}
+.sp .sp-wksendfrom{margin:.15rem 0 0}
+/* Part 4: the Left undone popover, in the look of a job's popover */
+.sp .sp-wkusec{padding:.95rem 1.25rem .8rem;border-top:1px solid var(--line)}
+.sp .sp-wkusec>h3{margin:0 0 .45rem;font-size:.875rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkulines{margin:0;padding:0;list-style:none}
+.sp .sp-wkuline{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.18rem 0;font-size:.875rem;color:var(--muted)}
+.sp .sp-wkuline .sp-wkpd{flex:none;font-weight:600;white-space:nowrap}
+.sp .sp-wkumore{margin-top:.35rem;color:var(--navy);font-weight:600;cursor:pointer}
+.sp .sp-wkurows{margin:0;padding:0;list-style:none}
+.sp .sp-wkurow{padding:.8rem 1.25rem .85rem;border-top:1px solid var(--line)}
+.sp .sp-wkurowh{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.sp .sp-wkurowt{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.sp .sp-wkurowt>strong{display:block;font-size:.9375rem;font-weight:600;line-height:1.35;color:var(--navy);text-wrap:wrap}
+.sp .sp-wkurowt .kind{margin-right:.45rem;vertical-align:-.06em}
+.sp .sp-wkurowt>.meta{font-size:.875rem}
+.sp .sp-wkurow .btn{flex:none}
+.sp .sp-wkurow>.sp-wkpldiff{margin-top:.45rem;color:var(--navy);font-weight:600;cursor:pointer}
+.sp .sp-wkurow>.sp-wkulines{margin-top:.35rem}
+.sp .sp-wkunote{margin:0;padding:.7rem 1.25rem .85rem;border-top:1px solid var(--line);font-size:.875rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.sp .sp-wkdoor>.sp-wkchev,.sp .sp-wkslimdoor .sp-wkchev,.sp .sp-wktipb::after{transition:none}}
+
+/* ===== Step 18: adding a job (16 December) =====
+   Her own job has a kind mark of its own in the family of the others: a small navy bookmark. The bar gets "New job" before
+   sending. Under the pointer, the free part of a lane cell shows a dashed "New job" box. The new job sits in its place as a dashed
+   card until it is added; its popover holds the form, what it changes and the two buttons. */
+.sp .kind.k-own,#sp-cals .kind.k-own{background:currentColor;clip-path:polygon(16% 0,84% 0,84% 100%,50% 70%,16% 100%)}
+.sp .sp-wknewbtn{display:inline-flex;align-items:center;gap:.4rem}
+.sp .sp-wknewbtn svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* Part 0: below a 1400 wide window Next says only its hour; its name keeps the full words */
+/* and in the draft the questions button says only the count, "3 questions for you" as its name */
+@media (max-width:1399.98px){.sp .sp-wkqyou{display:none}}
+/* The dashed "New job" box: only where the cell has room, only under a pointer */
+.sp .sp-wkaddbox{display:none}
+@media (hover:hover){.sp .sp-wkcell.sp-wkroom:hover>.sp-wkaddbox{display:flex;align-self:stretch;flex:1 1 0;align-items:center;justify-content:center;gap:.4rem;min-height:0;max-height:5.25rem;overflow:hidden;border:1.5px dashed var(--line-2);border-radius:8px;font-size:.875rem;font-weight:600;color:var(--navy);cursor:pointer}
+ .sp .sp-wkcell.sp-wkroom:hover>.sp-wkaddbox:hover{border-color:var(--selection-outline);background:var(--selection-surface);color:var(--selection-text)}}
+.sp .sp-wkaddbox svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* The new job before it is added: dashed, on the selection's colours */
+.sp .sp-wkcell>.pl-task.sp-wknewcard{border:1.5px dashed var(--selection-outline);background:var(--selection-surface);cursor:default}
+.sp .sp-wkcell>.pl-task.sp-wknewcard:hover{border-color:var(--selection-outline)}
+.sp .sp-wknewscan{border:1.5px dashed var(--selection-outline);background:var(--selection-surface);padding:8px 10px 9px;cursor:default}
+.sp .sp-wkcell>.sp-wknewscan{margin:0}
+.sp .sp-wknewscan .sp-wkbar{margin-top:7px}
+.sp .sp-wkcell:not(.sp-wkstrip)>.sp-wkmyscan{margin:0 .3rem .2rem}
+/* The form: labels on the left, the fields on the right */
+.sp .sp-wkkind{display:flex;width:100%;margin-top:.8rem}
+.sp .sp-wkkind button{flex:1 1 0;min-height:2.5rem}
+.sp .sp-wkform{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.55rem 1rem}
+.sp .sp-wkform>label{font-size:.9375rem;font-weight:600;color:var(--navy)}
+.sp .sp-wkform input[type="text"]{box-sizing:border-box;width:100%;min-height:2.75rem;padding:.4rem .65rem;border:1px solid var(--line-2);border-radius:8px;font:inherit;color:var(--navy);background:#fff}
+.sp .sp-wkform select{box-sizing:border-box;width:100%;min-height:2.75rem;padding:.4rem 1.9rem .4rem .6rem;border:1px solid var(--line-2);border-radius:8px;font:inherit;color:var(--navy);background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230B1A48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .55rem center;background-size:14px;-webkit-appearance:none;appearance:none}
+.sp .sp-wkform :is(input,select):focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
+.sp .sp-wkform select.sp-wkfshort{width:6.75rem;flex:none}
+.sp .sp-wkfline{display:flex;align-items:center;gap:.65rem;min-width:0}
+.sp .sp-wkfunit{font-size:.9375rem;color:var(--muted);white-space:nowrap}
+.sp .sp-wkstep{display:inline-flex;flex:none;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:#fff}
+.sp .sp-wkstep button{display:inline-grid;place-items:center;width:2.4rem;min-height:2.75rem;padding:0;border:0;background:#fff;color:var(--navy);cursor:pointer}
+.sp .sp-wkstep button:hover:not(:disabled){background:var(--hover-surface)}
+.sp .sp-wkstep button:disabled{color:var(--line-2);cursor:default}
+.sp .sp-wkstep button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.sp .sp-wkstep button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.sp .sp-wkstep input{width:2.6rem;min-height:2.75rem;padding:0;border:0;border-left:1px solid var(--line-2);border-right:1px solid var(--line-2);font:inherit;font-weight:600;text-align:center;color:var(--navy);background:#fff;-moz-appearance:textfield;appearance:textfield}
+.sp .sp-wkstep input::-webkit-outer-spin-button,.sp .sp-wkstep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sp .sp-wkstep input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.sp .sp-wkfsum{margin-top:.85rem}
+/* What it changes: the lines of the Left undone popover, then plain lines */
+.sp .sp-wkfh{margin:0 0 .45rem;font-size:.875rem;font-weight:600;color:var(--muted)}
+.sp .sp-wkfwhat .sp-wkumore{margin-top:.35rem}
+.sp .sp-wkfnote{margin:.35rem 0 0;font-size:.875rem;line-height:1.45;color:var(--muted)}
+.sp .sp-wkffoot{display:flex;justify-content:flex-end;gap:.6rem}
+.sp .sp-wkffoot .btn{min-height:2.5rem}
+/* Part 0: where a sentence would take a second line, its optional part goes */
+.sp .sp-wkcommit.sp-wktight .sp-wkmopt{display:none}
+/* ===== Step 19: Saturday 22:04 on the handheld, picture B: where to take the pallet is the largest thing on the screen ===== */
+.sp .scr .sp-hhto{font-size:1rem;font-weight:500;line-height:1.4;margin:.15rem 0 .6rem}
+.sp .scr .sp-hhdest{display:block;width:max-content;max-width:100%;margin:.4rem 0 0;padding:.15rem .55rem;border-width:2px;border-radius:6px;font-size:2rem;font-weight:700;letter-spacing:.08em;line-height:1.25}
+/* ===== Step 19, Part 4: on the rule's graph, the box that asks looks like a question in the plan ===== */
+.sp .pl-step.sp-asks{background:var(--amber-soft);border-color:var(--amber-line)}
+.sp .pl-step .lb.sp-lbm{display:inline-flex;align-items:center;gap:.4rem}
+.sp .pl-step .lb.sp-lbm.m-person{color:var(--amber-ink)}
+.sp .pl-step .lb.sp-lbm>i{display:inline-block;flex:none;width:.6rem;height:.6rem}
+/* ===== Step 19, Part 2: the picker, both plans on the same lines; the scope of driver hours under its column head ===== */
+.sp .sp-wkplt thead th .sp-wkplth2{display:block;font-size:.75rem;font-weight:500;color:var(--muted)}
+.sp .sp-wkpldt{border-collapse:collapse;margin:.2rem 0 0;font-size:.875rem}
+.sp .sp-wkpldt th,.sp .sp-wkpldt td{padding:.3rem 1.75rem .3rem 0;text-align:left;vertical-align:top;white-space:normal;max-width:16rem}
+.sp .sp-wkpldt thead th{padding-top:.35rem;padding-bottom:.35rem;font-size:.8125rem;font-weight:500;color:var(--muted)}
+.sp .sp-wkpldt tbody th{font-weight:600;color:var(--navy);white-space:nowrap}
+.sp .sp-wkpldt tbody td{font-weight:600;color:var(--navy)}
+.sp .sp-wkpldt tbody tr+tr{border-top:1px solid var(--line)}
+.sp .sp-wkpldt tr.sp-wkpldcho th,.sp .sp-wkpldt tr.sp-wkpldcho td{font-weight:400}
+.sp .sp-wkpldt tr.sp-wkpldcho th{display:flex;flex-direction:column}
+/* ===== Step 20: the send sheet, read at a glance (16 December) =====
+   About 660 px wide and as tall as its content, never taller than the window less 24 px above and below. The head and the
+   foot stay where they are; the groups scroll between them. A group has its name and its count at the left and its lines at
+   the right; a line is the hour, the job's name and, at the right, who does it. Left undone and the questions are named in the
+   amber of a question, and the questions sit on its tint. Answer is a link; its tiles are the questions list's. */
+.sp .sp-wksenddlg{width:min(660px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 48px);padding:0;overflow:hidden}
+.sp .sp-wksenddlg>*+*{margin-top:0}
+.sp .sp-wksenddlg>.sp-wkshead{display:block;padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--line)}
+.sp .sp-wkshead h2{margin:0;font-size:1.375rem;line-height:1.25}
+.sp .sp-wkshead .sp-wksendname{margin:.3rem 0 0;font-size:.9375rem;font-weight:400;line-height:1.4;color:var(--muted)}
+.sp .sp-wksendbody>*+*{margin-top:0}
+.sp .sp-wksg{display:grid;grid-template-columns:8.25rem minmax(0,1fr);column-gap:.75rem;padding:.85rem 1.5rem}
+.sp .sp-wksg+.sp-wksg{border-top:1px solid var(--line)}
+.sp .sp-wksgl h3{margin:0;font-size:.875rem;font-weight:650;line-height:1.4}
+.sp .sp-wksgl p{margin:.1rem 0 0;font-size:.8125rem;line-height:1.35;color:var(--muted)}
+.sp .sp-wksgli{display:flex;flex-direction:column;gap:.35rem;margin:0;padding:0;list-style:none;min-width:0}
+.sp .sp-wksl{display:grid;grid-template-columns:5rem minmax(0,1fr) auto;column-gap:.75rem;align-items:baseline;font-size:.875rem;line-height:1.45}
+.sp .sp-wkst{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp .sp-wksn{min-width:0}
+.sp .sp-wksub{grid-column:2/-1;margin-top:.05rem;font-size:.8125rem;line-height:1.35;color:var(--muted)}
+.sp .sp-wksw{justify-self:end;text-align:right;white-space:nowrap;color:var(--muted)}
+.sp .sp-wksw .mark{font-size:.8125rem;font-weight:500;color:var(--navy)}
+.sp .sp-wksw .mark i{width:8px;height:8px}
+.sp .sp-wksu .sp-wksgl h3,.sp .sp-wksq .sp-wksgl h3{color:var(--amber-ink)}
+.sp .sp-wksg.sp-wksq{background:var(--amber-soft);border-top-color:var(--amber-line)}
+.sp .sp-wksq .sp-wksgli{gap:.6rem}
+.sp .sp-wksqh{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.sp .sp-wksqt{display:flex;flex-direction:column;gap:.1rem;min-width:0;margin:0}
+.sp .sp-wksqt strong{font-size:.875rem;font-weight:650;line-height:1.45}
+.sp .sp-wksqt .meta{font-size:.8125rem;line-height:1.35;color:var(--muted)}
+.sp .sp-wksqa{flex:none;margin-top:.05rem;font-size:.875rem;font-weight:600;line-height:1.4;text-decoration:underline;text-underline-offset:3px}
+.sp .sp-wksqa[aria-expanded="true"]{text-decoration-thickness:2px}
+.sp .sp-wksqb{padding-top:.6rem}
+.sp .sp-wksqb .sp-wkans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sp .sp-wksenddlg>.sp-wksendacts{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:.6rem;margin:0;padding:1rem 1.5rem;border-top:1px solid var(--line)}
+.sp .sp-wksendacts>.meta{flex:1 1 auto;min-width:0;margin:0;font-size:.8125rem;line-height:1.35}
+.sp .sp-wksendacts>.btn{flex:none}
+/* Step 20: the map's time is in the demo remote, so the map takes the whole width; the route it shows is chosen in its bar */
+.sp .sp-mapworkspace{grid-template-columns:minmax(0,1fr)}
+.sp .sp-bar>.sp-maproute{flex-direction:row;align-items:center;gap:.5rem}
+.sp .sp-bar>.sp-maproute select{width:auto;min-height:2.25rem}
+.sp .sp-mapworkspace>.sp-mapshell{height:clamp(420px,64vh,620px)}
+/* A narrow window: a group's name and count above its lines */
+@media (max-width:600px){.sp .sp-wksg{grid-template-columns:minmax(0,1fr);row-gap:.4rem}.sp .sp-wksgl{display:flex;align-items:baseline;gap:.5rem}.sp .sp-wksgl p{margin:0}}
+
+/* ===== Step 22: the other three levels for the shift that is running =====
+   Made of Site's parts: its headers, cells, cards, people lines and key. What is new is only what Site has no part for: the
+   strip of small shapes, one for each location, with the marks of the page's key; the aisle seen from the side; the site's size
+   beside its name at Network. */
+/* At Network the line above the title has no chip, and keeps its height */
+.sp .sp-wklvoff{visibility:hidden}
+/* Network: the site's size, small and muted, beside its name; North's name leads to Site */
+.sp .sp-wktops .pl-top>strong:has(.sp-wklvsize){flex-wrap:wrap;column-gap:.5rem;row-gap:0;align-content:center}
+.sp .sp-wklvsize{font-size:.8125rem;font-weight:400;line-height:1.3;color:var(--muted);white-space:nowrap}
+.sp .sp-wktops .pl-top>strong .sp-wklvsite{min-height:0;font:inherit;font-weight:600;color:var(--violet)}
+.sp .sp-wktops .pl-top>strong .sp-wklvsite:hover{text-decoration:underline;text-underline-offset:3px}
+/* A strip: one shape for each location, the furthest along first, wrapping inside its card */
+.sp .sp-wkshp{display:flex;flex-wrap:wrap;gap:3px 3.5px;margin:4px 0 0}
+.sp .sp-wkshp>span{display:contents}
+.sp .sp-wkshp i{display:block;flex:none;width:11px;height:11px;box-sizing:border-box}
+.sp .sp-wkshp .m-sent i{width:9px;height:9px;margin:1px}
+.sp .sp-wkcell>.pl-task>.sp-wkshp+.meta{margin-top:5px}
+.sp .sp-wkcell>.pl-task>.sp-wkshp+.mark{margin-top:4px}
+/* The network's sample sites are cards to look at, not to open */
+.sp .sp-wkcell>.pl-task.sp-wklvsample{cursor:default}
+.sp .sp-wkcell>.pl-task.sp-wklvsample:hover{border-color:var(--line-2)}
+.sp .sp-wkcell>.sp-wknote+.sp-wknote{margin-top:2px}
+.sp .sp-wklvnone{margin:2px .6rem 0;font-size:.8125rem;line-height:1.4}
+/* Above the page's key, what a shape is */
+.sp .sp-wklvnote{display:flex;flex-direction:column;gap:.2rem;font-size:.875rem;line-height:1.45;color:var(--muted)}
+.sp .sp-wklvnote p{margin:0}
+/* F-03 seen from the side: a cell for each location, level D at the top, bays across; the key under it */
+.sp .sp-wkaisle{align-self:stretch;margin:0 .6rem;min-width:0}
+.sp .sp-wkagrid{display:grid;grid-template-columns:14px repeat(24,minmax(0,22px));gap:4px;align-items:center;justify-content:start}
+.sp .sp-wkagc{display:flex;align-items:center;justify-content:center;aspect-ratio:1;box-sizing:border-box;border-radius:4px;background:var(--hover-surface);box-shadow:inset 0 0 0 1px var(--line)}
+.sp .sp-wkagc i{display:block;width:40%;height:40%;border-radius:2px;background:var(--amber)}
+.sp .sp-wkagchk{background:var(--amber-soft);box-shadow:inset 0 0 0 1px var(--amber-line)}
+.sp .sp-wkagdst{background:var(--paper);box-shadow:none;border:1.5px dashed var(--muted)}
+.sp .sp-wkagfirst{background:var(--amber-soft);box-shadow:none;border:1.5px dashed var(--amber)}
+.sp .sp-wkaglv,.sp .sp-wkagbay{font-size:.75rem;line-height:1;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.sp .sp-wkagbay{padding-top:3px}
+.sp .sp-wkagkey{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;margin-top:8px;font-size:.8125rem;line-height:1.35;color:var(--navy)}
+.sp .sp-wkagk{display:inline-flex;align-items:center;gap:.5rem}
+.sp .sp-wkagk>.sp-wkagc{width:16px;height:16px;aspect-ratio:auto}
+/* When a level arrives its strips draw in from the left, shape by shape, and the aisle's cells column by column */
+.sp .sp-wklvin .sp-wkshp i{animation:sp-wkshpin 140ms cubic-bezier(.22,.75,.2,1) both;animation-delay:calc(var(--d0,0ms) + var(--k,0)*7ms)}
+.sp .sp-wklvin .sp-wkagrid>.sp-wkagc{animation:sp-wkagin 150ms cubic-bezier(.22,.75,.2,1) both;animation-delay:calc(var(--d0,0ms) + var(--k,0)*10ms)}
+@keyframes sp-wkshpin{from{opacity:0;transform:translateX(-4px) scale(.4)}to{opacity:1;transform:none}}
+@keyframes sp-wkagin{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.sp .sp-wklvin .sp-wkshp i,.sp .sp-wklvin .sp-wkagrid>.sp-wkagc{animation:none}}
+/* The level movement: the line above the title, the lead and the figures change with a short fade; the rest moves with the
+   level's 520 ms, as the other cases' levels do */
+html.sp-leveling.sp-wklvmove::view-transition-group(wk-lv-st),html.sp-leveling.sp-wklvmove::view-transition-group(wk-lv-lead),html.sp-leveling.sp-wklvmove::view-transition-group(wk-line){animation-duration:200ms}
+html.sp-leveling.sp-wklvmove::view-transition-old(wk-lv-st),html.sp-leveling.sp-wklvmove::view-transition-new(wk-lv-st),html.sp-leveling.sp-wklvmove::view-transition-old(wk-lv-lead),html.sp-leveling.sp-wklvmove::view-transition-new(wk-lv-lead),html.sp-leveling.sp-wklvmove::view-transition-old(wk-line),html.sp-leveling.sp-wklvmove::view-transition-new(wk-line){animation-duration:200ms}
+/* The level's card where it is not drawn: on the plain canvas, with room under it */
+.sp .sp-wkghost{min-height:24rem}

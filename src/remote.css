@@ -1,0 +1,79 @@
+/* ===== Step 19: the demo remote (16 December) =====
+   Everything that exists only to run the demo lives in one small panel that floats over the page: dark, as the menu is, so
+   that it is plainly not part of the product. About 310 px wide, at the lower right above the bar until it is dragged by its
+   head. It sits over the page and the plan's bar, under the plan's popovers and lists, the site's sheets and the menu's panel.
+   Its parts show by what the page in view has: the clock of the weekend plan, the two pickers, Restart, the script. */
+.dr{position:fixed;z-index:15;right:16px;bottom:16px;width:310px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;
+ background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 14px 32px rgba(11,26,72,.30),0 2px 6px rgba(11,26,72,.20);
+ font-size:.875rem;line-height:1.45;opacity:1;transition:opacity 160ms ease}
+.dr[hidden]{display:none}
+.dr.dr-out{opacity:0}
+.dr :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.dr-head{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem .5rem .75rem;border-bottom:1px solid rgba(255,255,255,.12);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.dr.dr-drag .dr-head{cursor:grabbing}
+.dr-grip{width:.625rem;height:1rem;fill:#AEB5CC;flex:none}
+.dr-head>b{flex:1;font-weight:650;letter-spacing:.005em}
+.dr-key{display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .3rem;border:1px solid rgba(255,255,255,.4);border-radius:5px;
+ font-size:.75rem;font-weight:650;line-height:1;color:#fff;background:transparent;flex:none}
+.dr-hide{display:inline-flex;align-items:center;justify-content:center;flex:none;margin:0;padding:0;border:0;border-radius:6px;background:none;color:#fff;font:inherit;cursor:pointer}
+.dr-hide:hover .dr-key{background:rgba(255,255,255,.12)}
+.dr-body{display:flex;flex-direction:column;gap:.75rem;padding:.75rem}
+.dr-body:empty{display:none}
+.dr-clock,.dr-top{display:flex;flex-direction:column;gap:.55rem}
+.dr-now{margin:0;color:#C3C9DC;font-size:.875rem}
+.dr-now b{color:#fff;font-weight:650}
+.dr-nav{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.dr-btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.5rem;padding:.35rem .7rem;border:1px solid rgba(255,255,255,.22);border-radius:8px;
+ background:var(--navy-2);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.dr-btn:hover:not(:disabled){border-color:rgba(255,255,255,.4);box-shadow:inset 0 0 0 99px rgba(255,255,255,.07)}
+.dr-btn.dr-go{background:var(--action-primary);border-color:var(--action-primary)}
+.dr-btn.dr-go:hover:not(:disabled){background:var(--action-primary-hover);border-color:var(--action-primary-hover)}
+.dr-btn .dr-key{min-width:1.25rem;height:1.25rem;font-size:.6875rem}
+.dr-btn:disabled{opacity:.42;cursor:default}
+.dr-line{margin:0;color:#AEB5CC;font-size:.8125rem}
+.dr-pick{display:flex;flex-direction:column;gap:.35rem}
+.dr-pick label{font-size:.8125rem;color:#AEB5CC}
+.dr-pick .sp-sidecase{display:contents}
+.dr-pick .sp-sidecase[hidden]{display:none}
+.dr select{width:100%;background:var(--navy-2);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:.5rem}
+.dr select:disabled{opacity:.5}
+html:not(.tab) .dr select{background-color:var(--navy-2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center;background-size:14px;padding-right:2rem;border-color:rgba(255,255,255,.22)}
+.tab .dr select{font-size:.9rem;background-repeat:no-repeat;background-position:right .6rem center;background-size:16px;background-color:var(--navy-2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");color:#fff;border-color:rgba(255,255,255,.22)}
+/* The script: what happens on the floor in the replay, scripted for the talk */
+.dr-script{max-height:min(40vh,22rem);overflow-y:auto;color:#C3C9DC;font-size:.8125rem;line-height:1.5}
+.dr-script .meta{color:#AEB5CC;font-size:.75rem}
+.dr-script ol{margin:.4rem 0 0;padding-left:1.15rem}
+.dr-script li{margin:0 0 .35rem}
+.dr-script li.sp-wkoff{color:#AEB5CC}
+.dr-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;padding:.5rem .75rem .6rem;border-top:1px solid rgba(255,255,255,.12)}
+.dr-link{padding:0;border:0;background:none;color:#fff;font:inherit;font-size:.8125rem;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.dr-link:hover{color:#C3C9DC}
+.dr-link[aria-expanded="true"]{font-weight:600}
+/* What shows: the clock only with the weekend plan; there the pickers are folded under "Case and scenario", elsewhere open */
+.dr:not([data-clock="1"]) #demo-clock,.dr[data-clock="1"]:not(.dr-cases) #demo-pick,.dr:not([data-script="1"]) #demo-script,.dr:not(.dr-scr) #demo-script{display:none}
+.dr:not([data-restart="1"]) #demo-restart,.dr:not([data-clock="1"]) #demo-cases,.dr:not([data-script="1"]) #demo-scriptbtn{display:none}
+.dr:not([data-restart="1"]):not([data-clock="1"]):not([data-script="1"]) .dr-foot{display:none}
+/* The menu's foot line, while the remote is hidden */
+.dr-hint[hidden]{display:none}
+.dr-hintb{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* Tablet mode: every control 44 px high */
+.tab .dr-btn,.tab .dr-link,.tab .dr select{min-height:44px}
+.tab .dr-link{display:inline-flex;align-items:center}
+.tab .dr-hide{min-width:44px;min-height:44px;margin:-.35rem -.3rem -.35rem 0}
+.tab .dr-hintb{min-height:44px}
+@media (prefers-reduced-motion: reduce){.dr{transition:none}}
+@media print{.dr{display:none}}
+/* Step 20: the other sample cases' clock, as it was on the plan's page: the shift's time, Play shift and Now, and the slider;
+   on the warehouse map, the map's time, Back to now, its slider and its events. Each shows only where the page has it. */
+.dr:not([data-time="plan"]) #demo-time,.dr:not([data-time="map"]) #demo-map{display:none}
+.dr-time{display:flex;flex-direction:column;gap:.55rem}
+.dr-time>.dr-btn{width:100%}
+.dr-now output{font:inherit;color:inherit}
+.dr-range{display:block;width:100%;margin:.15rem 0;accent-color:var(--violet);cursor:pointer}
+.tab .dr-range{height:44px;margin:0}
+/* Step 21: On this page, the handheld page's demo control while that page would have shown it */
+.dr-page{display:flex;flex-direction:column;gap:.45rem}
+.dr-page[hidden]{display:none}
+.dr-label{margin:0;font-size:.8125rem;color:#AEB5CC}
+/* Its own class, not .dr-line, which is the weekend clock's line that the suites read */
+.dr-note{margin:0;color:#AEB5CC;font-size:.8125rem}

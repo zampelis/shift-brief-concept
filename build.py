@@ -11,6 +11,8 @@ The page is joined from these parts, in this order:
   src/head.html     head, the original CSS, the sidebar markup, the font placeholder __INTER__
                     and the placeholder __SITECSS__ where the CSS files below go
   CSS               the files in CSS, joined in order (the Site and Plan pages)
+  PLAN_CSS          the shift plan's own styles, joined after them into the page only: the design library
+                    shows the system as it was before the shift plan, until it is brought in there
   JS                the files in JS, joined in order. script.js is the original prototype and
                     init.js starts the page, so it comes last.
 """
@@ -24,8 +26,9 @@ import base64, pathlib, shutil, sys
 
 root = pathlib.Path(__file__).resolve().parent
 src = root / "src"
-CSS = ["site.css", "site2.css", "site3.css", "site4.css", "tablet.css", "menu.css"]
-JS = ["script.js", "site_data.js", "site_ui.js", "site_pages.js", "site_ask.js", "site_tools.js", "site_prop.js", "site_floor.js", "site_steel.js", "site_3d.js", "site_live.js", "site_brief.js", "site_log.js", "tablet.js", "init.js"]
+CSS = ["site.css", "site2.css", "site3.css", "site4.css", "tablet.css", "menu.css", "remote.css"]
+PLAN_CSS = ["shift_plan.css"]
+JS = ["script.js", "site_data.js", "site_ui.js", "site_pages.js", "site_ask.js", "site_tools.js", "site_prop.js", "site_floor.js", "site_steel.js", "site_3d.js", "site_live.js", "site_brief.js", "site_log.js", "shift_plan.js", "tablet.js", "remote.js", "init.js"]
 
 head = (src / "head.html").read_text(encoding="utf-8")
 font = base64.b64encode((src / "inter-latin.woff2").read_bytes()).decode()
@@ -33,12 +36,13 @@ if head.count("__INTER__") != 1:
     sys.exit("src/head.html must contain the font placeholder __INTER__ exactly once")
 if head.count("__SITECSS__") != 1:
     sys.exit("src/head.html must contain the placeholder __SITECSS__ exactly once")
-missing = [f for f in CSS + JS if not (src / f).exists()]
+missing = [f for f in CSS + PLAN_CSS + JS if not (src / f).exists()]
 if missing:
     sys.exit(f"missing source files: {missing}")
 css = "\n".join((src / f).read_text(encoding="utf-8") for f in CSS)
+plan_css = "\n".join((src / f).read_text(encoding="utf-8") for f in PLAN_CSS)
 script = "\n".join((src / f).read_text(encoding="utf-8") for f in JS)
-page = head.replace("__INTER__", font).replace("__SITECSS__", css) + "<script>\n" + script + "\n</script>\n</body>\n</html>\n"
+page = head.replace("__INTER__", font).replace("__SITECSS__", css + "\n" + plan_css) + "<script>\n" + script + "\n</script>\n</body>\n</html>\n"
 
 (root / "dist").mkdir(exist_ok=True)
 out = root / "dist" / "shift-brief-concept.html"
@@ -181,6 +185,8 @@ ROLES = [
     ("status-verified", "Green: matches now, verified, steady.", [("On white", "--status-verified", "--surface-raised", 4.5), ("On the selection surface", "--status-verified", "--selection-surface", 4.5)]),
     ("status-unknown", "Grey pattern: not known. The hatching and the word carry it; its words use the secondary text colour.", [("The hatched shape on white", "--status-unknown", "--surface-raised", 3), ("The hatched shape on the selection surface", "--status-unknown", "--selection-surface", 3), ("Its words on the selection surface", "--text-secondary", "--selection-surface", 4.5)]),
     ("status-over-limit", "Red: past a limit, no signal, still there.", [("On white", "--status-over-limit", "--surface-raised", 4.5), ("On the selection surface", "--status-over-limit", "--selection-surface", 4.5)]),
+    ("time-running", "Calm blue: the running time on the shift plan, its line and the pill with the hour, and the tick a robot is scanning now. It comes from the family of the running shift's band. Only the clock is this blue: never a link, a selection or the focus ring.", [("White text on it, the hour in its pill", "#FFFFFF", "--time-running", 4.5), ("On white", "--time-running", "--surface-raised", 3), ("On the running shift", "--time-running", "#F3F7FE", 3), ("On the running shift's band", "--time-running", "#E6F0FD", 3)]),
+    ("text-finished", "Quiet ink: the titles of work in a shift that is over, on the canvas grey. Quieter than the navy and still text, so never for work still to do.", [("On the canvas grey", "--text-finished", "--surface-base", 4.5), ("On white", "--text-finished", "--surface-raised", 4.5)]),
 ]
 missing_roles = [r[0] for r in ROLES if r[0] not in props]
 if missing_roles:

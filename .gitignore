@@ -1,0 +1,5 @@
+banned.txt
+dist/
+bridge/shift-brief-concept.html
+__pycache__/
+*.pyc

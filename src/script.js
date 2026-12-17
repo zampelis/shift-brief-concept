@@ -252,7 +252,7 @@ function fNav(){const p=fPos();if(!p)return "";
 function fStep(d){const p=fPos();if(!p)return;const i=p.i+d;if(i<0||i>=p.n)return;
  go("finding",S.findings[i].id);const h=$("#app h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}window.scrollTo(0,0)}
 function finding(){
- if(S.sc==="empty"||!S.findings.length)return `<h1>No open findings</h1><p class="lede">Choose a different demo scenario in the panel on the left to see one.</p>`;
+ if(S.sc==="empty"||!S.findings.length)return `<h1>No open findings</h1><p class="lede">Choose a different demo scenario in the demo controls to see one.</p>`;
  const f=cur();prep(f);const stale=isStale(f);
  if(f.live&&f.hidden)return `<div class="crumbrow"><p class="crumb"><button class="link" onclick="go('brief')">${briefName()}</button> / ${esc(f.where)}</p>${fNav()}</div><h1>Nothing in Zone B disagrees with the WMS yet</h1><p class="lede">${liveLede()} When ${multiBots()?"a robot":"the robot"} reports something that does not match, it appears here.</p>`;
  const crumb=`<div class="crumbrow"><p class="crumb"><button class="link" onclick="go('brief')">${briefName()}</button> / ${esc(f.where)}</p>${fNav()}</div>`;
@@ -295,6 +295,8 @@ function floor(){
  if(sent)S.task=f.id;
  const rep=l&&l.rep,who=esc(first(f.owner)),look=f.look||(f.live&&f.unseen)||[],ch=list.filter(x=>x.chg).length;
  const hl=S.stasks.length&&out.length>1;
+ // Step 21: its demo control is in the demo remote, under On this page, shown when this page would have shown it
+ DEMO_LATE=!!(sent&&!f.live&&f.id==="F1"&&!f.old&&!ch);
  return `<h1>On the handheld</h1>${hl?hhTasks(out,f):""}
  <p class="lede">${sent?`What ${who} sees on the handheld, from the moment Sam approved it.`:"Nothing is approved yet, so this is a preview. The buttons work once a task is approved."}</p>
  ${S.findings.includes(f)?`<p class="seef hhf"><a class="link" href="#" onclick="event.preventDefault();go('finding','${f.id}')">See the finding</a></p>`:""}
@@ -312,7 +314,6 @@ function floor(){
   <p class="meta" style="margin:.75rem 0 0">Done is your word for it. The next scan checks it separately.</p></div></div>
  <div>
   ${rep==="done"?`<div class="strip ok"><b>Sam sees: reported done at 09:40</b>It stays open until the robot passes again.</div>`:rep?`<div class="strip"><b>Sam sees: could not do, ${esc(rep.toLowerCase())}</b>It goes back to Sam now, not tomorrow.</div>`:""}
-  ${sent&&!f.live&&f.id==="F1"&&!f.old&&!ch?`<div class="note demo"><p class="k">Demo control</p><p>Plays a booking that lands after the task has gone out.</p><button class="btn sm" onclick="late()">Receiving books in two pallets now</button></div>`:""}
   <div class="note"><p class="k">Design note</p>
    <h2>The task carries its evidence</h2>
    <p>A task that says only "book in pallet 00420" asks the floor to trust the office. Here the person gets the same list and photos the approver saw, and can disagree.</p>
@@ -333,6 +334,13 @@ function stop(x,i){
 function ans(i,v){const f=S.findings.find(x=>x.id===S.task),x=f&&f.list&&f.list[i];if(!x)return;
  if(v==="ask")x.ask=true;else{x.ans=v;x.ask=false}
  say(v==="skip"?"Stop skipped":v==="there"?"Recorded: it is there":v==="gone"?"Recorded: it is not there":"");render()}
+// Step 21: the handheld page's demo control, "Receiving books in two pallets now", lives in the demo remote (#demo-page in
+// src/head.html), under On this page. It shows while the handheld page would have shown it: the task sent, on sample data, the
+// first finding, its stops not yet changed. Every drawing of a page says whether it does.
+let DEMO_LATE=false;
+function demoPageSync(){const d=document.getElementById("demo-page");if(!d)return;const on=DEMO_LATE&&S.view==="floor";if(d.hidden===!on)return;
+ if(!on&&d.contains(document.activeElement))document.getElementById("app").focus({preventScroll:true});
+ d.hidden=!on;if(typeof window.demoLayout==="function")window.demoLayout()}
 function late(){const f=S.findings.find(x=>x.id===S.task);if(!f||!f.list)return;
  f.list.filter(x=>!x.chg&&x.loc.startsWith(f.aisle)).slice(0,2).forEach(x=>x.chg={t:"07:40"});say("Two stops changed since the task was sent");render()}
 function fl(k){const l=S.log.find(x=>x.fid===S.task);
@@ -751,6 +759,7 @@ function render(){
  const b=document.querySelector(`.nav button[data-v="${NAVOF[S.view]||S.view}"]`);if(b)b.setAttribute("aria-current","page");
  if(S.view==="finding"){const bb=document.querySelector('.nav button[data-v="brief"]');if(bb)bb.setAttribute("aria-current","true")}
  $("#app").dataset.v=S.view;
+ DEMO_LATE=false;
  $("#app").innerHTML=(VIEWS[S.view]||brief)()+`<footer>Site, people and numbers are invented. Design concept by Dimitrios Zampelis, drawn from public descriptions of how warehouse scanning products work.</footer>`;
- liveStatus();afterRender();navSync();if(typeof vctlHook==="function")vctlHook();
+ liveStatus();afterRender();navSync();if(typeof vctlHook==="function")vctlHook();demoPageSync();
 }
