@@ -812,7 +812,7 @@ function wkPlan1(opt,V,ans,act,eff,H,rem,add){
   wave=id[0]==='w';wkEHold(X,X.pre[id]=wkEHand(X,{n,per:wave?V.move:V.check,trucks:wave,lane:id==='back'?'back':'fwd',clearZone:V.fwdClear},i))}
  /* Step 18: her jobs, each a block she placed with the drivers she gave it, first on its shift, over the limit if need be. They wait
     for nothing, free nothing and rest on no scan. Drawn after the plan's own jobs in their cell. */
- const mineJ=AJ.map(a=>{const each=Math.max(1,Math.min(a.hours,wkCapFor(V,a.lane,a.i,AS))),n=a.people*each;load[a.i]+=a.people;
+ const mineJ=AJ.map(a=>{const each=Math.max(1,Math.min(a.hours,wkCapFor(V,a.lane,a.i,AS))),n=a.people*each;load[a.i]+=X.hourly.has(a.i)?0:a.people;
   return {id:a.id,lane:a.lane,kind:'own',own:a,n,per:60,from:a.i,parts:[{i:a.i,n,drivers:a.people}],moved:[],left:0,origin:'own',each}});
  /* The shifts a block may start on, by its own rules, for the list in its detail */
  const optsOf=p=>{const o=[];for(let i=Math.max(0,p.from);i<9;i++){if(i===WK_FREE)continue;if(p.allowed&&p.allowed(i))continue;o.push(i)}return o};
@@ -943,8 +943,15 @@ function wkHSpan(i,s,L,C){const E=WK_EPS,H=WK_SH[i]+8;let by=null;
  for(const c of C){if(c.to<=e+E)continue;if(c.from>=e+left-E)break;const at=Math.max(c.from,e);left-=at-e;stops.push({from:at,to:c.to,by:c.key});e=c.to}
  for(const c of C){const f=Math.max(c.from,m),t=Math.min(c.to,H);if(t>f+E){open-=t-f;m=t}}
  return {from:s,to:e+left,stops,by,open:Math.max(0,open)}}
-/* What the scheduler keeps for this step while it places: the values, her scans and her jobs, the drivers held, the jobs placed */
-const wkECtx=(V,AS,AJ,load,byId)=>({V,AS,AJ,load,byId,pre:{}});
+/* What the scheduler keeps for this step while it places: the values, her scans and her jobs, the drivers held, the jobs placed.
+   B1: a shift that holds a job of hers with a set start is counted by the hour (hourly): on it each job holds its drivers from
+   its start to its end (held), hers first, from her set start, or from the shift's start when she set none */
+function wkECtx(V,AS,AJ,load,byId){const X={V,AS,AJ,load,byId,pre:{},hourly:new Set(AJ.filter(a=>Number.isFinite(a.at)).map(a=>a.i)),held:{}};
+ for(const i of X.hourly){X.held[i]=AJ.filter(a=>a.i===i).map(a=>{const f=Number.isFinite(a.at)?a.at:wkHStart(i);return {from:f,to:f+Math.max(1,Math.min(a.hours,wkCapFor(V,a.lane,a.i,AS))),d:a.people}});load[i]=wkEPeak(X,i,-Infinity,Infinity)}
+ return X}
+/* B3: the most drivers held at one time on a shift by the hour, between a and b */
+function wkEPeak(X,i,a,b){const L=X.held[i]||[],E=WK_EPS;let m=0;
+ for(const t of [a,...L.map(x=>x.from)])if(t>=a-E&&t<b-E){let n=0;for(const x of L)if(x.from<=t+E&&x.to>t+E)n+=x.d;if(n>m)m=n}return m}
 const wkECrew=(V,i)=>i<3?WK_GIVEN.weekday:V.crew;
 /* The stretches the scheduler counts closed in a lane on shift i: her robot scans in it */
 const wkECut=(X,lane,i)=>X.AS.filter(c=>c.lane===lane&&c.i===i).map(c=>({from:c.from,to:c.end,key:'ms:'+c.id})).sort((a,b)=>a.from-b.from);
@@ -958,11 +965,20 @@ function wkEFrom(X,p,i){let s=wkHStart(i);const after=q=>{const x=q&&q.parts&&q.
 function wkETry(X,p,i,n,d,s){const h=wkHSpan(i,s,n*p.per/60/d,wkECut(X,p.lane,i));h.ok=h.to+wkELoss(p,i)<=WK_SH[i]+8+WK_EPS;return h}
 /* The drivers the work of n alone needs on shift i, with no scan of hers and nothing to wait for */
 const wkEAlone=(p,i,n)=>Math.max(1,Math.ceil(n*p.per/60/(wkHours(i)-wkELoss(p,i))-1e-9));
-const wkEPart=(p,i,n,d,h)=>({i,n,drivers:d,at:h.from,end:h.to,alone:wkEAlone(p,i,n)});
+const wkEPart=(p,i,n,d,h)=>({i,n,drivers:d,at:h.from,end:h.to,alone:wkEAlone(p,i,n),until:h.to+wkELoss(p,i)});
 /* A3: the fewest drivers that end n of the job by the handover, up to what the plan may still take (free) and the crew. None:
    the shift is full for this job. */
-function wkEFit(X,p,i,n,free){const s=wkEFrom(X,p,i),top=Math.min(free,wkECrew(X.V,i));
+function wkEFit(X,p,i,n,free){const s=wkEFrom(X,p,i),top=Math.min(free,wkECrew(X.V,i));if(X.hourly.has(i))return wkEFitH(X,p,i,n,s);
  for(let d=Math.max(1,Math.ceil(n*p.per/60/(WK_SH[i]+8-s)-1e-9));d<=top;d++){const h=wkETry(X,p,i,n,d,s);if(h.ok)return wkEPart(p,i,n,d,h)}return null}
+/* B2: on a shift by the hour, the earliest start at which the drivers it needs are free (the plan's limit less what is held)
+   until it ends. The starts worth trying: the earliest, the end of every job already on the shift and of every closed stretch of
+   its lane; for each number of drivers, fewest first, the earliest start that ends by the handover. late: the start it waits to
+   for drivers, when that is later than its earliest */
+function wkEFitH(X,p,i,n,s){const C=wkECut(X,p.lane,i),loss=wkELoss(p,i),H=WK_SH[i]+8,E=WK_EPS,cap=p.asked?Infinity:X.V.take,top=p.asked?wkECrew(X.V,i):Math.min(cap,wkECrew(X.V,i));
+ const T=[...new Set([s,...X.held[i].map(x=>x.to),...C.map(c=>c.to)].filter(t=>t>=s-E))].sort((a,b)=>a-b),f0=wkHSpan(i,s,0,C).from;
+ for(let d=Math.max(1,Math.ceil(n*p.per/60/(H-s)-1e-9));d<=top;d++)for(const t of T){const h=wkHSpan(i,t,n*p.per/60/d,C);if(h.to+loss>H+E)break;
+  if(wkEPeak(X,i,h.from,h.to+loss)+d>cap)continue;const x=wkEPart(p,i,n,d,h);if(h.from>f0+E)x.late=t;return x}
+ return null}
 /* A split keeps on shift i what free drivers end by its handover: the open hours from its earliest start */
 function wkESplit(X,p,i,free){const s=wkEFrom(X,p,i),n=Math.floor(free*(wkHSpan(i,s,0,wkECut(X,p.lane,i)).open-wkELoss(p,i))*60/p.per+1e-9);
  return n>0?wkEPart(p,i,n,free,wkETry(X,p,i,n,free,s)):null}
@@ -973,10 +989,12 @@ function wkEHand(X,p,i){const crew=wkECrew(X.V,i),s0=wkHStart(i),s=wkEFrom(X,p,i
  const fit=t=>{for(let d=1;d<=crew;d++){const h=wkETry(X,p,i,p.n,d,t);if(h.ok)return [d,h]}const d=Math.min(crew,wkEAlone(p,i,p.n));return [d,wkETry(X,p,i,p.n,d,t)]};
  const a=fit(s);return {...wkEPart(p,i,p.n,a[0],a[1]),byHand:true,pre:s>s0+WK_EPS?fit(s0)[0]:a[0]}}
 /* Drivers held on a shift count against the plan's limit. old: what was held for a block she placed before it was placed */
-function wkEHold(X,x,old){X.load[x.i]+=x.drivers-(old?x.pre:0)}
+function wkEHold(X,x,old){if(!X.hourly.has(x.i)){X.load[x.i]+=x.drivers-(old?x.pre:0);return}
+ const L=X.held[x.i];if(old&&old.iv&&L.includes(old.iv))L.splice(L.indexOf(old.iv),1);x.iv={from:x.at,to:x.until,d:x.drivers};L.push(x.iv);X.load[x.i]=wkEPeak(X,x.i,-Infinity,Infinity)}
 /* The bar, by the hour: what her change did to the plan's own jobs on the shifts it touched (S), the most important only. A job
    left the shift, or came onto it ("back" where the plan had it before any change of hers); then a job took more drivers, or
-   fewer again; then a job starts later. W0 and W1: the weekend before and after her change. */
+   fewer again; then a job starts later, or earlier again after waiting for drivers. W0 and W1: the weekend before and after.
+   Where the bar has no room for it on one line it is the part that goes (step 18's {{ }}); what is read out keeps it. */
 const WK_EIDS=['fwd','look1','look2','w1','w2','back','setup','lend','put'];
 function wkESay(W0,W1,S){if(!wk||!wk.hours||wk.sent)return '';const P0=wkRun(W0,WK_NOW).P,P1=wkRun(W1,WK_NOW).P;let best=null,P2=null;
  const base=()=>P2||(P2=wkRun({...W1,mine:null,opt:wkBaseOf(W1)},WK_NOW).P);
@@ -985,9 +1003,14 @@ function wkESay(W0,W1,S){if(!wk||!wk.hours||wk.sent)return '';const P0=wkRun(W0,
    if(x&&!y){const t=b.parts.find(z=>z.i>i);r=[0,N+(s?' go on ':' goes on ')+(t?wkAt(WK_SH[t.i]):'after Monday 06:00')+'.']}
    else if(!x&&y){const o=base().byId[id],home=o&&o.parts.some(z=>z.i===i);r=[0,N+(home?(s?' are back on ':' is back on '):(s?' go on ':' goes on '))+wkAt(WK_SH[i])+'.']}
    else if(x&&y&&y.drivers!==x.drivers)r=[1,N+(s?' take ':' takes ')+wkPl(y.drivers,'driver','drivers')+(y.drivers<x.drivers?' again':'')+'.'];
-   else if(x&&y&&y.at>x.at+WK_EPS)r=[2,N+(s?' start at ':' starts at ')+wkClock(y.at)+'.'];
+   else if(x&&y&&(y.at>x.at+WK_EPS||y.at<x.at-WK_EPS&&x.late))r=[2,N+(s?' start at ':' starts at ')+wkClock(y.at)+(y.at<x.at?' again':'')+'.'];
    if(r&&(!best||r[0]<best[0]))best=r}}
- return best?' '+best[1]:''}
+ return best?' {{'+best[1]+'}}':''}
+/* A job's reasons for its popover, after its hours, in the block's words: why it starts when it does, and why it took more drivers
+   than its work alone needs. Jobs only (a scan's start moved by the trailers is not a reason here); nothing when there is none */
+function wkEWhy(it){if(it.kind!=='job')return '';const w=[],k=it.moved&&it.moved.kind;
+ if(k==='scan'||k==='free'||k==='wait')w.push('Starts '+wkClock(it.from)+', '+(k==='scan'?'after the scan':k==='free'?'when drivers are free':'after what it waits for')+'.');
+ if(it.more)w.push(wkPl(it.more,'driver','drivers')+', to end by the handover.');return w.length?'. '+w.join(' '):''}
 /* The weekend as a snapshot of her plans left it, and as it is with one item of hers changed (it) or taken out (null) */
 const wkEW=s=>({...wk,opt:s.opt,mine:s.mine,mines:s.mines,mineSeq:s.mineSeq});
 const wkEWith=(id,it)=>({...wk,mines:wk.mines.map(m=>m.id!==wk.mine?m:{...m,add:(m.add||[]).flatMap(x=>x.id!==id?[x]:it?[it]:[])})});
@@ -1590,7 +1613,7 @@ function wkCells(R,i){const P=R.P,sh=wk.show,cell=(col,html)=>'<div class="sp-wk
  f+=mineIn('fwd');b+=mineIn('back');d+=mineIn('dock');
  /* Her scans, and a new one not added yet, sit at the head of their cell; on a night with the plan's scans, in their order in time */
  const myS=lane=>(sh.scans?P.my.scans.filter(c=>c.i===i&&c.lane===lane).map(c=>[c.from,wkMyScanLine(R,c)]):[]).concat(wkNew&&!R.sent&&wkNew.kind==='scan'&&wkNew.lane===lane&&wkNew.i===i?[[wkNew.from??WK_SH[i],wkNewCard()]]:[]);
- const add=lane=>!R.sent&&i!==WK_FREE&&WK_SH[i]+8>WK_NOW+1e-9?'<span class="sp-wkaddbox" aria-hidden="true" data-addlane="'+lane+'" data-addrow="'+i+'">'+WK_PLUS+'New job</span>':'';
+ const add=lane=>!R.sent&&i!==WK_FREE&&WK_SH[i]+8>WK_NOW+1e-9&&!(wkNew&&wkNew.kind==='job'&&wkNew.lane===lane&&wkNew.i===i)?'<button type="button" class="sp-wkslot" data-addlane="'+lane+'" data-addrow="'+i+'" aria-label="New job, '+WK_LANE[lane]+', '+wkAt(WK_SH[i])+'">'+WK_PLUS+'New job</button>':'';
  if(i===6&&sh.inbound&&!(R.planAns.dock==='lend')&&P.V.wait)d+='<span class="mark m-plan" data-wkvt style="--vt:wk-late"><i aria-hidden="true"></i>The '+P.V.wait+' trailers that waited come in</span>';
  /* Step 14, part 3: on a scan night the scans come first, a title and a line in their cells, with the people beside them; the
     jobs follow under them. The time line runs between the two once the results are in (part 4). */
@@ -1687,7 +1710,8 @@ function wkTimes(R){const P=R.P,V=P.V,G=WK_GIVEN,E=WK_EPS,items=[],byKey={},conf
    for(const c of shut(j.lane))if(c.from<o.to-E&&c.to>o.from+E){const x={kind:'closed',key:o.key,with:c.key,from:Math.max(o.from,c.from),to:Math.min(o.to,c.to),hours:Math.min(o.to,c.to)-Math.max(o.from,c.from)};o.conflicts.push(x);conflicts.push(x)}continue}
   for(const w of waits)if(w.at>s+E){s=w.at;moved={kind:'wait',by:w.key,from:a}}
   /* Step 32: the hours come from wkHSpan(), as the scheduler's do; more: the drivers of a part that took more than its work alone needs */
-  const x=j.p&&j.p.kind!=='own'?j.p.parts[+j.key.split(':')[1]]:null,h=wkHSpan(i,s,L,shut(j.lane));if(h.by)moved={kind:'scan',by:h.by,from:a};
+  const x=j.p&&j.p.kind!=='own'?j.p.parts[+j.key.split(':')[1]]:null;if(x&&x.late>s+E){s=x.late;moved={kind:'free',from:a}}
+  const h=wkHSpan(i,s,L,shut(j.lane));if(h.by)moved={kind:'scan',by:h.by,from:a};
   put({...base,from:h.from,to:h.to,basis:'estimated',fixed:false,closes:false,rate:j.work!==null,waits,moved,stops:h.stops,...(x&&x.drivers>x.alone?{more:x.drivers}:{})})}
  for(const it of items){const end=WK_SH[it.shift]+8;if(it.to>end+E){const c={kind:'overrun',key:it.key,with:'handover:'+(it.shift+1),from:end,to:it.to,hours:it.to-end};it.conflicts.push(c);conflicts.push(c)}}
  return {t:R.t,sent:!!R.sent,items,byKey,conflicts,shifts:WK_SH.map((s,i)=>({i,from:wkHStart(i),to:s+8,items:items.filter(x=>x.shift===i).sort((x,y)=>x.from-y.from||x.to-y.to)}))}}
@@ -2005,7 +2029,7 @@ const wkHOver=h=>h<1-WK_EPS?Math.round(h*60)+' min':wkH(h);
 const wkHData=it=>' data-from="'+wkHR(it.from)+'" data-to="'+wkHR(it.to)+'" data-basis="'+it.basis+'" data-fixed="'+it.fixed+'"';
 /* A block is its card, the same button with the same key: its hours under the title, then what moved it or what it runs over */
 function wkHBlock(html,it,a){const end=WK_SH[it.shift]+8,o=it.conflicts.find(c=>c.kind==='overrun');
- const lines='<span class="sp-wkhhrs">'+wkClock(it.from)+' to '+wkClock(it.to)+'</span>'
+ const lines='<span class="sp-wkhhrs">'+wkClock(it.from)+' to '+wkClock(it.to)+(it.more?', '+wkPl(it.more,'driver','drivers'):'')+'</span>'
   +(it.moved?'<span class="sp-wkhwhy">Starts '+wkClock(it.from)+', '+(it.moved.kind==='scan'?'after the scan':it.moved.kind==='free'?'when drivers are free':'after what it waits for')+'.</span>':'')+(it.more?'<span class="sp-wkhwhy">'+wkPl(it.more,'driver','drivers')+', to end by the handover.</span>':'')
   +it.stops.map(s=>'<span class="sp-wkhwhy">Stands still '+wkClock(s.from)+' to '+wkClock(s.to)+', for the scan.</span>').join('')
   +(o?'<span class="sp-wkhover">Runs '+wkHOver(o.hours)+' past the handover.</span>':'')+wkAliveWords(it);
@@ -2046,7 +2070,7 @@ function wkHoursTick(t,lab){const g=root&&root.querySelector('#sp-wkdiary .sp-wk
 /* The job's popover gains one line near its top: how its window was reached, and the window */
 function wkHPop(h){if(!wk||!wk.hours||!wk.open||wk.open==='new')return h;const it=wkTimes(wkNow()).byKey[wk.open];if(!it||it.card===false)return h;
  const k=h.indexOf('<div class="sp-wkptitle">'),e=k<0?-1:h.indexOf('</div>',k);if(e<0)return h;
- return h.slice(0,e+6)+'<p class="sp-wkpline sp-wkhpop">'+(it.basis==='scheduled'?'Scheduled ':'Estimated ')+wkClock(it.from)+' to '+wkClock(it.to)+'</p>'+h.slice(e+6)}
+ return h.slice(0,e+6)+'<p class="sp-wkpline sp-wkhpop">'+(it.basis==='scheduled'?'Scheduled ':'Estimated ')+wkClock(it.from)+' to '+wkClock(it.to)+wkEWhy(it)+'</p>'+h.slice(e+6)}
 /* What a new scan moves, for the first lines of the form's "What it changes": each job whose start, or end, it puts later */
 function wkHMoves(R,R1,line){const A=wkTimes(R),B=wkTimes(R1),out=[];
  for(const x of A.items){if(x.fixed||!x.card||x.key.indexOf(':')<0)continue;const y=B.byKey[x.key],[id,k]=x.key.split(':'),p=R.P.byId[id];if(!y||y.shift!==x.shift||!p)continue;const nm=wkTitle(R.P,p,+k);
@@ -3162,7 +3186,7 @@ function wkBarFit(){const b=$('wkcommit'),m=$('wkmsg'),g=b&&b.querySelector('.sp
  if(m.querySelector('.sp-wkmopt')&&Math.abs(m.getBoundingClientRect().top-g.getBoundingClientRect().top)>12)b.classList.add('sp-wktight')}
 function wkBarRight(R){const W=wk,t=wkAsksBar(R),q=t?'<button type="button" class="sp-wkqbtn" id="sp-wkqbtn" data-act="wkqlist" aria-haspopup="dialog" aria-expanded="'+(wkLKind==='q'&&wkLFrom&&wkLFrom.id==='sp-wkqbtn')+'" aria-controls="sp-wkqlist"'+(t.endsWith(' for you')?' aria-label="'+t+'"':'')+'><i aria-hidden="true"></i><span>'+t.replace(/ for you$/,'<span class="sp-wkqyou"> for you</span>')+'</span>'+wkIco('M4 6l4 4 4-4')+'</button>':'';
  /* Step 19: after sending, Back, Next and the moments are in the demo remote; the bar keeps the sentence and the questions */
- return W.sent?q:btn('wknew',WK_PLUS+'<span>New job</span>','btn sp-wknewbtn')+q+btn('wksend','Review and send','btn go','aria-haspopup="dialog"')}
+ return W.sent?q:q+btn('wksend','Review and send','btn go','aria-haspopup="dialog"')}
 /* Step 19: the clock in the demo remote. The site time and the moment's name, Back and Next with their keys, the next moment
    in words, and the list of all moments. Before sending there are no moments yet. Its focus is kept as it is drawn again.
    Step 26: between Back and Next and the next moment in words, the clock's own row: Play with its key and the speed, the words
@@ -3597,7 +3621,7 @@ function wkNewPreview(R,it){const R1=wkNewIn(it),P0=R.P,P1=R1.P,G=WK_GIVEN,V=P0.
  if(it.kind==='scan')for(const p of P1.list)if((p.trucks||wk.hours&&p.kind!=='own')&&p.lane===it.lane)p.parts.forEach(x=>{if(x.i!==it.i)return;const q=P0.byId[p.id],y=q&&q.parts.find(z=>z.i===it.i),n=wkShort(p);
   notes.push(wkCap(n)+(/s$/.test(n)?' are':' is')+' in '+wkLaneW(it.lane)+' then. '+(/s$/.test(n)?'They lose':'It loses')+' the hour and '+(y&&x.drivers>y.drivers?'need'+(/s$/.test(n)?'':'s')+' '+wkPl(x.drivers,'driver','drivers')+' now':'still need'+(/s$/.test(n)?'':'s')+' '+wkPl(x.drivers,'driver','drivers'))+'.')});
  if(!moved)notes.push('Nothing else moves.');
- if(wk.hours&&it.kind==='scan')L.unshift(...wkHMoves(R,R1,line));
+ if(wk.hours)L.unshift(...wkHMoves(R,R1,line));
  const more=L.length-4;
  return '<h3 class="sp-wkfh">What it changes</h3>'+(L.length?'<ul class="sp-wkulines">'+L.slice(0,wkNewMore?L.length:4).join('')+'</ul>':'')
   +(more>0?'<button type="button" class="sp-wkplsub sp-wkpldiff sp-wkumore" data-act="wknmore" aria-expanded="'+wkNewMore+'">'+(wkNewMore?'Show fewer':'Show '+more+' more')+wkIco('M4 6l4 4 4-4')+'</button>':'')
@@ -3618,8 +3642,8 @@ function wkNewStart(lane,i,from,at){if(!wk||wk.sent)return;const d=$('wkdetail')
  if(wk.open==='new'){wk.open=null;wk.from=null;if(d&&d.open)d.close()}else if(wk.open)wkCloseDetail(false,true);
  wkPlansClose(false);wkLClose(false);wkRangeClose(false);
  wkNew=wkFix({kind:'job',name:'',lane:WK_LANE[lane]?lane:'fwd',i,people:1,hours:2,from:null,...(wk.hours?{at:Number.isFinite(at)?at:wkHandsMin(i)}:{})});wkNewMore=false;
- /* The bar is drawn again, so its "New job" is found again to take the focus back */
- const bar=from&&from.dataset&&from.dataset.act==='wknew';wkMove(()=>{wkUpdate()},()=>wkGoJob('new',bar?$('wkcommit')?.querySelector('[data-act=wknew]'):from))}
+ /* Step 31: opened from a slot, the card grows out of it, and the focus goes back to it (wkSlotOpen()) */
+ wkSlotOpen(from,lane,i);wkMove(()=>{wkUpdate()},()=>{wkSlotMove(false);wkGoJob('new',from)})}
 /* The switch keeps the shift. Dock has no scans, so a job started in Dock becomes a scan of forward pick. */
 function wkNewKind(k){if(!wkNew||wkNew.kind===k)return;const it={...wkNew,kind:k};if(k==='scan'&&it.lane==='dock')it.lane='fwd';if(k==='scan'&&Number.isFinite(it.at))it.from=wkHandsNear(wkScanFroms(it.lane,it.i,it.id),it.at);wkNew=wkFix(it);
  wkPopHold++;wkMove(()=>{wkUpdate();$(k==='scan'?'wkf-lane':'wkf-name')?.focus({preventScroll:true})},wkPopShow)}
@@ -3663,12 +3687,27 @@ on('input',e=>{const t=e.target;if(!t.matches||!t.matches('#sp-wkf-name')||t.dat
  const a=root.querySelector('#sp-wkdetail [data-act=wknewadd]');if(a)a.disabled=!wkNew.name.trim()});
 /* Escape in her job's name drops what she typed, then closes as it always does */
 on('keydown',e=>{const t=e.target;if(e.key!=='Escape'||!t.matches||!t.matches('#sp-wkf-name')||t.dataset.id==='new')return;const it=wkAddOf(wk).find(x=>x.id===t.dataset.id);if(it)t.value=it.name},true);
-/* The dashed "New job" box in the free part of a lane cell, under the pointer: not in the tab order, hidden from screen readers */
-/* The box shows only where the cell has room for it under what it holds */
-on('pointerover',e=>{const c=e.target.closest&&e.target.closest('#sp-wkdiary .sp-wkcell');if(!c)return;const box=c.querySelector(':scope>.sp-wkaddbox');if(!box)return;
- const kids=[...c.children].filter(x=>x!==box),cs=getComputedStyle(c),r=c.getBoundingClientRect(),low=kids.length?Math.max(...kids.map(x=>x.getBoundingClientRect().bottom))+(parseFloat(cs.rowGap)||0):r.top+parseFloat(cs.paddingTop);
- c.classList.toggle('sp-wkroom',r.bottom-parseFloat(cs.paddingBottom)-low>=48)});
-on('click',e=>{const x=e.target.closest&&e.target.closest('.sp-wkaddbox');if(!x||!wk||wk.sent)return;e.stopPropagation();wkNewStart(x.dataset.addlane,+x.dataset.addrow,null)});
+/* ===== Step 31: the New job slot (17 December) =====
+   Every cell of forward pick, back aisles and dock that can still take a job ends with a slim "New job" slot, drawn in wkCells(),
+   a real button named with its place and shift. Its room is kept for good by the styles between step 31's lines. Opened from a
+   slot, the new job's card grows out of it, and on Cancel shrinks back into the slot of its cell: for the move the slot carries
+   the card's name. The focus then goes back to the slot the form was opened from, or, if that slot is no longer there, to the new
+   job's card. */
+let wkSlotAt=null;
+const wkSlotEl=s=>s?root.querySelector('#sp-wkdiary .sp-wkslot[data-addlane="'+s.lane+'"][data-addrow="'+s.i+'"]'):null;
+const wkSlotVt=(e,vt)=>{if(!e)return;if(vt){e.style.viewTransitionName=vt;return}e.style.removeProperty('view-transition-name');if(!e.getAttribute('style'))e.removeAttribute('style')};
+/* While a card grows out of its slot or shrinks back into it the root has sp-wkslotmove, so that move alone clips (step 31's styles) */
+const wkSlotMove=on=>document.documentElement.classList.toggle('sp-wkslotmove',!!on);
+function wkSlotOpen(from,lane,i){const sl=!!(from&&from.classList&&from.classList.contains('sp-wkslot'));wkSlotAt=sl?{lane,i}:null;
+ root.querySelectorAll('#sp-wkdiary .sp-wkslot[style]').forEach(e=>wkSlotVt(e,''));
+ if(sl&&!root.querySelector('#sp-wkdiary [data-wk="new"]')){wkSlotVt(from,'wk-'+wkNextId('job')+'-0');wkSlotMove(true)}}
+/* On Cancel, read before the card goes: the slot it shrinks back into, and its name */
+function wkSlotShrink(){const c=wkNew&&wkNew.kind==='job'&&root.querySelector('#sp-wkdiary .sp-wkcell>[data-wk="new"]');if(!c)return null;wkSlotMove(true);return {lane:wkNew.lane,i:wkNew.i,vt:c.style.getPropertyValue('--vt')}}
+/* Inside the move, once the card has gone: that slot carries the card's name, and the focus goes back */
+function wkSlotBack(s,focus){wkSlotVt(wkSlotEl(s),s&&s.vt);if(!focus)return;
+ const t=[wkSlotEl(wkSlotAt),root.querySelector('#sp-wkdiary [data-wk="new"]')].find(x=>x&&x.getClientRects().length);if(t)t.focus({preventScroll:true})}
+const wkSlotDone=s=>{wkSlotVt(wkSlotEl(s),'');wkSlotMove(false)};
+on('click',e=>{const x=e.target.closest&&e.target.closest('#sp-wkdiary .sp-wkslot');if(!x||!wk||wk.sent)return;e.stopPropagation();wkNewStart(x.dataset.addlane,+x.dataset.addrow,x)});
 /* The person at this page: for the weekend, the site manager. Elsewhere the menu says who it always says. */
 function wkPersona(){const u=document.querySelector('.side-foot .user');if(!u)return;const site=caseName==='weekend'&&root&&root.isConnected;
  const want=site?'Site manager<small>North, Friday to Monday</small>':'Sam<small>Inventory lead, early shift</small>';if(u.innerHTML!==want)u.innerHTML=want}
@@ -3836,12 +3875,12 @@ on('scroll',e=>{if(e.target&&e.target.id==='sp-wkdiary'&&wkPopLive())wkPlace()},
 /* A click outside closes it. On another job or scan it moves there instead. Focus goes back to the job unless the click was on
    something that takes the focus itself */
 document.addEventListener('click',e=>{if(!wkPopLive())return;const d=$('wkdetail'),t=e.target;if(!d||!d.open||d.classList.contains('sp-wkclosing')||!(t instanceof Element)||d.contains(t))return;
- if(t.closest('#sp-wkdiary [data-act=wkopen],#sp-wkdiary [data-wk="new"],.sp-wkaddbox,[data-act=wknew]'))return;wkCloseDetail(!t.closest('button,a[href],input,select,textarea,summary,label'))},true);
+ if(t.closest('#sp-wkdiary [data-act=wkopen],#sp-wkdiary [data-wk="new"],.sp-wkslot'))return;wkCloseDetail(!t.closest('button,a[href],input,select,textarea,summary,label'))},true);
 /* Tab runs through the popover and on to what follows its job; Shift and Tab from its start goes back to the job. Both close it. */
 on('keydown',e=>{if(e.key!=='Tab'||!wk||!wk.open)return;const d=e.target.closest&&e.target.closest('#sp-wkdetail');if(!d)return;
  const tabs=[...d.querySelectorAll('button:not([disabled]),select:not([disabled]),input:not([disabled]),a[href]')].filter(x=>x.getClientRects().length),a=document.activeElement;if(!tabs.length)return;
  if(e.shiftKey&&(a===tabs[0]||a===$('wkdh'))){e.preventDefault();wkCloseDetail(true);return}
- if(!e.shiftKey&&a===tabs.at(-1)&&wk.open==='new'){e.preventDefault();const f=wk.from;wkCloseDetail(false);(f&&f.isConnected?f:$('wkcommit')?.querySelector('[data-act=wknew]'))?.focus();return}
+ if(!e.shiftKey&&a===tabs.at(-1)&&wk.open==='new'){e.preventDefault();wkCloseDetail(true);return}
  if(!e.shiftKey&&a===tabs.at(-1)){e.preventDefault();const j=wkPopTarget(),all=[...root.querySelectorAll('#sp-wkdiary button:not([disabled])')],k=j?all.indexOf(j):-1;wkCloseDetail(false);(k>=0&&all[k+1]?all[k+1]:j)?.focus()}});
 on('transitionend',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('sp-wkchipslot')&&e.propertyName==='width')wkSlimLater()});
 let wkNoPopFill=false;
@@ -3909,10 +3948,10 @@ function wkOpenDetail(key,from){
  const first=key==='new'&&wkNew?$(wkNew.kind==='scan'?'wkf-lane':'wkf-name'):null;(first||$('wkdh')).focus({preventScroll:true})}
 function wkCloseDetail(focus=true,now=false){const d=$('wkdetail');if(!d)return;const f=wk.from,key=wk.open;wk.open=null;wk.from=null;wkPopMark();
  /* Step 18: closing a new job, by Escape, the X, Cancel or a click elsewhere, is Cancel: its dashed card goes */
- if(key==='new'&&wkNew){wkNew=null;wkMove(()=>{const dy=$('wkdiary');if(dy)dy.innerHTML=wkDiary(wkNow())})}
+ if(key==='new'&&wkNew){const s=wkSlotShrink();wkNew=null;wkMove(()=>{const dy=$('wkdiary');if(dy)dy.innerHTML=wkDiary(wkNow());wkSlotBack(s,focus)},()=>wkSlotDone(s))}
  if(d.open&&!d.classList.contains('sp-wkclosing')){if(now||wkReduced())d.close();
   else{d.classList.remove('sp-wkgrow');void d.offsetWidth;d.classList.add('sp-wkclosing');clearTimeout(wkPopTimer);wkPopTimer=setTimeout(()=>{if(d.classList.contains('sp-wkclosing')){d.classList.remove('sp-wkclosing');d.close()}},170)}}
- if(!focus)return;const back=f&&f.isConnected?f:key==='new'?$('wkcommit')?.querySelector('[data-act=wknew]'):key?root.querySelector('[data-wk="'+key+'"]'):null;back?.focus({preventScroll:true})}
+ if(!focus||key==='new')return;const back=f&&f.isConnected?f:key?root.querySelector('[data-wk="'+key+'"]'):null;back?.focus({preventScroll:true})}
 /* After a change made in the popover moves its job, the page brings the job back into view if the move took it out, and the
    popover goes with it */
 function wkPopShow(){const done=()=>{wkPopHold=Math.max(0,wkPopHold-1);wkPlace()},j=wkPopTarget();if(!j){done();return}
@@ -3988,7 +4027,6 @@ on('click',e=>{const b=e.target.closest('button[data-act^="wk"]');if(!b||!wk||!r
  if(a==='wkphq'){const R=wkNow(),q=wkQuestions(R).find(x=>x.id===b.dataset.q),key=q&&wkQKey(q);if(key)wkGoJob(key,b);return}
  if(a==='wkplans'){if(wkPlansIsOpen()&&wkPlansFrom===b)wkPlansClose(true);else wkPlansOpen(b);return}
  /* Step 18 */
- if(a==='wknew'){if(wkLv()){wkLevel('site',null,()=>wkNewStart('fwd',wkClockRow(WK_NOW),root.querySelector('#sp-wkcommit [data-act=wknew]')));return}wkNewStart('fwd',wkClockRow(WK_NOW),b);return}
  if(a==='wknkind'){wkNewKind(b.dataset.kind);return}
  if(a==='wkfstep'){const id=b.dataset.id,f=b.dataset.f,it=id==='new'?wkNew:wkAddOf(wk).find(x=>x.id===id);if(it)wkFieldSet(id,f,(it[f]||0)+(+b.dataset.d),b);return}
  if(a==='wknewcancel'){wkCloseDetail(true);return}

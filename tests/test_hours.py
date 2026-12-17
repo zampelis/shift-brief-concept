@@ -24,6 +24,9 @@ file, so no port is used. Exit code 0 means every check passed. It follows the p
  12. at 1280 by 800 nothing overlaps or is cut off, and no sideways scroll
  13. points 2, 6 and 7 with motion as well as with reduced motion
  14. no page errors; and the switch: Site only, kept through a level, the range, the plan and the time; Restart puts it off
+Step 31 (17 December): "New job" left the bar. The milestone keeps its bar's button; this build opens the same form from the slot
+of forward pick on the running shift with the switch off, and from an empty hour with it on (open_new()). The box, the slot and
+the bar's button are taken out of both sides of points 1 and 10's comparisons.
 """
 import pathlib, re, sys, tempfile
 
@@ -119,9 +122,29 @@ def step_to(pg, f, n):
         wait(pg, 350)
 
 
-def new_scan(pg, lane="fwd", shift=0, frm=9):
-    pg.click("#sp-wkcommit [data-act=wknew]")
+# Step 31: where an hour lies in a lane of the hour grid, right of what stands there, as tests/test_hands.py finds it
+HOUR = """([lane, t]) => {const g = document.querySelector('.sp-wkhgrid'), l = g.querySelector('.sp-wkhlane[data-lane=' + lane + ']'), r = l.getBoundingClientRect(),
+  hh = r.height / (+g.style.getPropertyValue('--wkhs') || 8), a = 6 + 8 * +g.dataset.shift; return {x: r.left + r.width * 0.8, y: r.top + (t - a) * hh}}"""
+
+
+def open_new(pg):
+    """New job. Step 31: it left the bar, and the milestone keeps its bar's button. With the switch off the slot of forward pick
+    on the running shift opens the same form; with it on a press on an empty hour, forward pick at 09:00 beside the check, as
+    tests/test_hands.py presses one. Both give the values the bar gave."""
+    if pg.locator("#sp-wkcommit [data-act=wknew]").count():
+        pg.click("#sp-wkcommit [data-act=wknew]")
+    elif pg.evaluate("document.getElementById('sp-wkhours').getAttribute('aria-pressed')") == "true":
+        q = pg.evaluate(HOUR, ["fwd", 9.1])
+        pg.mouse.move(q["x"], q["y"], steps=3)
+        pg.wait_for_timeout(250)
+        pg.mouse.click(q["x"], q["y"])
+    else:
+        pg.click('#sp-wkdiary .sp-wkslot[data-addlane="fwd"][data-addrow="0"]')
     wait(pg, 700)
+
+
+def new_scan(pg, lane="fwd", shift=0, frm=9):
+    open_new(pg)
     pg.click("#sp-wkdetail [data-act=wknkind][data-kind=scan]")
     wait(pg, 600)
     field(pg, "lane", lane)
@@ -134,8 +157,12 @@ def add(pg):
     wait(pg, 700)
 
 
-# The page's markup as drawn: the body without its script and style elements
-MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); return c.innerHTML})()"
+# The page's markup as drawn: the body without its script and style elements. Step 31 changed this markup on purpose: the dashed
+# box left the cells and the slot came in, and New job left the bar. Those are taken out of both sides of every comparison with the
+# milestone; nothing else about the checks changed.
+STEP31 = "'.sp-wkaddbox, .sp-wkslot, #sp-wkcommit [data-act=wknew]'"
+MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); return c.innerHTML})()"
+DIARY = "(() => {const c = document.getElementById('sp-wkdiary').cloneNode(true); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); return c.innerHTML})()"
 BOX = """s => {const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
   return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}}"""
 BLOCK = """k => {const e = document.querySelector('.sp-wkhgrid .sp-wkhb[data-wk="' + k + '"]'); if (!e) return null;
@@ -214,8 +241,8 @@ def part_open_and_2(b):
           ["Check 30 forward locations", "Estimated 09:00 to 13:00"])
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(300)
-    check("2. a row drawn by the hour has no 'New job' box, and only the running row is drawn so",
-          pg.evaluate("[document.querySelectorAll('.sp-wkhrow .sp-wkaddbox').length, document.querySelectorAll('.sp-wkhrow').length]"), [0, 1])
+    check("2. a row drawn by the hour has no 'New job' slot (step 31: the box became the slot), and only the running row is drawn so",
+          pg.evaluate("[document.querySelectorAll('.sp-wkhrow .sp-wkslot').length, document.querySelectorAll('.sp-wkhrow').length]"), [0, 1])
     pg.context.close()
 
 
@@ -246,8 +273,7 @@ def part_scan_job(b):
     pg.context.close()
     pg = fresh(b)
     hours(pg)
-    pg.click("#sp-wkcommit [data-act=wknew]")
-    wait(pg, 700)
+    open_new(pg)
     pg.fill("#sp-wkf-name", "Sweep the forward aisles")
     field(pg, "lane", "fwd")
     field(pg, "shift", 0)
@@ -290,7 +316,7 @@ def part_off(b):
                 goto(p, t)
         hours(pg)
         hours(pg)
-        same = old.evaluate("document.getElementById('sp-wkdiary').innerHTML") == pg.evaluate("document.getElementById('sp-wkdiary').innerHTML")
+        same = old.evaluate(DIARY) == pg.evaluate(DIARY)
         check(f"10. on and off again at {'Fri 09:00' if t is None else 'Sun 02:30'}: the plan's markup is the step 24 page's", same, True)
         check(f"10. and the switch says off", pg.evaluate("document.getElementById('sp-wkhours').getAttribute('aria-pressed')"), "false")
         old.context.close()

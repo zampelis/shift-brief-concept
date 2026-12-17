@@ -16,6 +16,8 @@ no port is used and this file can run beside any other. Exit code 0 means every 
      sheet in Site's place and height
   8. reduced motion: the levels change at once and nothing draws in; with motion they move, draw in and keep the focus
 No page errors anywhere.
+Step 31 (17 December): Site's rows keep room for the New job slot under them and the levels keep none, so in point 7 a level's
+sheet is Site's height less that room, 45.2 px, read as laid out; everything else in point 7 is as it was.
 """
 import pathlib, re, sys
 
@@ -344,14 +346,20 @@ def sizes(b):
         GEO = """(() => {const R = e => (r => [Math.round(r.top), Math.round(r.height)])(e.getBoundingClientRect()), k = document.querySelector('.sp-wkview > .sp-wkkey').getBoundingClientRect();
           return {side: document.scrollingElement.scrollWidth > innerWidth, title: R(document.querySelector('.sp-wktitle')), figs: R(document.getElementById('sp-wkline')),
             sheet: R(document.getElementById('sp-wkdiary')), keyEnd: Math.round(k.bottom), bar: Math.round(document.getElementById('sp-wkcommit').getBoundingClientRect().top)}})()"""
+        # Step 31: the sheet's height as laid out, not rounded, for the restated check below
+        SHEET = "document.getElementById('sp-wkdiary').getBoundingClientRect().height"
         site = pg.evaluate(GEO)
+        site_h, lvh = pg.evaluate(SHEET), {}
         geo = {}
         for lv in ("aisle", "area", "network"):
             level(pg, lv)
             geo[lv] = pg.evaluate(GEO)
+            lvh[lv] = pg.evaluate(SHEET)
         check(f"{w} by {h}: no sideways scroll at any level", [site["side"]] + [geo[lv]["side"] for lv in geo], [False] * 4)
-        check(f"{w} by {h}: the title, the figures and the sheet keep Site's place and height at every level",
-              [[geo[lv]["title"], geo[lv]["figs"], geo[lv]["sheet"]] for lv in geo], [[site["title"], site["figs"], site["sheet"]]] * 3)
+        # Restated at step 31: Site's rows keep room under them for the New job slot, 45.2 px (the slot's 39.2 and 6 px more air
+        # above the jobs); the levels keep none, as before, so a level's sheet is Site's height less that room, to a tenth of a px
+        check(f"{w} by {h}: the title and the figures keep Site's place and height at every level; the sheet keeps Site's place, its height Site's less the slot's room, 45.2 px",
+              [[geo[lv]["title"], geo[lv]["figs"], geo[lv]["sheet"][0], round(site_h - lvh[lv], 1)] for lv in geo], [[site["title"], site["figs"], site["sheet"][0], 45.2]] * 3)
         if w == 1440:
             check("1440 by 900: every level fits without scrolling, down to the key, above the bar", [g["keyEnd"] <= g["bar"] for g in [site, *geo.values()]], [True] * 4)
         pg.context.close()

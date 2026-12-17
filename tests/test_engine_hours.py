@@ -12,9 +12,13 @@ no port is used. Exit code 0 means every check passed. It follows the points of 
      .sp-wkaddbox and .sp-wkslot is taken out of both sides (step 31 changes exactly those)
      At the join the marks of step 29 (.sp-wkalms) are taken out of both sides too: they were made smaller in a second pass after
      this step's before file was saved, and tests/test_alive.py checks them
+     Also at the join: the bar's New job, which step 31 removes, and the slim line's state after a jump (sp-wkgone on the clock
+     line, inert on its bar), which follows the scroll and so the taller rows of step 31, are taken out of both sides, and so is the class sp-wkroom,
+     the old box's state under the pointer, which step 31 no longer sets; and the open popover's own place on the
+     screen (its style attribute), since step 31 gives a row's cells 6 px more at the top and the popover follows its job
   2. two scans of hers in forward pick on Fri 06:00, at 09:00 and 10:00, added by pressing an empty hour of the grid: the check
      has 2 drivers, runs 11:00 to 13:00, says "Starts 11:00, after the scan." and "2 drivers, to end by the handover.", no
-     conflict; the handover says 2 of 25 off the WMS queue; wave 1 is on Fri 14:00 and starts at 14:00; driver hours unchanged;
+     conflict; its hours line reads "11:00 to 13:00, 2 drivers", whole on screen, and its popover gives the reasons; the handover says 2 of 25 off the WMS queue; wave 1 is on Fri 14:00 and starts at 14:00; driver hours unchanged;
      the bar names what the plan did
   3. three scans: 2 drivers, 12:00 to 14:00, no conflict
   4. four scans: the check on Fri 14:00 whole, no job of the plan in forward pick on Fri 06:00, the waves have followed; the
@@ -25,8 +29,21 @@ no port is used. Exit code 0 means every check passed. It follows the points of 
   8. a block she placed by hand where her scans leave too few hours takes the drivers it needs and stays on her shift
   9. over a spread of states (the four plans, one to three scans of hers in each lane on Fri 06:00, 14:00 and 22:00) no part
      the plan placed by itself runs past a handover, and the parts and what is left add up to each job (a hooked copy)
- 17. points 2 and 4 again under reduced motion; at 1280 by 800 nothing in the grid overlaps or is cut off; no page error and
-     no console error anywhere
+ 10. her own job in back aisles, 3 drivers, from 09:00, 2 hours each, added by pressing 09:00 in back aisles: the check
+     starts at 11:00 with 2 drivers, ends at 13:00, says "Starts 11:00, when drivers are free." (its hours line "11:00 to
+     13:00, 2 drivers" whole on screen, its popover with the reasons); the load of Fri 06:00 is 3
+     and nothing says the plan is over its limit
+ 11. the same job from 12:00: the check has 2 drivers from 09:00 to 11:00
+ 12. her job of point 10 dragged from 09:00 down to 12:00: at every quarter hour seen on the way no job of the plan runs past
+     the handover and at no hour are more than 3 drivers held; let go, the bar names the consequence with Undo; Undo gives
+     back the plan from before the drag, character for character
+ 13. Escape in the middle of that drag puts everything back, the plan's jobs included
+ 14. the same job added with By the hour off has no set start: the plan the build before this step gives, the check on
+     Fri 14:00, the body markup of milestones/before-engine.html in that state
+ 15. in the states of points 10 and 11 the People lane, the handover and "What it changes" give the same drivers off the WMS
+     queue for Fri 06:00, the most held at one time
+ 17. points 2 to 4, 10 and 12 again under reduced motion; at 1280 by 800 nothing in the grid overlaps or is cut off in the states
+     of points 2 and 10; no page error and no console error anywhere
 """
 import pathlib, sys, tempfile
 
@@ -103,7 +120,7 @@ def choose_plan(pg, key):
 
 
 # The body as drawn, without its scripts and styles, and without the New job slot and box step 31 changes
-MARKUP = """(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .sp-wkaddbox, .sp-wkslot, .sp-wkalms').forEach(e => e.remove()); return c.innerHTML})()"""
+MARKUP = """(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .sp-wkaddbox, .sp-wkslot, .sp-wkalms, #sp-wkcommit [data-act=wknew]').forEach(e => e.remove()); c.querySelectorAll('.sp-wkroom').forEach(e => e.classList.remove('sp-wkroom')); c.querySelectorAll('#sp-wkdetail').forEach(e => e.removeAttribute('style')); const k = c.querySelector('#sp-wkclock'); if (k) {k.classList.remove('sp-wkgone'); const sb = k.querySelector('.sp-wkslimbar'); if (sb) sb.removeAttribute('inert')} return c.innerHTML})()"""
 # The plan as the site manager reads it: the head, the figures and the plan, without the bar's sentence
 PLANVIEW = """(() => [...document.querySelectorAll('#sp-trail, #sp-wkline, #sp-wkdiary')].map(e => {const c = e.cloneNode(true);
   c.querySelectorAll('.sp-wkaddbox, .sp-wkslot, .sp-wkalms').forEach(x => x.remove()); return c.innerHTML}).join('\\n'))()"""
@@ -115,9 +132,26 @@ WHY = "k => [...document.querySelectorAll('.sp-wkhgrid .sp-wkhb[data-wk=\"' + k 
 OVER = "document.querySelectorAll('.sp-wkhgrid .sp-wkhover, .sp-wkhgrid .sp-wkhend').length"
 PPL = "[...document.querySelectorAll('.sp-wkhgrid .sp-wkhppl .sp-wkhp')].map(e => e.dataset.for + ' ' + e.textContent + ' ' + e.dataset.from + '-' + e.dataset.to).sort()"
 MSG = "document.getElementById('sp-wkmsg').innerText.replace(/\\s+/g, ' ').trim()"
+# A block's hours line, brought to the middle of the window: its words, and whether it is whole inside the block's shown lines and the window
+HRS = """k => {const b = document.querySelector('.sp-wkhgrid .sp-wkhb[data-wk="' + k + '"]'); if (!b) return null; b.scrollIntoView({block: 'center'});
+  const h = b.querySelector('.sp-wkhhrs'), r = h.getBoundingClientRect(), c = b.querySelector('.sp-wkhrest').getBoundingClientRect(), v = {left: 0, top: 0, right: innerWidth, bottom: innerHeight};
+  const inside = (x, y) => x.left >= y.left - .5 && x.right <= y.right + .5 && x.top >= y.top - .5 && x.bottom <= y.bottom + .5;
+  return [h.textContent, r.height > 0 && inside(r, c) && inside(r, v) && getComputedStyle(h).visibility !== 'hidden']}"""
+
+
+def pop_line(pg, k):
+    """The popover's hours line of a block in the hour grid, opened by a press on the block"""
+    pg.click(f'.sp-wkhgrid .sp-wkhb[data-wk="{k}"]')
+    wait(pg, 400)
+    t = pg.evaluate("(e => e && e.textContent)(document.querySelector('#sp-wkdetail .sp-wkhpop'))")
+    pg.keyboard.press("Escape")
+    wait(pg, 300)
+    return t
 FIG = "[...document.querySelectorAll('#sp-wkline .sp-wkfig')].map(f => f.querySelector('strong').textContent)"
 FREE = "(e => {let t = e.innerText; for (const x of e.querySelectorAll('.sp-sr')) t = t.replace(x.textContent.trim(), ''); return t.replace(/\\s+/g, ' ').trim()})(document.querySelector('#sp-wkline [data-wkline=free]'))"
 HANDOVER = "i => (e => e && e.textContent.replace(/\\s+/g, ' ').trim())(document.querySelector('.sp-wkrow[data-shift=\"' + i + '\"] .sp-wkhotxt'))"
+# The head's figure of drivers off the WMS queue for the shift in view (This shift)
+HEADOFF = "(e => e && e.textContent)(document.querySelector('#sp-wkline [data-wkline=drivers] strong'))"
 PEOPLE = "i => (e => e && [...e.querySelectorAll('strong, .meta')].map(x => x.textContent))(document.querySelector('.sp-wkrow[data-shift=\"' + i + '\"] .sp-wknote'))"
 PREVIEW = """() => {const w = document.querySelector('#sp-wkdetail .sp-wkfwhat'); if (!w) return null;
   const T = l => {const c = l.cloneNode(true); c.querySelectorAll('.sp-sr').forEach(x => x.remove()); return [...c.children].map(x => x.textContent.trim()).join(' ').replace(/\\s+/g, ' ')};
@@ -273,7 +307,10 @@ def two_three_four(pg, tag):
     check(f"{tag}2. no conflict in the grid", pg.evaluate(OVER), 0)
     check(f"{tag}2. the people's lane: 2 drivers from 11:00 to 13:00", pg.evaluate(PPL), ["fwd:0 2 drivers 11-13"])
     check(f"{tag}2. the bar names what the plan did: the check takes 2 drivers", pg.evaluate(MSG), "Robot scan added. Forward checks take 2 drivers. Undo")
-    check(f"{tag}2. the handover: 2 of 25 off the WMS queue", pg.evaluate(PEOPLE, 0)[:1], ["2 of 25 off the WMS queue"])
+    check(f"{tag}2. the hours line says the drivers, whole and on screen at 1440 by 900", pg.evaluate(HRS, "fwd:0"), ["11:00 to 13:00, 2 drivers", True])
+    check(f"{tag}2. the block's popover gives its reasons after its hours", pop_line(pg, "fwd:0"),
+          "Estimated 11:00 to 13:00. Starts 11:00, after the scan. 2 drivers, to end by the handover.")
+    check(f"{tag}2. 2 of 25 off the WMS queue, in the People lane and in the head's figure for the shift", [pg.evaluate(PEOPLE, 0)[:1], pg.evaluate(HEADOFF)], [["2 of 25 off the WMS queue"], "2 of 25"])
     s2 = pg.evaluate(PLANVIEW)
     rng(pg, "deadline")
     check(f"{tag}2. driver hours unchanged", [pg.evaluate(FIG)[0], fig0[0]], ["31.1 h", "31.1 h"])
@@ -428,9 +465,12 @@ def part_spread(b):
 
 
 def part_reduced(b):
-    print("\n== 17: points 2 to 4 under reduced motion")
+    print("\n== 17: points 2 to 4, 10 and 12 under reduced motion")
     pg = fresh(b, reduced=True)
     two_three_four(pg, "reduced: ")
+    pg.context.close()
+    pg = fresh(b, reduced=True)
+    point12(pg, "reduced: ")
     pg.context.close()
 
 
@@ -457,9 +497,163 @@ def part_small(b):
     check("17. nothing in the grid overlaps or is cut off", pg.evaluate(GRIDOK), [])
     check("17. no sideways scroll", pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), True)
     pg.context.close()
+    pg = fresh(b, w=1280, h=800, reduced=True)
+    hours(pg)
+    job_at(pg, 9)
+    check("17. at 1280 by 800, her job at 09:00: the check from 11:00 to 13:00", pg.evaluate(BLOCK, "fwd:0")[:2], ["11", "13"])
+    check("17. nothing in the grid overlaps or is cut off", pg.evaluate(GRIDOK), [])
+    pg.context.close()
 
 
-PARTS = {"same": part_same, "two": part_two, "truck": part_truck, "hand": part_hand, "spread": part_spread, "reduced": part_reduced, "small": part_small}
+def step_to(pg, f, n):
+    for _ in range(20):
+        v = int(pg.input_value(f"#sp-wkf-{f}"))
+        if v == n:
+            return
+        pg.click(f'#sp-wkdetail [data-act=wkfstep][data-f={f}][data-d="{1 if n > v else -1}"]')
+        wait(pg, 300)
+
+
+def job_at(pg, t, lane="back", people=3, hrs=2, name="Clear the back aisles", keep_open=False):
+    """Her own job by pressing an empty hour of the grid, By the hour on; returns the From the form opened at"""
+    press(pg, lane, t + 0.1)
+    got = pg.evaluate("(s => s && s.options[s.selectedIndex].text)(document.getElementById('sp-wkf-at'))")
+    pg.fill("#sp-wkf-name", name)
+    step_to(pg, "people", people)
+    step_to(pg, "hours", hrs)
+    if not keep_open:
+        add(pg)
+    return got
+
+
+# The drivers held at each quarter hour of the shift, from the people's lane of the hour grid
+HELD = """() => {const g = document.querySelector('.sp-wkhgrid'); if (!g) return null; const a = 6 + 8 * +g.dataset.shift, P = [...g.querySelectorAll('.sp-wkhppl .sp-wkhp')].map(e => [+e.dataset.from, +e.dataset.to, parseInt(e.textContent)]);
+  let m = 0; for (let t = a; t < a + 8; t += .25) {let n = 0; for (const [f, u, d] of P) if (f <= t + 1e-6 && u > t + 1e-6) n += d; m = Math.max(m, n)} return m}"""
+GRIDLATE = "[...document.querySelectorAll('.sp-wkhgrid .sp-wkhb[data-wk]:not([data-hgrab]) .sp-wkhover')].length"
+
+
+def point10(pg, tag, pop=False):
+    hours(pg)
+    check(f"{tag}10. a press at 09:00 in back aisles opens her job's form from 09:00", job_at(pg, 9, keep_open=True), "09:00")
+    prev = pg.evaluate(PREVIEW)
+    add(pg)
+    check(f"{tag}10. her job stands 09:00 to 11:00", pg.evaluate(BLOCK, "j1:0"), ["9", "11", "scheduled", "true"])
+    check(f"{tag}10. the check starts at 11:00 with 2 drivers and ends at 13:00", [pg.evaluate(BLOCK, "fwd:0")[:2], [x for x in pg.evaluate(PPL) if x.startswith("fwd:0")]],
+          [["11", "13"], ["fwd:0 2 drivers 11-13"]])
+    check(f"{tag}10. it says 'Starts 11:00, when drivers are free.'", pg.evaluate(WHY, "fwd:0")[:1], ["Starts 11:00, when drivers are free."])
+    check(f"{tag}10. no job of the plan runs past the handover", pg.evaluate(GRIDLATE), 0)
+    ppl = pg.evaluate(PEOPLE, 0)
+    check(f"{tag}10. the load of Fri 06:00 is 3, the most held at one time, and nothing says the plan is over its limit",
+          [ppl[0], pg.evaluate(HELD), [l for l in ppl if "over the" in l]], ["3 of 25 off the WMS queue", 3, []])
+    check(f"{tag}15. 'What it changes' said 2 more off the WMS queue on Fri 06:00 (1 before, 3 now) and listed the check starting later",
+          [[l for l in prev if l.startswith("Off the WMS queue")], [l for l in prev if l.startswith("Check 30 forward locations")]],
+          [["Off the WMS queue, Fri 06:00 2 more"], ["Check 30 forward locations starts 11:00, 2 h later"]])
+    check(f"{tag}15. the head's figure for the shift counts the same 3", pg.evaluate(HEADOFF), "3 of 25")
+    check(f"{tag}10. the bar names what the plan did", pg.evaluate(MSG), "Job added. This is your own plan now. Forward checks take 2 drivers. Rename Undo")
+    if pop:
+        check(f"{tag}10. the hours line says the drivers, whole and on screen at 1440 by 900", pg.evaluate(HRS, "fwd:0"), ["11:00 to 13:00, 2 drivers", True])
+        check(f"{tag}10. the block's popover gives its reasons after its hours", pop_line(pg, "fwd:0"),
+              "Estimated 11:00 to 13:00. Starts 11:00, when drivers are free. 2 drivers, to end by the handover.")
+
+
+def part_hourly(b):
+    print("\n== 10, 11, 15: her own job with a set start, the shift by the hour")
+    pg = fresh(b)
+    point10(pg, "", pop=True)
+    pg.context.close()
+    pg = fresh(b)
+    hours(pg)
+    job_at(pg, 12)
+    check("11. her job from 12:00: the check has 2 drivers from 09:00 to 11:00", [pg.evaluate(BLOCK, "j1:0")[:2], pg.evaluate(BLOCK, "fwd:0")[:2], [x for x in pg.evaluate(PPL) if x.startswith("fwd:0")]],
+          [["12", "14"], ["9", "11"], ["fwd:0 2 drivers 9-11"]])
+    ppl = pg.evaluate(PEOPLE, 0)
+    check("11. and the load of Fri 06:00 is 3, the most held at one time, not over the limit", [ppl[0], pg.evaluate(HELD), [l for l in ppl if "over the" in l]], ["3 of 25 off the WMS queue", 3, []])
+    check("15. the head's figure for the shift counts the same 3", pg.evaluate(HEADOFF), "3 of 25")
+    pg.context.close()
+
+
+def point12(pg, tag, shots=None):
+    point10(pg, tag)
+    before = pg.evaluate(PLANVIEW)
+    hh = point(pg, "back", 9)["hh"]
+    seen = []
+
+    def look(p):
+        seen.append([p.evaluate("(e => e && +e.dataset.from)(document.querySelector('.sp-wkhb[data-wk=\"j1:0\"]'))"), p.evaluate(GRIDLATE), p.evaluate(HELD), p.evaluate(BLOCK, "fwd:0")])
+    sel = '.sp-wkhb[data-wk="j1:0"]'
+    q = pg.evaluate("s => (r => [r.left + r.width * .85, r.top + Math.min(14, r.height / 3)])(document.querySelector(s).getBoundingClientRect())", sel)
+    pg.mouse.move(q[0], q[1])
+    pg.mouse.down()
+    pg.mouse.move(q[0], q[1] + 3)
+    for k in range(1, 13):
+        pg.mouse.move(q[0], q[1] + 3 * hh * k / 12)
+        pg.wait_for_timeout(60 if pg.reduced else 160)
+        look(pg)
+        if shots and k == 5:
+            pg.wait_for_timeout(200)
+            pg.screenshot(path=shots)
+    pg.wait_for_timeout(250 if pg.reduced else 700)
+    pg.mouse.up()
+    wait(pg, 500)
+    starts = [s[0] for s in seen]
+    check(f"{tag}12. while dragged her job followed by quarter hours, 09:00 down to 12:00", [starts == sorted(starts), all(abs(x * 4 - round(x * 4)) < 1e-9 for x in starts), starts[-1]], [True, True, 12])
+    check(f"{tag}12. at every quarter hour seen no job of the plan ran past the handover", [s[1] for s in seen], [0] * len(seen))
+    check(f"{tag}12. and at no hour were more than 3 drivers held", max(s[2] for s in seen), 3)
+    check(f"{tag}12. the plan's jobs answered while she dragged: the check stood at more than one place", len({tuple(s[3][:2]) for s in seen if s[3]}) > 1, True)
+    check(f"{tag}12. let go: her job 12:00 to 14:00, the check 09:00 to 11:00 with 2 drivers", [pg.evaluate(BLOCK, "j1:0")[:2], pg.evaluate(BLOCK, "fwd:0")[:2]], [["12", "14"], ["9", "11"]])
+    check(f"{tag}12. the bar names the consequence, with Undo", pg.evaluate(MSG), "Moved to 12:00. Forward checks start at 09:00 again. Undo")
+    pg.click("#sp-wkundo")
+    wait(pg, 700)
+    check(f"{tag}12. Undo gives back the plan from before the drag, character for character", pg.evaluate(PLANVIEW) == before, True)
+    return before, hh, sel
+
+
+def part_drag(b):
+    print("\n== 12, 13: dragging her job")
+    pg = fresh(b)
+    before, hh, sel = point12(pg, "")
+    held = []
+
+    def mid(p):
+        held.append([p.evaluate(BLOCK, "j1:0")[0], p.evaluate(BLOCK, "fwd:0")[:2]])
+        p.keyboard.press("Escape")
+        p.wait_for_timeout(100)
+    pg.held = None
+    q = pg.evaluate("s => (r => [r.left + r.width * .85, r.top + Math.min(14, r.height / 3)])(document.querySelector(s).getBoundingClientRect())", sel)
+    pg.mouse.move(q[0], q[1])
+    pg.mouse.down()
+    for k in range(1, 9):
+        pg.mouse.move(q[0], q[1] + 2 * hh * k / 8)
+        pg.wait_for_timeout(160)
+    mid(pg)
+    pg.mouse.up()
+    wait(pg, 500)
+    check("13. in the middle of the drag, her job at 11:00, the check had answered: 09:00 to 11:00", held, [["11", ["9", "11"]]])
+    check("13. Escape puts everything back, the plan's jobs included", pg.evaluate(PLANVIEW) == before, True)
+    pg.context.close()
+
+
+def part_noset(b):
+    print("\n== 14: no set start, no change")
+    old, pg = fresh(b, reduced=True, page=BEFORE), fresh(b, reduced=True)
+    for p in (old, pg):
+        new_form(p, "back", 0)
+        p.fill("#sp-wkf-name", "Clear the back aisles")
+        field(p, "lane", "back")
+        field(p, "shift", 0)
+        step_to(p, "people", 3)
+        step_to(p, "hours", 2)
+    check("14. the form for the same job with By the hour off is the build before's", pg.evaluate("document.getElementById('sp-wkdetail').innerHTML") == old.evaluate("document.getElementById('sp-wkdetail').innerHTML"), True)
+    for p in (old, pg):
+        add(p)
+    check("14. added with no set start: the check on Fri 14:00, as the build before gives it", [pg.evaluate(SHIFT_OF, "fwd:0"), old.evaluate(SHIFT_OF, "fwd:0")], ["Fri 14:00", "Fri 14:00"])
+    check("14. the body markup equals before-engine.html's in that state", same_markup(old, pg), True)
+    old.context.close()
+    pg.context.close()
+
+
+PARTS = {"same": part_same, "two": part_two, "truck": part_truck, "hand": part_hand, "spread": part_spread, "hourly": part_hourly, "drag": part_drag,
+         "noset": part_noset, "reduced": part_reduced, "small": part_small}
 
 
 def main():

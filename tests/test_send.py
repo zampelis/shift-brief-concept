@@ -103,8 +103,12 @@ def step_to(pg, f, n):
         wait(pg, 350)
 
 
+# Step 31: New job left the bar; the slot of Forward pick on the running shift opens the same form with the same values
+SLOT = '#sp-wkdiary .sp-wkslot[data-addlane="fwd"][data-addrow="0"]'
+
+
 def her_job(pg):
-    pg.click("#sp-wkcommit [data-act=wknew]")
+    pg.click(SLOT)
     wait(pg, 700)
     pg.fill("#sp-wkf-name", "Clear broken pallets in B-12")
     field(pg, "lane", "back")
@@ -116,7 +120,7 @@ def her_job(pg):
 
 
 def her_scan(pg):
-    pg.click("#sp-wkcommit [data-act=wknew]")
+    pg.click(SLOT)
     wait(pg, 700)
     pg.click("#sp-wkdetail [data-act=wknkind][data-kind=scan]")
     wait(pg, 600)
@@ -151,7 +155,7 @@ def proposed(b):
     pg = fresh(b)
     check("the bar's button says Review and send", pg.evaluate("document.querySelector('#sp-wkcommit [data-act=wksend]').textContent"), "Review and send")
     review(pg)
-    check("it opens the sheet and sends nothing: the bar still has New job", [pg.evaluate(OPEN), pg.locator("#sp-wkcommit [data-act=wknew]").count()], [True, 1])
+    check("it opens the sheet and sends nothing: the plan still has its New job slot", [pg.evaluate(OPEN), pg.locator(SLOT).count()], [True, 1])
     check("the focus is on the title", [pg.evaluate(FOCUS), pg.evaluate("document.getElementById('sp-wksh').textContent")], ["sp-wksh", "Send to the floor"])
     check("the head: the title, and the plan's name on one line under it",
           [pg.evaluate("document.querySelector('#sp-wksend .sp-wksendname').textContent"),
@@ -182,12 +186,12 @@ def proposed(b):
     check("about 660 px wide; it fits 1440 by 900 without scrolling", [f["w"], f["scrolls"], f["top"] >= 0, f["bottom"] <= 900], [660, False, True, True])
     pg.click("#sp-wksend [data-act=wkcancel]")
     wait(pg, 300)
-    check("Cancel: closed, nothing sent, the focus on Review and send", [pg.evaluate(OPEN), pg.locator("#sp-wkcommit [data-act=wknew]").count(), pg.evaluate(FOCUS)],
+    check("Cancel: closed, nothing sent, the focus on Review and send", [pg.evaluate(OPEN), pg.locator(SLOT).count(), pg.evaluate(FOCUS)],
           [False, 1, "wksend::Review and send"])
     review(pg)
     pg.keyboard.press("Escape")
     wait(pg, 300)
-    check("Escape is Cancel", [pg.evaluate(OPEN), pg.locator("#sp-wkcommit [data-act=wknew]").count(), pg.evaluate(FOCUS)], [False, 1, "wksend::Review and send"])
+    check("Escape is Cancel", [pg.evaluate(OPEN), pg.locator(SLOT).count(), pg.evaluate(FOCUS)], [False, 1, "wksend::Review and send"])
     check("no page errors", ERRORS[n0:], [])
     pg.context.close()
 

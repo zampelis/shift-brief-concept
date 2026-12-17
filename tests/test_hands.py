@@ -24,6 +24,9 @@ file, so no port is used. Exit code 0 means every check passed. It follows the p
  10. sent: no ghost, nothing can be dragged, the lane buttons are gone
  11. with reduced motion, points 2, 3 and 5 hold
  12. no page errors; at 1280 by 800 the ghost and a dragged block stay inside their lane
+Step 31 (17 December): "New job" left the bar. With the switch off the milestone's bar button and this build's slot of forward
+pick on the running shift open the same form; the box, the slot and the bar's button are taken out of both sides of point 1's
+comparisons. With the switch on, a press on an empty hour takes the bar's place.
 """
 import pathlib, sys
 
@@ -91,7 +94,11 @@ BLOCK = """k => {const e = document.querySelector('.sp-wkhgrid .sp-wkhb[data-wk=
   return [e.dataset.from, e.dataset.to, e.dataset.basis, e.dataset.fixed]}"""
 WORDS = "k => (e => e && e.innerText.replace(/\\s+/g, ' '))(document.querySelector('.sp-wkhgrid .sp-wkhb[data-wk=\"' + k + '\"]'))"
 MSG = "document.getElementById('sp-wkmsg').innerText.replace(/\\s+/g, ' ').trim()"
-MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); return c.innerHTML})()"
+# Step 31 changed this markup on purpose: the dashed box left the cells and the slot came in, and New job left the bar. Those are
+# taken out of both sides of every comparison with the milestone; nothing else about the checks changed.
+STEP31 = "'.sp-wkaddbox, .sp-wkslot, #sp-wkcommit [data-act=wknew]'"
+MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); return c.innerHTML})()"
+DIARY = "(() => {const c = document.getElementById('sp-wkdiary').cloneNode(true); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); return c.innerHTML})()"
 # Where everything on the page that can move stands
 PLACES = """() => [...document.querySelectorAll('.sp-wkrow, .sp-wkhb, .sp-wkhscan, .sp-wkhp, .sp-wkhadd, #sp-wkcommit, #sp-wkdetail, .sp-wktops')].map(e => {const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(',')}).join(';')"""
 
@@ -148,11 +155,19 @@ def drag(pg, sel, dy, steps=10, seen_key=None, hold=None):
     return seen
 
 
+def press_new(pg, lane, t):
+    """Step 31: New job left the bar; with the switch on, a press on an empty hour opens the form. The hour is brought to the
+    middle of the window first: at 1280 by 800 forward pick's 09:00 lies under the bar while the page is at its top"""
+    pg.evaluate("y => scrollBy(0, y - innerHeight / 2)", point(pg, lane, t)["y"])
+    pg.wait_for_timeout(200)
+    press(pg, lane, t)
+
+
 def own_job(pg, name, lane, frm, people, hrs):
-    """Her own job through New job in the bar, with its From"""
+    """Her own job through New job, with its From. Step 31: New job left the bar; with the switch on, a press on an empty hour,
+    forward pick at 09:00 beside the check, opens the form with the values the bar gave"""
     pg.evaluate("scrollTo(0, 0)")
-    pg.click("#sp-wkcommit [data-act=wknew]")
-    wait(pg, 700)
+    press_new(pg, "fwd", 9.1)
     pg.fill("#sp-wkf-name", name)
     pg.select_option("#sp-wkf-lane", lane)
     wait(pg, 500)
@@ -163,10 +178,11 @@ def own_job(pg, name, lane, frm, people, hrs):
     add(pg)
 
 
-def scan(pg, lane, frm):
+def scan(pg, lane, frm, at=("fwd", 9.1)):
+    """Step 31: New job left the bar; with the switch on, a press on an empty hour. Forward pick at 09:00, beside the check, gives
+    the values the bar gave; where that hour is full, another empty hour is pressed and the fields below set the values"""
     pg.evaluate("scrollTo(0, 0)")
-    pg.click("#sp-wkcommit [data-act=wknew]")
-    wait(pg, 700)
+    press_new(pg, *at)
     pg.click("#sp-wkdetail [data-act=wknkind][data-kind=scan]")
     wait(pg, 500)
     pg.select_option("#sp-wkf-lane", lane)
@@ -182,7 +198,8 @@ def part_off(b):
     check("1. the plan as it opens has the markup of before-hands.html", pg.evaluate(MARKUP) == old.evaluate(MARKUP), True)
     for p in (old, pg):
         p.evaluate("scrollTo(0, 0)")
-        p.click("#sp-wkcommit [data-act=wknew]")
+        # Step 31: the milestone's New job is in its bar; this build's is the slot of forward pick on the running shift
+        p.click("#sp-wkcommit [data-act=wknew]" if p is old else '#sp-wkdiary .sp-wkslot[data-addlane="fwd"][data-addrow="0"]')
         wait(p, 700)
     form = "document.getElementById('sp-wkdetail').innerHTML"
     check("1. the New job form for her own job is the same", pg.evaluate(form) == old.evaluate(form), True)
@@ -190,7 +207,7 @@ def part_off(b):
         p.click("#sp-wkdetail [data-act=wknkind][data-kind=scan]")
         wait(p, 600)
     check("1. the New job form for a robot scan is the same", pg.evaluate(form) == old.evaluate(form), True)
-    check("1. and the plan under the form is the same", pg.evaluate("document.getElementById('sp-wkdiary').innerHTML") == old.evaluate("document.getElementById('sp-wkdiary').innerHTML"), True)
+    check("1. and the plan under the form is the same", pg.evaluate(DIARY) == old.evaluate(DIARY), True)
     old.context.close()
     pg.context.close()
 
@@ -302,7 +319,9 @@ def part_scan(b):
     hours(pg)
     own_job(pg, "Sweep the forward aisles", "fwd", 9, 1, 1)
     check("7. her job in forward pick from 09:00 to 10:00", pg.evaluate(BLOCK, "j1:0"), ["9", "10", "scheduled", "true"])
-    scan(pg, "fwd", 9)
+    # Step 31: forward pick at 09:00 is full now (her job beside the check), so no empty hour there gives the bar's values; back
+    # aisles at 09:00 opens the form, and the fields set the lane and From as they did after the bar's button
+    scan(pg, "fwd", 9, at=("back", 9.1))
     warn = pg.evaluate("""() => {const e = document.querySelector('.sp-wkhb[data-wk="j1:0"]'); return e && [e.getAttribute('data-hwarn'), getComputedStyle(e, '::after').content]}""")
     check("7. then a robot scan there at 09:00: her job is not moved", pg.evaluate(BLOCK, "j1:0"), ["9", "10", "scheduled", "true"])
     check("7. and says that trucks are kept out from 09:00 to 10:00", warn, ["Trucks are kept out 09:00 to 10:00.", '"Trucks are kept out 09:00 to 10:00."'])

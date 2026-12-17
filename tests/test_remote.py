@@ -140,7 +140,8 @@ def keys(b):
     pg.keyboard.press("d")
     pg.wait_for_timeout(300)
     check("D shows it again, and the focus stays where it was", [pg.evaluate(SHOWN), pg.evaluate("!document.activeElement.closest('#demo')")], [True, True])
-    pg.click("#sp-wkcommit [data-act=wknew]")
+    # Step 31: New job left the bar; the slot of Forward pick on the running shift opens the same form with the same values
+    pg.click('#sp-wkdiary .sp-wkslot[data-addlane="fwd"][data-addrow="0"]')
     wait(pg, 600)
     pg.keyboard.type("Bend the dock barrier back")
     check("typing in Name: the letters go into Name, the remote stays", [pg.input_value("#sp-wkf-name"), pg.evaluate(SHOWN)], ["Bend the dock barrier back", True])

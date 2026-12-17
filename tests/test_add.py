@@ -27,6 +27,9 @@ On the weekend case, with "To the deadline" chosen, from the plan she is shown f
      starts and reported by its end, her scan's results as a moment of their own
   7. the keyboard: "New job" from the bar with the cursor in Name, the switch with the cursor on Where, the fields, Escape
 No page errors anywhere, at 1440 by 900 and 1280 by 800, with motion and with reduced motion.
+Step 31 (17 December): "New job" left the bar. Every press of it is now a press of the slot of forward pick on the running shift,
+which opens the same form with the same values; point 1's checks of the box are restated for the slot, a real button in the tab
+order named with its place and shift, and the focus after Escape goes back to the slot.
 """
 import pathlib, sys
 
@@ -94,7 +97,8 @@ def close(pg):
 
 
 def new_job(pg):
-    pg.click("#sp-wkcommit [data-act=wknew]")
+    # Step 31: New job left the bar; the slot of Forward pick on the running shift opens the same form with the same values
+    pg.click('#sp-wkdiary .sp-wkslot[data-addlane="fwd"][data-addrow="0"]')
     wait(pg, 700)
 
 
@@ -283,7 +287,7 @@ def ways_in(b):
     pg = fresh(b)
     s0 = pg.evaluate(STATE)
     new_job(pg)
-    check("New job in the bar: a dashed card on the running shift in forward pick, Not added yet",
+    check("New job from the slot of forward pick on the running shift: a dashed card there, Not added yet",
           [pg.evaluate(SHIFT_OF, "new"), pg.evaluate("document.querySelector('#sp-wkdiary [data-wk=\"new\"]').closest('.sp-wkcell').style.gridColumn"),
            pg.evaluate("document.querySelector('#sp-wkdiary [data-wk=\"new\"]').innerText.replace(/\\s+/g, ' ').trim()")],
           ["Fri 06:00", "2", "New job 1 driver, 2 h Not added yet"])
@@ -294,14 +298,16 @@ def ways_in(b):
     check("nothing in the plan changes before Add to the plan", [s1["figures"], s1["lead"], s1["lines"], s1["people"]], [s0["figures"], s0["lead"], s0["lines"], s0["people"]])
     close(pg)
     check("Escape is Cancel: the dashed card goes, the page as it was", [pg.locator('#sp-wkdiary [data-wk="new"]').count(), pg.evaluate(STATE) == s0], [0, True])
-    # the box under the pointer
+    # the box under the pointer; restated at step 31: the box became the slot, a real button named with its place and shift, in
+    # the tab order, not shown at rest
     cell = pg.locator('#sp-wkdiary .sp-wkrow[data-shift="0"] .sp-wkcell[style*="grid-column:3"]')
-    box = cell.locator(".sp-wkaddbox")
-    check("the box is hidden from screen readers and out of the tab order", [box.get_attribute("aria-hidden"), box.evaluate("e => e.tabIndex"), box.is_visible()], ["true", -1, False])
+    box = cell.locator(".sp-wkslot")
+    check("the slot is a button named with its place and shift, in the tab order, and not shown at rest",
+          [box.get_attribute("aria-label"), box.evaluate("e => e.tabIndex"), box.evaluate("e => getComputedStyle(e).opacity")], ["New job, Back aisles, Fri 06:00", 0, "0"])
     cell.scroll_into_view_if_needed()
     cell.hover()
     pg.wait_for_timeout(200)
-    check("under the pointer the free part of the cell shows the dashed New job box", [box.is_visible(), box.inner_text().strip()], [True, "New job"])
+    check("under the pointer the cell shows the dashed New job slot", [box.evaluate("e => getComputedStyle(e).opacity"), box.inner_text().strip()], ["1", "New job"])
     box.click()
     wait(pg, 700)
     check("a press starts a new job there, with its lane and shift filled in", [pg.evaluate(SHIFT_OF, "new"), pg.input_value("#sp-wkf-lane"), pg.input_value("#sp-wkf-shift")], ["Fri 06:00", "back", "0"])
@@ -316,7 +322,7 @@ def ways_in(b):
     open_job(pg, "w2:0")
     check("opening another job is Cancel: that job's popover opens", [pg.locator('#sp-wkdiary [data-wk="new"]').count(), pg.evaluate("document.getElementById('sp-wkdh').textContent")], [0, "Re-slot, wave 2: 14 pallets"])
     close(pg)
-    check("no box in the People lane, nor on the shift kept free", pg.evaluate("[document.querySelectorAll('#sp-wkdiary .sp-wkcell[style*=\"grid-column:5\"] .sp-wkaddbox').length, document.querySelectorAll('.sp-wkrow[data-shift=\"7\"] .sp-wkaddbox').length]"), [0, 0])
+    check("no slot in the People lane, nor on the shift kept free", pg.evaluate("[document.querySelectorAll('#sp-wkdiary .sp-wkcell[style*=\"grid-column:5\"] .sp-wkslot').length, document.querySelectorAll('.sp-wkrow[data-shift=\"7\"] .sp-wkslot').length]"), [0, 0])
     pg.context.close()
 
 
@@ -508,7 +514,7 @@ def sent(b):
           "Fri 18:00 Forward pick Placed by you" in sheet.get("Robot scans", [])], [True, True])
     pg.click("#sp-wksend [data-act=wksendgo]")
     wait(pg)
-    check("after sending: no New job, no box", [pg.locator("#sp-wkcommit [data-act=wknew]").count(), pg.locator("#sp-wkdiary .sp-wkaddbox").count()], [0, 0])
+    check("after sending: no New job, no slot", [pg.locator("#sp-wkcommit [data-act=wknew]").count(), pg.locator("#sp-wkdiary .sp-wkslot").count()], [0, 0])
     open_job(pg, "j1:0")
     check("her job opens as it is, nothing to change", [pg.locator("#sp-wkdetail input, #sp-wkdetail select, #sp-wkdetail [data-act=wkmydel]").count(),
           pg.evaluate("document.getElementById('sp-wkdh').textContent")], [0, "Clear broken pallets in B-12"])
@@ -554,11 +560,12 @@ def sent(b):
 def keyboard(b):
     print("\n7. The keyboard")
     pg = fresh(b)
-    pg.focus("#sp-wkcommit [data-act=wknew]")
+    # Step 31: from the slot of Forward pick on the running shift, as the bar's New job did
+    pg.focus('#sp-wkdiary .sp-wkslot[data-addlane="fwd"][data-addrow="0"]')
     pg.keyboard.press("Enter")
     wait(pg, 700)
     # Step 19, Part 0: a new job opens with the cursor in Name, ready to type; for a robot scan on Where
-    check("New job from the bar: the cursor is in Name", pg.evaluate("document.activeElement.id"), "sp-wkf-name")
+    check("New job from the slot: the cursor is in Name", pg.evaluate("document.activeElement.id"), "sp-wkf-name")
     tabs = []
     for _ in range(3):
         pg.keyboard.press("Shift+Tab")
@@ -573,7 +580,8 @@ def keyboard(b):
     check("then On shift", pg.evaluate("document.activeElement.id"), "sp-wkf-shift")
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(400)
-    check("Escape: Cancel, and the focus back on New job", [pg.locator('#sp-wkdiary [data-wk="new"]').count(), pg.evaluate("document.activeElement.dataset.act")], [0, "wknew"])
+    check("Escape: Cancel, and the focus back on the slot it was opened from", [pg.locator('#sp-wkdiary [data-wk="new"]').count(),
+          pg.evaluate("(a => a.matches('.sp-wkslot') ? a.dataset.addlane + ':' + a.dataset.addrow : a.outerHTML.slice(0, 60))(document.activeElement)")], [0, "fwd:0"])
     pg.context.close()
 
 

@@ -1281,11 +1281,6 @@ body:has(#sp-app:not(.sp-wkghosted) .sp-wkview>.sp-wkcommit) main,body:has(#sp-a
 /* Part 0: below a 1400 wide window Next says only its hour; its name keeps the full words */
 /* and in the draft the questions button says only the count, "3 questions for you" as its name */
 @media (max-width:1399.98px){.sp .sp-wkqyou{display:none}}
-/* The dashed "New job" box: only where the cell has room, only under a pointer */
-.sp .sp-wkaddbox{display:none}
-@media (hover:hover){.sp .sp-wkcell.sp-wkroom:hover>.sp-wkaddbox{display:flex;align-self:stretch;flex:1 1 0;align-items:center;justify-content:center;gap:.4rem;min-height:0;max-height:5.25rem;overflow:hidden;border:1.5px dashed var(--line-2);border-radius:8px;font-size:.875rem;font-weight:600;color:var(--navy);cursor:pointer}
- .sp .sp-wkcell.sp-wkroom:hover>.sp-wkaddbox:hover{border-color:var(--selection-outline);background:var(--selection-surface);color:var(--selection-text)}}
-.sp .sp-wkaddbox svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 /* The new job before it is added: dashed, on the selection's colours */
 .sp .sp-wkcell>.pl-task.sp-wknewcard{border:1.5px dashed var(--selection-outline);background:var(--selection-surface);cursor:default}
 .sp .sp-wkcell>.pl-task.sp-wknewcard:hover{border-color:var(--selection-outline)}
@@ -1569,4 +1564,38 @@ html.sp-wkmove.sp-wkhmove::view-transition-group(*.wkrow){overflow:hidden}
    They keep the builders' styles
    from sitting on neighbouring lines. */
 /* ---- Step 31, the New job slot: that builder's styles go between this line and the next ---- */
+/* Step 31 (17 December): the New job slot, in Site's rows drawn as cards. Every cell of forward pick, back aisles and dock that can
+   still take a job ends with a slot, "New job" with the plus: 32 px high, a job card's edges, today's dashed box at rest and the
+   selection's look under the pointer. It shows while the pointer is over its cell or it has the focus, always where the screen
+   cannot hover, and fades in and out in 120 ms.
+   Its room (the gap above it and its 32 px) and 6 px more air above a closed row's cells are kept for good, also where no slot
+   shows (sent, a shift that is over): the row takes them as padding under it (--wkroom) and its bottom cells and column lines
+   reach down into it, so no row is ever shorter than Friday's height with that room, and once sent, what a row gains as the clock
+   reaches it fills the room before the row grows. Friday's heights (wk.fri) are measured outside #sp-wkdiary, where the slot
+   takes no room, so every row's min-height, and the markup, stay as they were, and showing a slot moves nothing. The row is
+   content-box so that its min-height holds what it held; the padding is the room less the row's top border (--wkb: 0 on the
+   first row, under the lane names). The shift kept free (Sun 14:00, WK_FREE, data-shift 7) has no slot and keeps the 6 px only.
+   A row drawn by the hour has none of this, and neither have the levels Aisle, Area and Network (data-lv): their sheet stays as
+   it was, 45.2 px shorter than Site's on This shift, as Network's key had 0.5 px to spare above the bar at 1440 by 900. */
+.sp .sp-wkslot{display:none}
+.sp #sp-wkdiary .sp-wkrow{--wkroom:calc(.45rem + 38px);--wkb:1px}
+.sp #sp-wkdiary .sp-wkrow.sp-wkopen{--wkroom:calc(.45rem + 32px)}
+.sp #sp-wkdiary .sp-wkrow[data-shift="7"]{--wkroom:6px}
+.sp #sp-wkdiary .sp-wktops+.sp-wkrow{--wkb:0px}
+.sp #sp-wkdiary>.sp-wksheet:not([data-lv])>.sp-wkrow:not(.sp-wkhrow,.sp-wkend,.sp-wkopen[data-shift="7"]){box-sizing:content-box;padding-bottom:calc(var(--wkroom) - var(--wkb))}
+.sp #sp-wkdiary>.sp-wksheet:not([data-lv])>.sp-wkrow:not(.sp-wkhrow,.sp-wkend,.sp-wkopen[data-shift="7"])>.pl-col,
+.sp #sp-wkdiary>.sp-wksheet:not([data-lv])>.sp-wkrow:not(.sp-wkhrow,.sp-wkscanrow,.sp-wkend,.sp-wkopen[data-shift="7"])>.sp-wkcell,
+.sp #sp-wkdiary>.sp-wksheet:not([data-lv])>.sp-wkscanrow:not(.sp-wkhrow,.sp-wkopen[data-shift="7"])>.sp-wkjobs{margin-bottom:calc(var(--wkb) - var(--wkroom))}
+.sp #sp-wkdiary>.sp-wksheet:not([data-lv])>.sp-wkrow:not(.sp-wkhrow,.sp-wkopen)>.sp-wkcell:not(.sp-wkjobs){padding-top:16px}
+.sp #sp-wkdiary .sp-wkslot{display:flex;align-self:stretch;flex:none;align-items:center;justify-content:center;gap:.4rem;box-sizing:border-box;height:32px;margin:0 .3rem;padding:0 .75rem;border:1.5px dashed var(--line-2);border-radius:8px;background:none;font:inherit;font-size:.875rem;font-weight:600;line-height:1;color:var(--navy);white-space:nowrap;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .12s ease-out}
+.sp #sp-wkdiary .sp-wkslot svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.sp #sp-wkdiary .sp-wkcell:hover>.sp-wkslot,.sp #sp-wkdiary .sp-wkslot:focus-visible{opacity:1}
+@media (hover:hover){.sp #sp-wkdiary .sp-wkslot:hover{border-color:var(--selection-outline);background:var(--selection-surface);color:var(--selection-text)}}
+@media (hover:none){.sp #sp-wkdiary .sp-wkslot{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sp #sp-wkdiary .sp-wkslot{transition:none}}
+/* Opened from a slot, the new job's card grows out of it, and on Cancel shrinks back into it: for that move only (sp-wkslotmove on
+   the root) the two carry one name (wkSlotOpen(), wkSlotBack()), and their group clips what has not grown yet. The card's other
+   moves are as they were. Under reduced motion there is no move. */
+html.sp-wkmove.sp-wkslotmove .sp #sp-wkdiary :is(.sp-wkslot,.sp-wknewcard){view-transition-class:wkslot}
+html.sp-wkmove::view-transition-group(*.wkslot){overflow:hidden}
 /* ---- Step 31's styles end here ---- */

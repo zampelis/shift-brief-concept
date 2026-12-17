@@ -92,7 +92,12 @@ SLIDE = "(m) => {const s = document.getElementById('sp-wkslide'); s.focus(); s.v
 SPEED = "v => {const s = document.getElementById('sp-wkspeed'); s.value = v; s.dispatchEvent(new Event('change', {bubbles: true}))}"
 NOW = "document.querySelector('#demo .dr-now').textContent"
 KEY = "k => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key: k, bubbles: true}))"
-MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); return c.innerHTML})()"
+# Step 31 changed this markup on purpose: the dashed box left the cells and the slot came in, and New job left the bar. Those are
+# taken out of both sides before comparing with the milestone; nothing else about the checks changed.
+# Restated at the join with step 31: its rows are taller, so after a jump the page stands further down and the slim line's state
+# differs (the class sp-wkgone on the clock line, inert on its bar). That state follows the scroll, not the plan, so it is taken
+# out of both sides; the plan's markup is compared as before.
+MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); c.querySelectorAll('.sp-wkaddbox, .sp-wkslot, #sp-wkcommit [data-act=wknew]').forEach(e => e.remove()); const k = c.querySelector('#sp-wkclock'); if (k) {k.classList.remove('sp-wkgone'); const sb = k.querySelector('.sp-wkslimbar'); if (sb) sb.removeAttribute('inert')} return c.innerHTML})()"
 LOOK = """k => {const e = document.querySelector('.sp-wkhgrid [data-wk="' + k + '"], .sp-wkhgrid [data-scan="' + k + '"]'); if (!e) return null;
   const w = e.querySelector('.sp-wkalw'); return [e.dataset.wkal || null, w ? w.textContent : (e.dataset.wkalw === undefined ? null : e.dataset.wkalw)]}"""
 BREATH = """k => {const e = document.querySelector('.sp-wkhgrid [data-wk="' + k + '"], .sp-wkhgrid [data-scan="' + k + '"]'); if (!e) return null;
