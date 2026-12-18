@@ -8189,7 +8189,7 @@ function wkHoLine(parts,live){const l=live?parts.filter(p=>!(p.k==='st'&&parts.s
    at the time", and it has no screens. */
 function wkHoOpen(R,i,parts,live,bare){const name=p=>live?p.name:p.k==='st'?'Started':p.k==='wait'?'Waiting at the time':p.k==='open'?'Open at the time':p.name;
  const body=p=>p.items.length>1?'<ul>'+p.items.map(x=>'<li>'+wkCap(x)+'</li>').join('')+'</ul>':'<p>'+wkCap(p.items[0])+(/[.?]$/.test(p.items[0])?'':'.')+'</p>';
- const f=live&&parts.find(p=>p.k==='fin'),s=f&&parts.find(p=>p.k==='st'),cols=parts.filter(p=>p!==s).map(p=>p===f?[f,s]:[p]);
+ const f=live&&parts.find(p=>p.k==='fin'),s=f&&parts.find(p=>p.k==='st'),cols=parts.filter(p=>p!==s).map(p=>p===f&&s?[f,s]:[p]);
  const col=l=>'<div class="sp-wkhocol'+(l.some(p=>p.items.length>3)?' sp-wkwide':'')+'">'+l.map(p=>'<p class="sp-wkhoh">'+name(p)+'</p>'+body(p)).join('')+'</div>';
  return '<div class="sp-wkhoopen" id="sp-wkho-'+i+'"><div class="sp-wkhocols">'+wkNW(cols.map(col).join(''))+'</div>'
   +(live&&!bare?'<div class="sp-wkwho"><h4 class="sp-wkwhoh">Who sees what</h4>'+wkWhoBody(R,i)+'</div>':'')+'</div>'}

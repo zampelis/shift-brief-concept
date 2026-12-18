@@ -12,7 +12,7 @@ Designed by Dimitrios Zampelis and built with Claude under my direction. Live at
 | `design-library.html` | The concept's own design system on one page, built from the same styles as the page. |
 | `src/` | The source: the page shell, the styles and the scripts, one file per part of the site. The shift plan and its rules are `shift_plan.js` and `shift_plan.css`. |
 | `build.py` | Joins `src/` into the page and the design library. |
-| `tests/` | Eighteen suites that drive the built page in a browser. |
+| `tests/` | Nineteen suites that drive the built page in a browser. |
 | `milestones/` | Earlier builds that the suites compare the page with, character for character. |
 | `bridge/` | A small relay that passes events from a warehouse simulator to the page, and a stand-in simulator that plays one night. |
 
@@ -53,13 +53,14 @@ python3 tests/test_alive.py
 python3 tests/test_hands.py
 python3 tests/test_slot.py
 python3 tests/test_engine_hours.py
+python3 tests/test_answer_after_send.py
 ```
 
 `build.py` writes `dist/shift-brief-concept.html`. The `index.html` in this repository is that file, byte for byte.
 
 The tests need Playwright once: `pip install playwright`, then `playwright install chromium`. `test_site_pages.py` takes about twenty minutes. The suites of the shift plan open the built file and use no port.
 
-As run on 17 December 2026 against this build: the demo path 27 of 27 checks, the link to the simulator 12 of 12, the proposal pages 379 of 379, the site pages 958 of 958, and the fourteen suites of the shift plan 1,240 of 1,240. In all 2,616 checks.
+As run on 18 December 2026 against this build: the demo path 27 of 27 checks, the link to the simulator 12 of 12, the proposal pages 379 of 379, the site pages 958 of 958, and the fifteen suites of the shift plan 1,267 of 1,267. In all 2,643 checks.
 
 ## Live mode
 
