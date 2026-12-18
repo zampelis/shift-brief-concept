@@ -17,10 +17,10 @@ function menuSync(){const h=document.documentElement,on=railWanted(),b=document.
  if(b){const lab=on?"Expand the menu":"Collapse the menu";b.setAttribute("aria-expanded",on?"false":"true");b.setAttribute("aria-label",lab);b.title=lab;b.hidden=innerWidth<1000}
  if(h.classList.contains("rail")===on)return false;h.classList.toggle("rail",on);menuFoot(on);navFade();return true}
 function menuToggle(){menuKeep(document.documentElement.classList.contains("rail")?"full":"rail");if(menuSync()){tabRedraw();dispatchEvent(new Event("resize"))}navShowCurrent()}
-// In the rail, the person's round picture is a button that opens a small panel with the name, the whole site and the
-// scenario. It exists only while the menu is the rail.
+// In the rail, the person's round picture is a button that opens a small panel with the name and the whole site (since
+// step 19 the demo scenario is in the demo remote). It exists only while the menu is the rail.
 function menuFoot(on){const foot=document.querySelector(".side-foot");if(!foot)return;let b=document.getElementById("tuser");
- if(on&&!b){foot.insertAdjacentHTML("beforebegin",`<button type="button" class="tuser" id="tuser" aria-expanded="false" aria-controls="${foot.id}" aria-label="Sam, inventory lead, early shift. Show the whole site, and the demo scenario"></button>`);
+ if(on&&!b){foot.insertAdjacentHTML("beforebegin",`<button type="button" class="tuser" id="tuser" aria-expanded="false" aria-controls="${foot.id}" aria-label="Sam, inventory lead, early shift. Show the whole site"></button>`);
   b=document.getElementById("tuser");b.addEventListener("click",()=>tabPanel(b.getAttribute("aria-expanded")!=="true"))}
  if(!on&&b){tabPanel(false);b.remove()}}
 function tabPanel(open,back){const b=document.getElementById("tuser"),foot=document.querySelector(".side-foot");if(!b||!foot)return;

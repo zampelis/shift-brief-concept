@@ -487,7 +487,7 @@ def f12_safety(browser):
     pg.evaluate("sfOpen(Site.flags().find(f=>f.code==='A-11-09-F').id)")
     check("F12 a fix the scan could not see stays open and says so", text(pg, "#app .out"), contains="Reported fixed, not checked by a scan")
     hyg = pg.evaluate("[...new Set(Site.flags().filter(f=>f.kind==='hyg').map(f=>f.saw))]")
-    check("F12 hygiene flags are empty pallets and damaged items, as the public page describes", sorted(hyg), ["A damaged item has been left in the location", "An empty pallet has been left in the location"])
+    check("F12 hygiene flags are empty pallets and damaged items, as the Inspect page describes", sorted(hyg), ["A damaged item has been left in the location", "An empty pallet has been left in the location"])
     check("F12 no script errors", errors, [])
     pg.close()
 
@@ -1101,27 +1101,28 @@ def tablet_switch(browser):
     pg.close()
     # In the rail: the round picture opens the panel with the name, the whole site and the scenario
     pg, errors = fresh(browser, 820, 1180, "?tablet")
-    check("Tablet upright: only the round picture shows at the foot", (pg.is_visible("#tuser"), pg.is_visible("#scenario"), pg.is_visible(".side-foot")), (True, False, False))
+    # Step 19: the demo scenario is in the demo remote, not at the menu's foot, so what the foot shows is found at the foot
+    check("Tablet upright: only the round picture shows at the foot", (pg.is_visible("#tuser"), pg.is_visible(".side-foot select"), pg.is_visible(".side-foot")), (True, False, False))
     pg.focus("#tuser")
     pg.keyboard.press("Enter")
-    check("Tablet upright: pressing it opens a small panel with the name, the whole site and the demo scenario",
-          (pg.get_attribute("#tuser", "aria-expanded"), pg.is_visible("#scenario"), pg.is_visible("#whole"), text(pg, ".side-foot .user")),
-          ("true", True, True, "Sam Inventory lead, early shift"))
+    check("Tablet upright: pressing it opens a small panel with the name and the whole site; the demo scenario is in the demo remote",
+          (pg.get_attribute("#tuser", "aria-expanded"), pg.is_visible(".side-foot select"), pg.is_visible("#whole"), text(pg, ".side-foot .user"), pg.is_visible("#demo #scenario")),
+          ("true", False, True, "Sam Inventory lead, early shift", True))
     pg.keyboard.press("Tab")
     check("Tablet upright: Tab moves from the picture into the panel", pg.evaluate("!!document.activeElement.closest('.side-foot')"), True)
     pg.keyboard.press("Escape")
     check("Tablet upright: Esc closes it and returns focus to the picture", (pg.is_visible(".side-foot"), pg.evaluate("document.activeElement.id")), (False, "tuser"))
     pg.click("#tuser")
     pg.select_option("#scenario", "stale")
-    check("Tablet upright: the scenario can be changed from the panel", text(pg, "h1"), "Yesterday's scan showed 11 pallets in locations listed as empty")
+    check("Tablet upright: the scenario can be changed from the demo remote", text(pg, "h1"), "Yesterday's scan showed 11 pallets in locations listed as empty")
     pg.mouse.click(600, 600)
     check("Tablet upright: a press outside closes the panel", pg.get_attribute("#tuser", "aria-expanded"), "false")
     pg.set_viewport_size({"width": 1180, "height": 820})
     time.sleep(0.2)
-    check("Tablet on its side below 1200 px: the rail, with the round picture", (pg.is_visible("#tuser"), pg.is_visible(".side-foot .user"), pg.is_visible("#scenario")), (True, False, False))
+    check("Tablet on its side below 1200 px: the rail, with the round picture", (pg.is_visible("#tuser"), pg.is_visible(".side-foot .user"), pg.is_visible(".side-foot select")), (True, False, False))
     pg.set_viewport_size({"width": 1280, "height": 800})
     time.sleep(0.2)
-    check("Tablet on its side from 1200 px: the name and role, and the scenario, in the menu's foot", (pg.is_visible("#tuser"), pg.is_visible(".side-foot .user"), pg.is_visible("#scenario")), (False, True, True))
+    check("Tablet on its side from 1200 px: the name and role in the menu's foot; the scenario in the demo remote", (pg.is_visible("#tuser"), pg.is_visible(".side-foot .user"), pg.is_visible("#demo #scenario")), (False, True, True))
     pg.set_viewport_size({"width": 1440, "height": 900})
     time.sleep(0.2)
     check("Tablet: with the full menu, the picture button is gone", pg.locator("#tuser").count(), 0)
@@ -1950,7 +1951,7 @@ def fix_list_2(browser):
     pg.evaluate("go('brief')")
     time.sleep(0.3)
     check("Check 10, H6: after Approve on finding 1, the brief's rows read 2, 3, 4, its heading counts the open ones, and the line about the task stays",
-          (pg.eval_on_selector_all(".find .rk", "e=>e.map(x=>x.textContent)"), text(pg, "h1").split()[0], "1 of today's findings is out as a task" in text(pg, "#app")), (["2", "3", "4"], "Three", True))
+          (pg.eval_on_selector_all(".find .rk", "e=>e.map(x=>x.textContent)"), text(pg, "h1").split()[0], "1 of today's findings is out as a task" in text(pg, "#app")), (["2", "3", "4"], "Seven", True))  # since 2 December, 19:43 the title counts the building's open rows too: 3 findings and 4 rows
     pg.locator(".find").first.click()
     time.sleep(0.3)
     check("Check 10: row 2 opens Finding 2 of 4", (text(pg, ".fnav .num"), pg.evaluate("document.querySelector('.nav button[data-v=finding]').innerText.replace(/\\s+/g,' ').trim()")), ("Finding 2 of 4", "Finding 2 of 4"))
@@ -2003,7 +2004,7 @@ def logbook_stage2(browser):
     VIS = "e=>e.filter(x=>x.getClientRects().length).map(x=>x.dataset.v)"
     SEQ = "e=>e.filter(x=>x.getClientRects().length).map(x=>x.dataset.v||'|'+x.textContent.trim())"
     # Since 22:30 on 2 December: Stock (Locations, Racks, Coverage, Counts), then Building (Safety checks, Floor, Rack movement, Signal), then Plan and ask (Ask, Planning)
-    ORDER = ["brief", "follow", "log", "trends", "floor", "locations", "racks", "coverage", "counts", "safety", "floormap", "steel", "signal", "ask", "planning"]
+    ORDER = ["brief", "follow", "log", "trends", "floor", "locations", "racks", "coverage", "counts", "safety", "floormap", "steel", "signal", "ask", "planning", "shiftplan", "rules"]  # 7 December: Shift plan and Rules end Plan and ask
     GROUPS = ["Today", "Logbook", "On the floor", "Stock", "Building", "Plan and ask"]
     NAVB = "(()=>{const b=document.querySelector('.nav button[data-v=brief]'),c=b.querySelector('.ncount');return [b.getAttribute('aria-current'),c.hidden?null:c.textContent,b.getAttribute('aria-label')]})()"
     ROWIDS = "[...document.querySelectorAll('.lgr')].map(r=>r.dataset.id)"
@@ -2771,12 +2772,13 @@ def menu_regroup(browser):
     groups = pg.evaluate("[...document.querySelectorAll('.nav .ngl')].map(l=>[l.textContent,[...document.querySelectorAll(`.ngrp[aria-labelledby=${l.id}] button`)].filter(b=>b.getClientRects().length).map(b=>b.dataset.v)])")
     check("1, 2, 3: the groups and their pages, in order", groups,
           [["Today", ["brief", "follow"]], ["Logbook", ["log", "trends"]], ["On the floor", ["floor"]], ["Stock", ["locations", "racks", "coverage", "counts"]],
-           ["Building", ["safety", "floormap", "steel", "signal"]], ["Plan and ask", ["ask", "planning"]]])
+           ["Building", ["safety", "floormap", "steel", "signal"]], ["Plan and ask", ["ask", "planning", "shiftplan", "rules"]]])  # 7 December: Shift plan and Rules joined Plan and ask
     check("no page is renamed", (pg.eval_on_selector_all("#ng-stock + .ngrp button", TXT), pg.eval_on_selector_all("#ng-bld + .ngrp button", TXT), pg.eval_on_selector_all("#ng-plan + .ngrp button", TXT)),
-          (["Locations", "Racks", "Coverage", "Counts"], ["Safety checks", "Floor", "Rack movement", "Signal"], ["Ask", "Planning"]))
+          (["Locations", "Racks", "Coverage", "Counts"], ["Safety checks", "Floor", "Rack movement", "Signal"], ["Ask", "Planning", "Shift plan", "Rules"]))  # 7 December: two pages added, none renamed
     tags = pg.evaluate("[...document.querySelectorAll('.nav button')].filter(b=>b.querySelector('.ntag')).map(b=>{const t=b.querySelector('.ntag'),r=t.getBoundingClientRect(),br=b.getBoundingClientRect();return [b.dataset.v,t.textContent,t.getAttribute('aria-hidden'),b.getAttribute('aria-label'),Math.round(br.right-r.right)<=24]})")
     check("4: Floor, Rack movement and Signal carry the tag idea at the right of the item, named an idea of our own",
-          tags, [["floormap", "idea", "true", "Floor, an idea of our own", True], ["steel", "idea", "true", "Rack movement, an idea of our own", True], ["signal", "idea", "true", "Signal, an idea of our own", True]])
+          tags, [["floormap", "idea", "true", "Floor, an idea of our own", True], ["steel", "idea", "true", "Rack movement, an idea of our own", True], ["signal", "idea", "true", "Signal, an idea of our own", True],
+                 ["shiftplan", "idea", "true", "Shift plan, an idea of our own", True], ["rules", "idea", "true", "Rules, an idea of our own", True]])  # 7 December: Shift plan and Rules carry the tag too
     check("4: a screen reader hears each one by that name", [pg.get_by_role("button", name=n, exact=True).count() for n in ("Floor, an idea of our own", "Rack movement, an idea of our own", "Signal, an idea of our own")], [1, 1, 1])
     lines = {}
     for v in ("floormap", "steel", "signal"):
@@ -2809,7 +2811,7 @@ def menu_regroup(browser):
         check(f"4: in the rail at {w}{' in tablet mode' if q else ''} the tags are not shown, and the order is the same",
               (pg.evaluate("document.documentElement.classList.contains('rail')"), pg.evaluate("[...document.querySelectorAll('.ntag')].filter(t=>t.getClientRects().length).length"),
                pg.eval_on_selector_all(".nav button", "e=>e.filter(x=>x.getClientRects().length).map(x=>x.dataset.v)")[5:]),
-              (True, 0, ["locations", "racks", "coverage", "counts", "safety", "floormap", "steel", "signal", "ask", "planning"]))
+              (True, 0, ["locations", "racks", "coverage", "counts", "safety", "floormap", "steel", "signal", "ask", "planning", "shiftplan", "rules"]))  # 7 December: Shift plan and Rules at the end
         pg.close()
 
 

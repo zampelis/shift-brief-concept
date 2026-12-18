@@ -22,6 +22,8 @@
   --surface-base:var(--canvas); --surface-raised:var(--paper); --text-primary:var(--navy); --text-secondary:var(--muted);
   --border-subtle:var(--line); --border-strong:var(--line-2); --hover-surface:#F1F2F6;
   --status-attention:var(--amber); --status-verified:var(--ok); --status-unknown:var(--unk); --status-over-limit:var(--red);
+  /* Step 14: the running time on the shift plan, and the quiet ink of work that is over */
+  --time-running:#2E69B8; --text-finished:#4A5370;
 }
 *{box-sizing:border-box}
 html{font-size:16px;-webkit-text-size-adjust:100%}
@@ -399,23 +401,48 @@ __SITECSS__
       <div class="ngrp" role="group" aria-labelledby="ng-plan">
       <button data-v="ask"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.8A2.8 2.8 0 0 1 7.8 4h8.4A2.8 2.8 0 0 1 19 6.8v5.7a2.8 2.8 0 0 1-2.8 2.8h-4.9L7.2 19v-3.7A2.8 2.8 0 0 1 5 12.5Z"/></svg>Ask</button>
       <button data-v="planning"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9.5M17.5 7.5H20M4 16.5h2.5M10.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2"/><circle cx="8.5" cy="16.5" r="2"/></svg>Planning</button>
+      <button data-v="shiftplan" aria-label="Shift plan, an idea of our own"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/><path d="M9.5 4.5v15M14.5 4.5v15M3.5 11.5h17"/></svg>Shift plan<span class="ntag" aria-hidden="true">idea</span></button>
+      <button data-v="rules" aria-label="Rules, an idea of our own"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="5.5" rx="1.6"/><rect x="13" y="14.5" width="7.5" height="5.5" rx="1.6"/><path d="M7.25 9.5v4.3a2 2 0 0 0 2 2H13"/></svg>Rules<span class="ntag" aria-hidden="true">idea</span></button>
       </div>
+      <div id="sp-cals"></div>
     </div>
   </nav>
   <div class="side-foot" id="sideFoot">
     <div class="user">Sam<small>Inventory lead, early shift</small></div>
     <label class="sw" for="whole"><input type="checkbox" id="whole" role="switch" checked> Show the whole site</label>
-    <label for="scenario">Demo scenario</label>
-    <select id="scenario">
-      <option value="normal">A normal morning</option>
-      <option value="stale">The scan is old</option>
-      <option value="conflict">The evidence disagrees</option>
-      <option value="empty">Nothing needs a decision</option>
-    </select>
     <div id="liveStatus" class="livebox" hidden></div>
-    <p class="disc">Independent concept with sample data.</p>
+    <p class="disc">Independent concept with sample data.<span class="dr-hint" id="demo-hint" hidden> <button type="button" class="dr-hintb">Press D for the demo controls.</button></span></p>
   </div>
 </aside>
 <main id="app" tabindex="-1"></main>
 <div id="live" class="sr" aria-live="polite"></div>
+<!-- Step 19: the demo remote. Everything that exists only to run the demo, in one small floating panel, last in the tab order.
+     src/remote.js moves it, hides it with D and keeps its place; the shift plan fills its clock and its script. -->
+<section class="dr" id="demo" aria-label="Demo controls">
+  <div class="dr-head" id="demo-head"><svg class="dr-grip" viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></svg><b>Demo</b><button type="button" class="dr-hide" id="demo-hide" aria-label="Hide the demo controls" aria-keyshortcuts="D" title="Hide the demo controls (D)"><span class="dr-key" aria-hidden="true">D</span></button></div>
+  <div class="dr-body">
+    <!-- Step 21: the handheld page's demo control, shown here only where and when that page would have shown it -->
+    <div class="dr-page" id="demo-page" role="group" aria-labelledby="demo-page-h" hidden>
+      <p class="dr-label" id="demo-page-h">On this page</p>
+      <button type="button" class="dr-btn" onclick="late()">Receiving books in two pallets now</button>
+      <p class="dr-note">Plays a booking that lands after the task has gone out.</p>
+    </div>
+    <div class="dr-clock" id="demo-clock"></div>
+    <!-- Step 20: the other sample cases' clock, which was on the plan's page: the shift's time with Play shift and Now; on the
+         warehouse map, the map's time with Back to now and its events. The plan draws them here, as it draws the clock above. -->
+    <div class="dr-time" id="demo-time"></div>
+    <div class="dr-time" id="demo-map"></div>
+    <div class="dr-pick" id="demo-pick">
+      <label for="scenario">Demo scenario</label>
+      <select id="scenario">
+        <option value="normal">A normal morning</option>
+        <option value="stale">The scan is old</option>
+        <option value="conflict">The evidence disagrees</option>
+        <option value="empty">Nothing needs a decision</option>
+      </select>
+    </div>
+    <div class="dr-script" id="demo-script"><div id="sp-wkfacts"></div></div>
+  </div>
+  <div class="dr-foot" id="demo-foot"><button type="button" class="dr-link" id="demo-restart" data-act="reset">Restart</button><button type="button" class="dr-link" id="demo-cases" aria-expanded="false" aria-controls="demo-pick">Case and scenario</button><button type="button" class="dr-link" id="demo-scriptbtn" aria-expanded="false" aria-controls="demo-script">The script</button></div>
+</section>
 
