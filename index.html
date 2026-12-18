@@ -7716,7 +7716,7 @@ function wkRun(W,t){
     H.found=e.k==='full'?WK_PL.last5[0][2]:H.dest;
     const g=e.seq,mine=x=>R.own.push({at:e.at,g,text:x});
     if(e.k==='again')H.f03={at:e.at};
-    if(RU.reach==='ask'||!trust){H.state='wait';H.qat=e.at;H.taken=taken}
+    if(RU.reach==='ask'||!trust){H.state='wait';H.qat=e.at;H.qseq=e.seq;H.taken=taken;H.none=!trust}
     else{H.prev=H.dest;H.dest=trust;H.changed=e.at;H.why=trust===WK_PL.alt?WK_PL.altWhy:WK_PL.farWhy;mine(e.k==='full'?'1 pallet sent to '+trust:'the pallet sent on to '+trust+' outside F-03')}
     if(!R.correct)R.correct={shift:6,at:e.at,done:t>=WK_SH[6]+8-WK_EPS,where:[]};R.correct.where.push(H.found);
     if(e.k==='full')mine(H.found+' added to the 02:00 scan'),mine('"Correct the WMS for '+H.found+'" put on the Sun 06:00 list');
@@ -7726,12 +7726,20 @@ function wkRun(W,t){
    else if(e.k==='cant'){H.state='back';H.backAt=e.at;R.own.push({at:e.at,g:e.seq,text:'the first of the last 5 goes back to '+WK_PL.last5[0][0]+' and waits for the 02:00 scan'})}
   }
   /* The rule's other branch: nobody knows a free place within reach, so the supervisor chooses; the driver waits with a time */
-  if(H.state==='wait'){const until=H.qat+RU.wait/60,a=A.pal;
-   Q.pal={id:'pal',kind:'pal',hand:H.qat,until,answer:a||null,by:a?who('pal'):null,holder:a||t>=until-WK_EPS?null:'sup',closed:!a&&t>=until-WK_EPS,taken:H.taken,
+  if(H.state==='wait'){const until=H.qat+RU.wait/60,a=H.none&&A.pal==='alt'?null:A.pal;
+   Q.pal={id:'pal',kind:'pal',hand:H.qat,until,answer:a||null,by:a?who('pal'):null,holder:a||t>=until-WK_EPS?null:'sup',closed:!a&&t>=until-WK_EPS,taken:H.taken,none:!!H.none,
     stake:G.saving/G.pallets,sm:G.saving/G.pallets>RU.above};
    if(a==='alt'){H.state='todo';H.prev=H.dest;H.dest=WK_PL.alt;H.why=WK_PL.altWhy;H.changed=who('pal').at}
    else if(a==='back'||Q.pal.closed){H.state='back';H.backAt=a?who('pal').at:until}
-   if(H.state==='todo'){const put=ev.find(e=>e.k==='put'&&e.at>=H.changed-WK_EPS);if(put){H.state='done';H.doneAt=put.at}}}
+   /* Step 35: after the supervisor's place the driver's next word counts like any other: put away, could not, or this one is full
+      as well. A place the supervisor chose that is full too sends the pallet back, as no answer would, and Friday's scan in F-03
+      is no longer relied on. Before, only "I have put it there" was heard here. */
+   if(H.state==='todo'){const nx=hev.filter(e=>e.at>=H.changed-WK_EPS&&(e.at>H.qat+WK_EPS||e.seq>H.qseq)).sort((x,y)=>x.at-y.at||x.seq-y.seq)[0];
+    if(nx&&nx.k==='put'){H.state='done';H.doneAt=nx.at}
+    else if(nx){H.state='back';H.backAt=nx.at;const g=nx.seq,mine=x=>R.own.push({at:nx.at,g,text:x});
+     if(nx.k==='again'){H.none=true;H.found=H.dest;H.f03={at:nx.at};if(R.correct)R.correct.where.push(H.found);
+      mine(H.found+' added to the 02:00 scan and to the WMS corrections');mine('the plan no longer relies on Friday\'s scan in F-03')}
+     mine('the first of the last 5 goes back to '+WK_PL.last5[0][0]+' and waits for the 02:00 scan')}}}
   if(H.f03){const until=H.f03.at+RU.wait/60,a=A.f03;
    Q.f03={id:'f03',kind:'f03',hand:H.f03.at,until,answer:a||null,by:a?who('f03'):null,holder:a||t>=until-WK_EPS?null:'sup',closed:!a&&t>=until-WK_EPS,stake:2*G.saving/G.pallets};
    Q.f03.sm=Q.f03.stake>RU.above}
@@ -8057,8 +8065,9 @@ function wkQuestions(R){if(R._qs)return R._qs;const out=[],G=WK_GIVEN,P=R.P,V=P.
   none:'No answer by '+wkClock(D.until)+' and the plan keeps them.'});
  const PQ=R.Q.pal;
  if(PQ)out.push({...PQ,short:'where the pallet in '+PQ.taken+' goes',
-  q:PQ.taken+' is taken. Where does the pallet go?',
-  a:[['alt','Send it to '+WK_PL.alt,WK_PL.altWhy+'. Seen empty Fri 23:00.',WK_PL.altWhy+'. Seen empty Fri 23:00'],['back','Back to '+WK_PL.last5[0][0],'The move waits for the 02:00 scan.','The move waits for the 02:00 scan']],
+  /* Step 35: once the place the scan saw empty nearby has been reported full as well, it is not offered again */
+  q:PQ.none?PQ.taken+' is taken, and the scan saw no other place empty nearby. Send the pallet back now?':PQ.taken+' is taken. Where does the pallet go?',
+  a:[...(PQ.none?[]:[['alt','Send it to '+WK_PL.alt,WK_PL.altWhy+'. Seen empty Fri 23:00.',WK_PL.altWhy+'. Seen empty Fri 23:00']]),['back','Back to '+WK_PL.last5[0][0],'The move waits for the 02:00 scan.','The move waits for the 02:00 scan']],
   stakeText:wkH(PQ.stake)+' of Monday\'s saving: one pallet\'s share of '+G.saving+' h.',
   none:'No answer by '+wkClock(PQ.until)+': the driver takes it back to '+WK_PL.last5[0][0]+' and the move waits for the scan.'});
  const F=R.Q.f03;
@@ -8916,7 +8925,7 @@ function wkHandheld(R,preview){const H=R.hh,G=WK_GIVEN,L=WK_PL.last5,dis=preview
     :'<p class="meta">'+wkClock(H.doneAt)+'</p><h2>Reported: pallet '+L[0][1]+' in '+H.dest+'</h2><p>The WMS is due to confirm it at its next feed, '+wkClock(wkNextFeed(R.P.V,H.doneAt))+'.</p>')
    +(rest?'<p class="meta">All 5 moves are reported.</p>':'<p class="meta">Next: pallet 2 of 5, '+L[1][0]+' to '+L[1][2]+'.</p>'))}
  if(H.state==='back'){const by=H.backAt;return frame('<p class="meta">Changed '+wkClock(by)+'</p><h2>Take this pallet back to '+L[0][0]+'</h2><p>Now. The move waits for the 02:00 scan.</p><ul class="list">'+row(L[0][0],'Pallet '+L[0][1],'To')+'</ul><p class="meta">Your supervisor knows. You do not need to call anyone.</p>')}
- if(H.state==='wait'){const Q=R.Q.pal;return frame('<p class="meta">Changed '+wkClock(H.qat)+'</p><h2>'+H.taken+' is taken. Wait here with the pallet.</h2><p>Your supervisor is choosing. No answer by '+wkClock(Q.until)+': take it back to '+L[0][0]+'.</p><ul class="list">'+row(L[0][0],'Pallet '+L[0][1],'From')+'</ul><p class="meta">You do not need to call anyone.</p>')}
+ if(H.state==='wait'){const Q=R.Q.pal;return frame('<p class="meta">Changed '+wkClock(H.qat)+'</p><h2>'+H.taken+' is taken. Wait here with the pallet.</h2><p>'+(Q.none?'Your supervisor has been asked.':'Your supervisor is choosing.')+' No answer by '+wkClock(Q.until)+': take it back to '+L[0][0]+'.</p><ul class="list">'+row(L[0][0],'Pallet '+L[0][1],'From')+'</ul><p class="meta">You do not need to call anyone.</p>')}
  if(R.t>=WK_PL.report-WK_EPS&&R.s5&&R.s5.reported>=5)return frame('<p class="meta">'+wkClock(R.t)+'</p><h2>All 5 moves are reported</h2><p class="meta">Nothing more on this handheld from the plan.</p>');
  if(H.changed===null){return frame('<p class="meta">Re-slot, pallet 1 of 5. Passed on from the '+wkAt(R.passed?R.passed.since:WK_SH[3])+' shift.</p><h2>Move this pallet into forward pick</h2><ul class="list">'+row(L[0][0],'Pallet '+L[0][1],'From')+row(L[0][2],'Seen empty Fri 23:00','To')+'</ul>'
   +b('put','I have put it there','go')+b('full','The location is not empty')+b('cant','I could not do this')+'<p class="meta">Done is your word for it. The WMS confirms it at its next feed.</p>')}
@@ -8929,9 +8938,9 @@ function wkTablet(R,preview){const G=WK_GIVEN,qs=wkQuestions(R).filter(q=>q.hold
  if(R.dock&&R.dock.state==='lent')notes.push([WK_SH[5],G.short+' drivers are lent to the dock, as the site manager decided on Friday. The six start now.']);
  const H=R.hh,nr=H&&H.state==='todo'?' No report yet.':'';if(H&&H.changed!==null&&H.dest===WK_PL.alt&&!R.Q.pal)notes.push([H.changed,WK_PL.last5[0][2]+' was taken. The driver was sent on to '+WK_PL.alt+', 6 bays along.'+nr+' Nothing to do.']);
  if(H&&H.dest===WK_PL.far)notes.push([H.changed,WK_PL.alt+' was taken too. The driver was sent on to '+WK_PL.far+', 1 aisle over.'+nr+' The plan no longer relies on Friday\'s scan in F-03.']);
- if(H&&H.state==='back')notes.push([H.backAt,'The first of the last 5 moves goes back to '+WK_PL.last5[0][0]+'. It waits for the 02:00 scan.']);
+ if(H&&H.state==='back')notes.push([H.backAt,(H.none?H.found+' was taken too. ':'')+'The first of the last 5 moves goes back to '+WK_PL.last5[0][0]+'. It waits for the 02:00 scan.']);
  if(H&&H.state==='done'){const fd=wkNextFeed(R.P.V,H.doneAt);notes.push([H.doneAt,'Pallet '+WK_PL.last5[0][1]+' reported in '+H.dest+'. '+(R.t>=fd-WK_EPS?'Confirmed by the WMS at ':'The WMS is due to confirm it at ')+wkClock(fd)+'.'])}
- for(const q of wkQuestions(R))if(q.answer&&q.by&&q.by.who==='sup')notes.push([q.by.at,'You answered: '+q.a.find(x=>x[0]===q.answer)[1].toLowerCase()+'.']);
+ for(const q of wkQuestions(R))if(q.answer&&q.by&&q.by.who==='sup'){const x=q.a.find(x=>x[0]===q.answer);if(x)notes.push([q.by.at,'You answered: '+x[1][0].toLowerCase()+x[1].slice(1)+'.'])}
  for(const q of wkQuestions(R))if(q.closed&&q.until<=R.t+WK_EPS&&['dock2','pal','f03'].includes(q.kind))notes.push([q.until,'No answer by '+wkClock(q.until)+': '+q.none.replace(/^No answer by [0-9:]+:? ?(and )?/,'').replace(/^the plan /,'the plan ')]);
  notes.sort((a,b)=>a[0]-b[0]);
  const dis=preview?' disabled':'';
@@ -9028,7 +9037,7 @@ function wkDetail(R,key){const f=wkFind(R,key);if(!f)return '';const P=R.P,G=WK_
  if(f.id==='kept')return wkPhead('k-shift','Kept free for what slips',[['m-rule','Placed by the system']],'Sunday 14:00 is kept free on purpose, in every plan, so what slips on Saturday has somewhere to go before Monday.','<p class="sp-wkpline">The '+wkAt(WK_SH[WK_FREE])+' shift. The plan puts nothing here; what slips lands here first.</p>');
  if(f.id==='pass'){const p=R.passed;return wkPhead('k-disp','Re-slot, last 5 pallets',[p.notPicked?['m-rule','Not picked up: the crew stayed on the WMS queue']:['m-wait','Passed on, not picked up yet']],
   'The last 5 moves of the re-slot were not picked up on the '+wkAt(p.since)+' shift, because the weekend crew stayed on the WMS queue.','<p class="sp-wkpline">Forward pick, the '+wkAt(WK_SH[p.shift])+' shift. Frees 5 back-aisle locations for inbound.</p>')+wkRuleLink(5)}
- if(f.id==='last5'){const s=R.s5,H=R.hh,say=H&&H.changed!==null?'Changed on its own at '+wkClock(H.changed)+': '+(H.prev||WK_PL.last5[0][2])+' was full, so under the rule the driver was sent on to '+H.dest+', '+(H.why||WK_PL.altWhy)+', which the scan saw empty.'
+ if(f.id==='last5'){const s=R.s5,H=R.hh,say=H&&H.none&&H.state==='wait'?H.taken+' was full as well, and the scan saw no other place empty nearby. The supervisor is asked, and the driver waits with the pallet.':H&&H.none&&H.state==='back'?H.found+' was full as well, so the pallet goes back to '+WK_PL.last5[0][0]+' and waits for the 02:00 scan.':H&&H.changed!==null?'Changed on its own at '+wkClock(H.changed)+': '+(H.prev||WK_PL.last5[0][2])+' was full, so under the rule the driver was sent on to '+H.dest+', '+(H.why||WK_PL.altWhy)+', which the scan saw empty.'
    :H&&H.state==='wait'?'Nobody may look for another place under the rule\'s values, so the supervisor chooses where the pallet goes. The driver waits with it.':s&&s.held?'The '+s.held+' moves into F-03 that have not started hold: two destinations there were not as Friday\'s scan saw them.':'First on this shift, because the 5 locations they free are for the trailers.';
   return wkPhead('k-disp','Re-slot, last 5 pallets',wkLast5Marks(R),say,'<p class="sp-wkpline">Forward pick, the '+wkAt(WK_SH[5])+' shift. 1 driver, about 1\u00a0h. Frees 5 back-aisle locations for inbound.</p>')
    +wkPsec(wkRests(P,5))+wkPsec(wkStages(R,s,s&&s.seen?'':wkAt(R.night(1).results)))+wkRuleLink(5)}

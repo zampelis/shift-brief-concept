@@ -55,13 +55,14 @@ python3 tests/test_slot.py
 python3 tests/test_engine_hours.py
 python3 tests/test_answer_after_send.py
 python3 tests/test_scan_found.py
+python3 tests/test_pallet_question.py
 ```
 
 `build.py` writes `dist/shift-brief-concept.html`. The `index.html` in this repository is that file, byte for byte.
 
 The tests need Playwright once: `pip install playwright`, then `playwright install chromium`. `test_site_pages.py` takes about twenty minutes. The suites of the shift plan open the built file and use no port.
 
-As run on 18 December 2026 against this build: the demo path 27 of 27 checks, the link to the simulator 12 of 12, the proposal pages 379 of 379, the site pages 958 of 958, and the sixteen suites of the shift plan 1,305 of 1,305. In all 2,681 checks.
+As run on 18 December 2026 against this build: the demo path 27 of 27 checks, the link to the simulator 12 of 12, the proposal pages 379 of 379, the site pages 958 of 958, and the seventeen suites of the shift plan 1,378 of 1,378. In all 2,754 checks.
 
 ## Live mode
 
