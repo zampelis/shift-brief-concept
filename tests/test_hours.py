@@ -161,8 +161,12 @@ def add(pg):
 # box left the cells and the slot came in, and New job left the bar. Those are taken out of both sides of every comparison with the
 # milestone; nothing else about the checks changed.
 STEP31 = "'.sp-wkaddbox, .sp-wkslot, #sp-wkcommit [data-act=wknew]'"
-MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); return c.innerHTML})()"
-DIARY = "(() => {const c = document.getElementById('sp-wkdiary').cloneNode(true); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); return c.innerHTML})()"
+# Restated for step 34: once its results are in, the line of Friday's forward scan says in amber that one move it saw has no
+# booking, and a scan's band in the hours says the count on its line after "Results in". That line's ticks, its mark and its
+# spoken label are taken out of both sides, and a band's words after "Results in" are cut from both; nothing else changed.
+STEP34 = "c.querySelectorAll('[data-wk=\"scan:0:fwd\"]').forEach(e => {e.removeAttribute('aria-label'); e.querySelectorAll('.sp-wkticks, .sp-wkscanw .mark').forEach(x => x.remove())}); c.querySelectorAll('.sp-wkhscan[data-wkalw^=\"Results in\"]').forEach(e => e.setAttribute('data-wkalw', 'Results in')); "
+MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); " + STEP34 + "return c.innerHTML})()"
+DIARY = "(() => {const c = document.getElementById('sp-wkdiary').cloneNode(true); c.querySelectorAll(" + STEP31 + ").forEach(e => e.remove()); " + STEP34 + "return c.innerHTML})()"
 BOX = """s => {const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
   return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}}"""
 BLOCK = """k => {const e = document.querySelector('.sp-wkhgrid .sp-wkhb[data-wk="' + k + '"]'); if (!e) return null;

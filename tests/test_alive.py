@@ -94,10 +94,15 @@ NOW = "document.querySelector('#demo .dr-now').textContent"
 KEY = "k => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key: k, bubbles: true}))"
 # Step 31 changed this markup on purpose: the dashed box left the cells and the slot came in, and New job left the bar. Those are
 # taken out of both sides before comparing with the milestone; nothing else about the checks changed.
+# Restated for step 34: once its results are in, the line of Friday's forward scan says in amber that one move it saw has no
+# booking ("Wave 1 seen, 48 of 48: 1 to book", one location's ticks amber). That line's ticks, its mark and its spoken label
+# are taken out of both sides; its title, its hours and everything else on the page are compared as before.
 # Restated at the join with step 31: its rows are taller, so after a jump the page stands further down and the slim line's state
 # differs (the class sp-wkgone on the clock line, inert on its bar). That state follows the scroll, not the plan, so it is taken
 # out of both sides; the plan's markup is compared as before.
-MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); c.querySelectorAll('.sp-wkaddbox, .sp-wkslot, #sp-wkcommit [data-act=wknew]').forEach(e => e.remove()); const k = c.querySelector('#sp-wkclock'); if (k) {k.classList.remove('sp-wkgone'); const sb = k.querySelector('.sp-wkslimbar'); if (sb) sb.removeAttribute('inert')} return c.innerHTML})()"
+MARKUP = "(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); c.querySelectorAll('.sp-wkaddbox, .sp-wkslot, #sp-wkcommit [data-act=wknew]').forEach(e => e.remove()); c.querySelectorAll('[data-wk=\"scan:0:fwd\"]').forEach(e => {e.removeAttribute('aria-label'); e.querySelectorAll('.sp-wkticks, .sp-wkscanw .mark').forEach(x => x.remove())}); const k = c.querySelector('#sp-wkclock'); if (k) {k.classList.remove('sp-wkgone'); const sb = k.querySelector('.sp-wkslimbar'); if (sb) sb.removeAttribute('inert')} return c.innerHTML})()"
+# The plan alone, for point 6, with the same parts of Friday's forward scan line taken out as MARKUP takes out (step 34)
+DIARY = "(() => {const c = document.getElementById('sp-wkdiary').cloneNode(true); c.querySelectorAll('[data-wk=\"scan:0:fwd\"]').forEach(e => {e.removeAttribute('aria-label'); e.querySelectorAll('.sp-wkticks, .sp-wkscanw .mark').forEach(x => x.remove())}); return c.innerHTML})()"
 LOOK = """k => {const e = document.querySelector('.sp-wkhgrid [data-wk="' + k + '"], .sp-wkhgrid [data-scan="' + k + '"]'); if (!e) return null;
   const w = e.querySelector('.sp-wkalw'); return [e.dataset.wkal || null, w ? w.textContent : (e.dataset.wkalw === undefined ? null : e.dataset.wkalw)]}"""
 BREATH = """k => {const e = document.querySelector('.sp-wkhgrid [data-wk="' + k + '"], .sp-wkhgrid [data-scan="' + k + '"]'); if (!e) return null;
@@ -286,8 +291,9 @@ def sunday(b, reduced):
     check(f"{tag} 8. Sun 03:30: it reads its results time", pg.evaluate(LOOK, "scan:1:fwd"), ["done", "Results at 04:00"])
     goto(pg, 52)
     lk = pg.evaluate(LOOK, "scan:1:fwd")
+    # Step 34: a band says the count on its scan's line, so the words are no longer "Something to check." and a bare "Results in"
     check(f"{tag} 8. Sun 04:00: results in (amber: the scan found a pallet the WMS does not list), the back aisles' in green",
-          [lk, pg.evaluate(LOOK, "scan:1:back")], [["find", "Results in. Something to check."], ["in", "Results in"]])
+          [lk, pg.evaluate(LOOK, "scan:1:back")], [["find", "Results in. 1 to correct."], ["in", "Results in. 110 of 110 seen."]])
     if reduced:
         check(f"{tag} 10. nothing in the grid moves", pg.evaluate("document.querySelector('.sp-wkhgrid').getAnimations({subtree: true}).length"), 0)
     pg.context.close()
@@ -308,11 +314,11 @@ def stop_at_2200(b, page, reduced=False):
 def card(b):
     print("\n== 6: the stop at Sat 22:00 with 'By the hour' off, on the card")
     old = stop_at_2200(b, BEFORE)
-    was = old.evaluate("document.getElementById('sp-wkdiary').innerHTML")
+    was = old.evaluate(DIARY)
     old.context.close()
     pg = stop_at_2200(b, PAGE)
     r = pg.evaluate(RING, "recv")
-    stopped = pg.evaluate("document.getElementById('sp-wkdiary').innerHTML")
+    stopped = pg.evaluate(DIARY)
     check("6. 'By the hour' off: the card of Receive 18 trailers pulses in amber at the stop", [pg.evaluate(NOW), r and r["n"], r and r["state"]], ["Sat 22:00, shift starts", 1, ["running"]])
     check("6. while it pulses the plan's markup is before-alive.html's at the same stop, character for character", stopped == was, True)
     pg.wait_for_timeout(2500)

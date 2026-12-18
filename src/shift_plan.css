@@ -1516,6 +1516,8 @@ html.sp-wkmove.sp-wkhmove::view-transition-group(*.wkrow){overflow:hidden}
 .sp .sp-wkhlane>.sp-wkhscan[data-wkal=scan]::after{color:var(--time-running)}
 .sp .sp-wkhlane>.sp-wkhscan[data-wkal=in]::after{color:var(--ok)}
 .sp .sp-wkhlane>.sp-wkhscan[data-wkal=find]::after{color:var(--amber-ink)}
+/* Step 34: once the plan is sent a scan's band opens the scan's popover, as its line above the hours does */
+.sp .sp-wkhlane>.sp-wkhscan[data-wkal]{pointer-events:auto;cursor:pointer}
 .sp .sp-wkalms{grid-column:2/-1;grid-row:1;position:relative;z-index:4;min-width:0;pointer-events:none}
 .sp .sp-wkalms>ul{margin:0;padding:0;list-style:none}
 .sp .sp-wkalm{position:absolute;z-index:1;box-sizing:border-box;height:18px;min-width:18px;max-width:calc(25% - 8px);margin:0;padding:0 3.5px;display:flex;align-items:center;border:1px solid var(--line-2);border-radius:4px;background:var(--paper);

@@ -1329,6 +1329,8 @@ function wkScanInfo(R,d,zone){const P=R.P,G=WK_GIVEN,n=P.nights[d],N=R.sent&&R.n
    a=Math.min(a,b);const wt=ws.length?(ws.length>1?'Waves '+ws.map(x=>x.wave).join(' and '):'Wave '+ws[0].wave)+' seen, '+a+' of '+b:'';
    const fc=P.fwd&&P.fwd.parts.length&&P.seenNight(P.fwd)&&P.seenNight(P.fwd).d===d?R.st&&R.st['fwd:0']:null;
    if(d===1&&R.correct){amber=R.correct.where.length;find=['m-new',(wt?wt+': ':'')+amber+' to correct'+(wt?'':' in the WMS')]}
+   /* Step 34: a move this scan saw that the WMS has no booking for is the same kind of finding: one amber tick and the count to book */
+   else if(R.book&&Math.abs(R.book.at-res)<WK_EPS){amber=1;find=['m-new',(wt?wt+': ':'')+'1 to book'+(wt?'':' in the WMS')]}
    else find=wt||fc&&fc.seen?['m-ok',wt||'Checks seen, '+fc.seen+' of '+fc.n]:[asked?'m-ok':null,'Nothing new']}}
  /* The seen-by line it replaces, for the spoken label: the waves whose moves this scan sees */
  let seenBy='';if(fz&&wk.show.reslot){const ws=P.waves.filter(x=>x.parts.length&&P.seenBy(x)===n.results).map(x=>x.wave);if(R.sent&&R.s5&&d===1&&!ws.includes(2))ws.push(2);
@@ -1750,18 +1752,18 @@ function wkAlOk(key,R){if(key==='last5'){const s=R.s5;return s&&s.n&&s.confirmed
  const o=R.st&&R.st[key];if(!o||o.state!=='done'||!o.n)return '';
  if(o.own)return o.reported>=o.n?'Reported by a person: '+o.reported+' of '+o.n+'.':'';
  return o.confirmed>=o.n?'Confirmed by the WMS: '+o.confirmed+' of '+o.n+'.':''}
-/* A scan's results hour, and whether its results hold something for a person: a pallet without a booking, one the WMS does not
-   list, or the rescan's locations still to check (the handover's "Scan results at") */
+/* A scan's results hour (the handover's "Scan results at") */
 function wkAlRes(key,R){const k=key.split(':');if(k[0]==='scan'&&R.night)return R.night(+k[1]).results;if(k[0]==='ms'){const c=wkMyScan(R.P,k[1]);return c?c.results:null}return null}
-function wkAlFind(key,R,res){const k=key.split(':'),P=R.P,E=WK_EPS;
- if(k[0]==='ms')return !!(P.rescan&&P.rsc&&P.rsc.mine===k[1]);
- const d=+k[1];if(k[2]==='back')return !!(P.rescan&&P.rsc&&!P.rsc.mine&&P.rsc.d===d);
- return !!((d===0&&R.book&&Math.abs(R.book.at-res)<E)||(d===1&&R.correct))}
+/* Step 34: what a scan's results found, by the one rule of its line above the hours (wkScanInfo, wkMyScanInfo), so the band and the
+   line never disagree: [whether it needs a person, a few words]. Amber only where the line's mark is amber. Null while the run
+   is still before the results hour */
+function wkAlFound(key,R){const k=key.split(':'),c=k[0]==='ms'?wkMyScan(R.P,k[1]):null,s=k[0]==='scan'?wkScanInfo(R,+k[1],k[2]):c?wkMyScanInfo(R,c):null,f=s&&s.st==='in'?s.find:null;
+ if(!f)return null;const m=f[1].match(/\d+ to (?:check|correct|book)/),n=f[1].match(/seen, (\d+ of \d+)/);return [f[0]==='m-new',m?m[0]:n?n[1]+' seen':f[1]]}
 /* The one rule for a look, at time t: [state, words]. A job: wait, run, due, ok (the engine confirms it), warn (it runs past the
    handover, or an open question hangs on it). A scan: wait, scan, done (scanned, results to come), in, find. */
 function wkAlState(o,R,t){const E=WK_EPS;
  if(o.scan){const res=wkAlRes(o.key,R);if(t<o.from-E)return ['wait',''];if(t<o.to-E)return ['scan','Scanning'];
-  if(res===null||t<res-E)return ['done',res===null?'':'Results at '+wkClock(res)];return wkAlFind(o.key,R,res)?['find','Results in. Something to check.']:['in','Results in']}
+  if(res===null||t<res-E)return ['done',res===null?'':'Results at '+wkClock(res)];const f=wkAlFound(o.key,R);return f?[f[0]?'find':'in','Results in. '+f[1]+'.']:['in','Results in']}
  const ok=wkAlOk(o.key,R);if(ok)return ['ok',ok];
  if(o.over||wkAlAsks(R).has(o.key))return ['warn',''];
  if(t>=o.to-E)return ['due','Due '+wkClock(o.to)+'. Not confirmed yet.'];
@@ -1997,6 +1999,11 @@ on('click',e=>{if(!wk||wk.sent||!wk.hours)return;const t=e.target;if(!t.closest)
  if(b){e.stopPropagation();wkGhostShow(null);const i=+b.dataset.hrow;wkNewStart(b.dataset.hadd,i,b,wkHandsFirst(b.closest('.sp-wkhlane'),i));return}
  const band=t.closest('#sp-wkdiary .sp-wkhscan[data-hgrab]');if(band){e.stopPropagation();wkOpenDetail(band.dataset.scan,band);return}
  const p=wkHPress;wkHPress=null;if(!p)return;const sp=wkHandsSpot(e);if(!sp||sp.z!==p.z)return;e.stopPropagation();wkGhostShow(null);wkNewStart(sp.z,sp.i,null,sp.s)});
+/* Step 34: after sending, a press on a scan's band in the hours opens the scan's popover, as a press on its line above the hours
+   does, and a second press closes it. The line comes into view first, because the popover stands beside it */
+on('click',e=>{if(!wk||!wk.sent||!wk.hours)return;const t=e.target,band=t.closest&&t.closest('#sp-wkdiary .sp-wkhgrid .sp-wkhscan[data-wkal][data-scan]');if(!band||!root.contains(band))return;
+ e.stopPropagation();pause();const key=band.dataset.scan,d=$('wkdetail'),j=root.querySelector('#sp-wkdiary [data-wk="'+key+'"]');if(!j)return;
+ if(wk.open===key&&d&&d.open&&!d.classList.contains('sp-wkclosing')){wkCloseDetail(false);return}wkBring(j,()=>wkOpenDetail(key,j))});
 /* The click that ends a drag is not a press; Escape during a drag puts it back; Alt with an arrow moves her focused block */
 addEventListener('click',e=>{if(wkHSwallow&&performance.now()<wkHSwallow&&e.detail>0){wkHSwallow=0;e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener('keydown',e=>{if(!root||!root.isConnected||!wk)return;
@@ -2437,6 +2444,10 @@ function wkDetail(R,key){const f=wkFind(R,key);if(!f)return '';const P=R.P,G=WK_
 /* A scan's popover: who asked for it, when and which aisles are kept clear, why, what it found once the results are in, and on
    Saturday, how the plan moved it */
 function wkScanDetail(R,d,zone){const P=R.P,G=WK_GIVEN,V=P.V,n=P.nights[d],s=wkScanInfo(R,d,zone),N=R.sent?R.night(d):null,asked=zone==='fwd'?n.fwdWhy:n.backWhy,dl=(t,x)=>'<dt>'+t+'</dt><dd>'+x+'</dd>';
+ /* Step 34: what its results leave for people, and where the plan has put it: the move to book, or what the rescan did not clear */
+ const bk=s.st==='in'&&zone==='fwd'&&R.book&&Math.abs(R.book.at-s.res)<WK_EPS,rs=s.st==='in'&&zone!=='fwd'&&asked.includes('rescan')&&P.back&&P.back.actual&&P.back.parts.length;
+ const next=bk&&R.book.shift>=0?(R.book.done?'It was booked in the WMS on the '+wkAt(WK_SH[R.book.shift])+' shift.':'Booking it is on the '+wkAt(WK_SH[R.book.shift])+' list as desk work. It takes no driver and asks nobody.')
+  :rs?'The '+P.back.n+' still to check are the job "'+wkTitle(P,P.back,0)+'", '+(P.back.parts.length>1?'from':'on')+' the '+wkAt(WK_SH[P.back.parts[0].i])+' shift.':'';
  const why={confirm:'to confirm the counts people made before the re-slot',look1:'to look again at wave 1 destinations',look2:'to look again at wave 2 destinations',see1:'to see the moves of wave 1',see2:'to see the moves of wave 2',seefwd:'to see the forward checks',rescan:'to rescan the '+G.back+' disputed locations with fresh WMS data, which clears about '+V.clear+' in 10',seeback:'to see the back-aisle checks'};
  const ms=[asked.length?['m-rule','Scan the plan asked for']:['m-rule','Planned scan']];if(s.find&&s.find[0])ms.push(s.find);
  return wkPhead('',s.title,ms,'',
@@ -2444,7 +2455,8 @@ function wkScanDetail(R,d,zone){const P=R.P,G=WK_GIVEN,V=P.V,n=P.nights[d],s=wkS
   +(N&&N.moved?dl('Moved by the plan','Six trailers came four hours early, so receiving needs trucks by the forward zone now. The scans move into the quiet hour the six were due: forward pick from '+wkClock(N.was[0][0])+' to '+wkClock(N.fw[0])+', the back aisles from '+wkClock(N.was[1][0])+' to '+wkClock(N.bw[0])+'. '+wkResWords(N,true)+'.'):'')
   +(asked.length?dl('What it keeps clear',(zone==='fwd'?'Forward pick':'The aisles of those locations')+', clear of trucks from '+wkClock(s.w[0])+' to '+wkClock(s.w[1])+' ('+wkH(s.w[1]-s.w[0])+') while the robot is in it.')+dl('Why the plan asks for it',(t=>t[0].toUpperCase()+t.slice(1))(asked.map(x=>why[x]).join('; '))+'.'):dl('Why','The robots scan on every 22:00 shift. The plan asks nothing of this one'+(d===2?'; it is the last look before Monday.':'.')))
   +(zone==='fwd'&&d===1&&R.correct?dl('Added at '+wkClock(R.correct.at),wkAnd(R.correct.where)+', which a driver found full. The driver has looked, so no second person goes.'):'')
-  +(s.st==='in'?dl('What it found',s.done+'.'+(s.find&&!s.find[0]?' '+s.find[1]+'.':'')+(zone==='fwd'&&d===0&&R.book?' 1 move without a booking, at '+R.book.where+'.':'')+(zone==='fwd'&&d===1&&R.correct?' '+wkAnd(R.correct.where)+(R.correct.where.length>1?' hold pallets':' holds a pallet')+' the WMS does not list.':'')):'')
+  +(s.st==='in'?dl('What it found',s.done+'.'+(s.find&&!s.find[0]?' '+s.find[1]+'.':'')+(bk?' 1 move without a booking, at '+R.book.where+'.':'')+(zone==='fwd'&&d===1&&R.correct?' '+wkAnd(R.correct.where)+(R.correct.where.length>1?' hold pallets':' holds a pallet')+' the WMS does not list.':'')):'')
+  +(next?dl('What happens next',next):'')
   +'</dl>')}
 /* Step 9. Moving a block by hand, from its detail: before sending only, for the forward checks, the back-aisle checks and the
    two waves. The list offers the shifts its own rules allow; the plan's own shift says so. Once moved, Put it back, where the
@@ -3875,7 +3887,7 @@ on('scroll',e=>{if(e.target&&e.target.id==='sp-wkdiary'&&wkPopLive())wkPlace()},
 /* A click outside closes it. On another job or scan it moves there instead. Focus goes back to the job unless the click was on
    something that takes the focus itself */
 document.addEventListener('click',e=>{if(!wkPopLive())return;const d=$('wkdetail'),t=e.target;if(!d||!d.open||d.classList.contains('sp-wkclosing')||!(t instanceof Element)||d.contains(t))return;
- if(t.closest('#sp-wkdiary [data-act=wkopen],#sp-wkdiary [data-wk="new"],.sp-wkslot'))return;wkCloseDetail(!t.closest('button,a[href],input,select,textarea,summary,label'))},true);
+ if(t.closest('#sp-wkdiary [data-act=wkopen],#sp-wkdiary .sp-wkhscan[data-wkal],#sp-wkdiary [data-wk="new"],.sp-wkslot'))return;wkCloseDetail(!t.closest('button,a[href],input,select,textarea,summary,label'))},true);
 /* Tab runs through the popover and on to what follows its job; Shift and Tab from its start goes back to the job. Both close it. */
 on('keydown',e=>{if(e.key!=='Tab'||!wk||!wk.open)return;const d=e.target.closest&&e.target.closest('#sp-wkdetail');if(!d)return;
  const tabs=[...d.querySelectorAll('button:not([disabled]),select:not([disabled]),input:not([disabled]),a[href]')].filter(x=>x.getClientRects().length),a=document.activeElement;if(!tabs.length)return;

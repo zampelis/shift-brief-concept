@@ -119,11 +119,14 @@ def choose_plan(pg, key):
     pg.wait_for_timeout(250)
 
 
+# Restated for step 34: once its results are in, the line of Friday's forward scan says in amber that one move it saw has no
+# booking, and a scan's band in the hours says the count on its line after "Results in". That line's ticks, its mark and its
+# spoken label are taken out of both sides, and a band's words after "Results in" are cut from both; nothing else changed.
 # The body as drawn, without its scripts and styles, and without the New job slot and box step 31 changes
-MARKUP = """(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .sp-wkaddbox, .sp-wkslot, .sp-wkalms, #sp-wkcommit [data-act=wknew]').forEach(e => e.remove()); c.querySelectorAll('.sp-wkroom').forEach(e => e.classList.remove('sp-wkroom')); c.querySelectorAll('#sp-wkdetail').forEach(e => e.removeAttribute('style')); const k = c.querySelector('#sp-wkclock'); if (k) {k.classList.remove('sp-wkgone'); const sb = k.querySelector('.sp-wkslimbar'); if (sb) sb.removeAttribute('inert')} return c.innerHTML})()"""
+MARKUP = """(() => {const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .sp-wkaddbox, .sp-wkslot, .sp-wkalms, #sp-wkcommit [data-act=wknew]').forEach(e => e.remove()); c.querySelectorAll('.sp-wkroom').forEach(e => e.classList.remove('sp-wkroom')); c.querySelectorAll('#sp-wkdetail').forEach(e => e.removeAttribute('style')); c.querySelectorAll('[data-wk="scan:0:fwd"]').forEach(e => {e.removeAttribute('aria-label'); e.querySelectorAll('.sp-wkticks, .sp-wkscanw .mark').forEach(x => x.remove())}); c.querySelectorAll('.sp-wkhscan[data-wkalw^="Results in"]').forEach(e => e.setAttribute('data-wkalw', 'Results in')); const k = c.querySelector('#sp-wkclock'); if (k) {k.classList.remove('sp-wkgone'); const sb = k.querySelector('.sp-wkslimbar'); if (sb) sb.removeAttribute('inert')} return c.innerHTML})()"""
 # The plan as the site manager reads it: the head, the figures and the plan, without the bar's sentence
 PLANVIEW = """(() => [...document.querySelectorAll('#sp-trail, #sp-wkline, #sp-wkdiary')].map(e => {const c = e.cloneNode(true);
-  c.querySelectorAll('.sp-wkaddbox, .sp-wkslot, .sp-wkalms').forEach(x => x.remove()); return c.innerHTML}).join('\\n'))()"""
+  c.querySelectorAll('.sp-wkaddbox, .sp-wkslot, .sp-wkalms').forEach(x => x.remove()); c.querySelectorAll('[data-wk="scan:0:fwd"]').forEach(e => {e.removeAttribute('aria-label'); e.querySelectorAll('.sp-wkticks, .sp-wkscanw .mark').forEach(x => x.remove())}); c.querySelectorAll('.sp-wkhscan[data-wkalw^="Results in"]').forEach(e => e.setAttribute('data-wkalw', 'Results in')); return c.innerHTML}).join('\\n'))()"""
 AT = """([lane, t, fx]) => {const g = document.querySelector('.sp-wkhgrid'), l = g.querySelector('.sp-wkhlane[data-lane=' + lane + ']'), r = l.getBoundingClientRect(),
   hh = r.height / (+g.style.getPropertyValue('--wkhs') || 8), a = 6 + 8 * +g.dataset.shift; return {x: r.left + r.width * fx, y: r.top + (t - a) * hh, hh}}"""
 BLOCK = """k => {const e = document.querySelector('.sp-wkhgrid .sp-wkhb[data-wk="' + k + '"]'); if (!e) return null;
